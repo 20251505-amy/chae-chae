@@ -269,3 +269,18 @@
 - **요청 요약:** 다음 스테이지(Stage 04 학술정보관) 만들기 — 청구기호 순서대로 책 밀어 넣기, 캠퍼스 환풍구 설계도, 사서 카트 · 정숙 게이지 (초안 확인 후, 책은 쪼아서 빈 칸에 밀어 넣기 · 정숙 게이지가 가득 차면 사서가 2초 동안 쳐다보기)
 - **수정한 파일:** js/scenes/Stage04Scene.js(새 파일), js/objects/Librarian.js(새 파일), js/objects/props.js, js/data/story.js, js/scenes/StageScene.js, js/ui/Hud.js, js/main.js, js/scenes/Stage03Scene.js, spec.md, task.md, design.md
 - **판단 근거:** 정숙 게이지와 카트는 새로 만들지 않고 경계 게이지 · 빗자루 규칙(hitByHazard)을 그대로 쓰고 이름표만 바꿨으며, 쪼면 왼쪽 빈 칸부터 차례로 꽂히게 해 칸을 고르는 조작 없이 순서만 고민하게 했다.
+
+## 2026-11-29 (Stage 05)
+- **요청 요약:** 다음 스테이지(Stage 05 자연과학관 실험실) 만들기 — UV 램프 스위치로 비커 속 형광 숫자 확인(2469), 마스터키 조각 A, 실험실 조교 시야각 (초안을 확인받고 그대로 진행)
+- **수정한 파일:** js/scenes/Stage05Scene.js(새 파일), js/objects/staffLooks.js(새 파일), js/objects/props.js, js/ui/paperStyles.js, js/data/story.js, js/main.js, js/scenes/Stage04Scene.js, spec.md, task.md, design.md
+- **판단 근거:** 조교는 새 클래스 없이 Npc의 시야 값(viewDistance · viewAngle)만 바꿔 썼고, UV 8초는 창이 열려 게임이 멈춘 동안 줄지 않도록 update에서 직접 세어 비커를 살펴보는 시간이 타이머를 깎지 않게 했다.
+
+## 2026-11-29 (Stage 06)
+- **요청 요약:** 다음 스테이지(Stage 06 음악관 & 미술관) 만들기 — 악보 계이름대로 바닥 건반 밟아 연주(솔 미 도 레 미), 마스터키 조각 B, 연습실 방음문 개폐 타이밍 (초안을 확인받고 그대로 진행)
+- **수정한 파일:** js/scenes/Stage06Scene.js(새 파일), js/objects/SoundDoor.js(새 파일), js/objects/props.js, js/ui/paperStyles.js, js/data/story.js, js/main.js, js/scenes/Stage05Scene.js, spec.md, task.md, design.md
+- **판단 근거:** 방음문은 출입문 그림과 Stage 03 칸막이 벽 방식을 그대로 쓰고 충돌체만 열고 닫았으며, 악보와 계이름 계단 힌트는 같은 'score' 종이 모양을 써서 두 그림을 맞대어 보면 계이름이 읽히게 했다.
+
+## 2026-11-29 (Stage 07)
+- **요청 요약:** 다음 스테이지(Stage 07 에듀웰센터 학생식당) 만들기 — 주방 접착제로 키 조각 결합, 배식대 은신, 대학본부 임시 출입증, 바닥 부스러기 포만감 함정 (초안을 확인받고 그대로 진행)
+- **수정한 파일:** js/scenes/Stage07Scene.js(새 파일), js/objects/Gugu.js, js/scenes/StageScene.js, js/objects/props.js, js/objects/staffLooks.js, js/data/story.js, js/main.js, js/scenes/Stage06Scene.js, spec.md, task.md, design.md
+- **판단 근거:** 숨기와 비행 불가는 구구에 플래그(hidden · cannotFly) 두 개만 더해 기존 시야 · 비행 처리에 끼워 넣었고, 체크포인트로 돌아갈 때 부스러기를 되살릴 수 있도록 StageScene에 onRespawn 자리를 하나 열었다.

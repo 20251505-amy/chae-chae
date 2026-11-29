@@ -47,6 +47,8 @@ export default class Gugu {
     this.stamina = this.maxStamina;
     this.exhausted = false; // 스태미나가 바닥나면 스페이스를 뗄 때까지 다시 날 수 없다.
     this.knockbackLeft = 0; // 튕겨 나가는 중이면 남은 시간 (ms)
+    this.cannotFly = false; // true이면 날 수 없다 (Stage 07 포만감)
+    this.hidden = false; // true이면 숨어 있어 시야에 들키지 않는다 (Stage 07 배식대 밑)
 
     // 이동: 방향키 또는 WASD / 비행: 스페이스를 누르는 동안 / 쪼기: Enter / 울음소리: Q
     this.keys = scene.input.keyboard.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,ENTER,Q');
@@ -95,7 +97,7 @@ export default class Gugu {
     this.sprite.body.setVelocity(velocity.x, velocity.y);
 
     this.updateStamina(delta / 1000);
-    this.setFlying(k.SPACE.isDown && !this.exhausted);
+    this.setFlying(k.SPACE.isDown && !this.exhausted && !this.cannotFly);
     this.updateParts();
 
     if (peckPressed) this.peck();
@@ -166,6 +168,12 @@ export default class Gugu {
     g.fillTriangle(22, -3, 22, 3, 29, 0);
     g.fillStyle(COLORS.cream);
     g.fillCircle(22.5, 0, 1.5);
+  }
+
+  // 숨으면 반투명하게 보인다.
+  setHidden(hidden) {
+    this.hidden = hidden;
+    this.look.setAlpha(hidden ? 0.5 : 1);
   }
 
   // 체크포인트로 되돌아간다. 땅에 내려앉고 스태미나는 다시 가득 찬다.

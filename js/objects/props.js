@@ -346,3 +346,213 @@ export function drawPcDesk(scene, x, y, width, height) {
   [-16, -8, 0, 8, 16].forEach((kx) => dot(g, kx, height / 2 - 14, 1.5, navy));
   return g;
 }
+
+// 실험대: 긴 회색 상판에 안쪽 테두리 줄, 크림색 타일 줄눈, 가스 꼭지 두 개
+export function drawLabBench(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  box(g, -width / 2, -height / 2, width, height, gray, 6);
+  g.lineStyle(2, navy, 0.35);
+  g.strokeRoundedRect(-width / 2 + 6, -height / 2 + 6, width - 12, height - 12, 3);
+  g.lineStyle(2, cream, 0.6);
+  for (let tx = -width / 2 + 40; tx < width / 2 - 10; tx += 40) g.lineBetween(tx, -height / 2 + 8, tx, height / 2 - 8);
+  g.lineBetween(-width / 2 + 8, 0, width / 2 - 8, 0);
+  [-1, 1].forEach((side) => dot(g, side * (width / 2 - 18), -height / 2 + 14, 4, navy));
+  return g;
+}
+
+// 비커: 위에서 본 크림색 유리 원과 따르는 주둥이, 안쪽 약품(평소 회색, UV 아래에서는 노랗게 빛난다)
+export function drawBeaker(scene, x, y, glow) {
+  const g = create(scene, x, y, glow ? 41 : -1);
+  g.fillStyle(cream);
+  g.fillTriangle(-4, -12, 4, -12, 0, -18);
+  dot(g, 0, 0, 13, cream, 2);
+  dot(g, 0, 0, 8, glow ? yellow : gray);
+  if (glow) {
+    g.lineStyle(2, yellow, 0.6);
+    g.strokeCircle(0, 0, 18);
+  }
+  return g;
+}
+
+// 시약장: 회색 장에 문 두 짝(가운데 줄 · 진남색 손잡이), 위에 크림색 약병 줄
+export function drawCabinet(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  box(g, -width / 2, -height / 2, width, height, gray, 4);
+  g.lineStyle(2, navy);
+  g.lineBetween(0, -height / 2 + 4, 0, height / 2 - 4);
+  dot(g, -6, 8, 3, navy);
+  dot(g, 6, 8, 3, navy);
+  for (let bx = -width / 2 + 14; bx < width / 2 - 8; bx += 18) dot(g, bx, -height / 2 + 12, 5, cream, 2);
+  return g;
+}
+
+// 개수대: 회색 조리대에 크림색 개수통 두 개, 진남색 수도꼭지
+export function drawSink(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  box(g, -width / 2, -height / 2, width, height, gray, 6);
+  [-1, 1].forEach((side) => {
+    box(g, side * width / 4 - 34, -height / 2 + 14, 68, height - 24, cream, 8, 2);
+    dot(g, side * width / 4, -height / 2 + 9, 4, navy);
+    dot(g, side * width / 4 + 10, 4, 3, navy, 0);
+  });
+  return g;
+}
+
+// 화이트보드: 회색 테 안 크림색 판, 진남색 글줄과 동그라미, 아래 마커 받침
+export function drawWhiteboard(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  box(g, -width / 2, -height / 2, width, height, gray, 4);
+  g.fillStyle(cream);
+  g.fillRect(-width / 2 + 5, -height / 2 + 5, width - 10, height - 14);
+  g.lineStyle(2, navy);
+  g.lineBetween(-width / 2 + 16, -8, -width / 2 + 100, -8);
+  g.lineBetween(-width / 2 + 16, 2, -width / 2 + 140, 2);
+  g.strokeCircle(width / 2 - 40, -3, 7);
+  box(g, -width / 2 + 30, height / 2 - 8, 16, 5, red, 2, 1);
+  box(g, -width / 2 + 50, height / 2 - 8, 16, 5, navy, 2, 1);
+  return g;
+}
+
+// UV 램프 스위치: 벽에 붙은 회색 판, 진남색 스위치, 노란 램프 표시
+export function drawUvSwitch(scene, x, y) {
+  const g = create(scene, x, y, -1);
+  box(g, -13, -19, 26, 38, gray, 5);
+  box(g, -6, -10, 12, 18, navy, 3, 2);
+  dot(g, 0, 13, 3, yellow);
+  return g;
+}
+
+// 그랜드 피아노: 위에서 본 회색 몸통(오른쪽이 둥근 날개 모양), 열린 뚜껑 줄, 아래쪽 진남색 건반 띠와 크림색 흰건반
+export function drawGrandPiano(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  g.fillStyle(gray);
+  g.fillRoundedRect(-width / 2, -height / 2, width * 0.7, height, 8);
+  g.fillEllipse(width * 0.15, 0, width * 0.7, height);
+  g.lineStyle(OUTLINE, navy);
+  g.strokeRoundedRect(-width / 2, -height / 2, width * 0.7, height, 8);
+  g.strokeEllipse(width * 0.15, 0, width * 0.7, height);
+  g.fillStyle(gray);
+  g.fillRect(-width / 2 + 2, -height / 2 + 2, width * 0.66, height - 4);
+  g.lineStyle(2, navy, 0.35);
+  g.lineBetween(-width / 2 + 10, -height / 2 + 12, width / 2 - 20, height / 2 - 30);
+  box(g, -width / 2 + 10, height / 2 - 22, width * 0.6, 16, navy, 2, 2);
+  for (let kx = -width / 2 + 14; kx < -width / 2 + width * 0.6 + 4; kx += 10) {
+    g.fillStyle(cream);
+    g.fillRect(kx, height / 2 - 19, 7, 10);
+  }
+  return g;
+}
+
+// 바닥 건반 하나: 크림색 건반(밟으면 노랑)에 진남색 외곽선
+export function drawFloorKey(scene, x, y, width, height, pressed = false) {
+  const g = create(scene, x, y, -3);
+  box(g, -width / 2, -height / 2, width, height, pressed ? yellow : cream, 3);
+  return g;
+}
+
+// 이젤: 회색 세 다리 위 크림색 캔버스, 노랑 · 회색 물감 자국
+export function drawEasel(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  g.lineStyle(OUTLINE, navy);
+  g.lineBetween(-width / 2 + 6, height / 2, 0, -height / 2);
+  g.lineBetween(width / 2 - 6, height / 2, 0, -height / 2);
+  box(g, -width / 2, -height / 2 + 6, width, height - 16, cream, 2);
+  dot(g, -width / 6, 0, 7, yellow);
+  box(g, 0, -6, width / 3, 10, gray, 2, 2);
+  return g;
+}
+
+// 조각상: 회색 네모 받침대 위 크림색 둥근 흉상과 진남색 받침 줄
+export function drawStatue(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  box(g, -width / 2, -height / 2, width, height, gray, 4);
+  g.lineStyle(2, navy, 0.35);
+  g.strokeRect(-width / 2 + 6, -height / 2 + 6, width - 12, height - 12);
+  dot(g, 0, 4, width / 4, cream, 2);
+  dot(g, 0, -6, width / 7, cream, 2);
+  return g;
+}
+
+// 보면대: 진남색 받침 점 위 회색 판과 크림색 악보
+export function drawMusicStand(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  dot(g, 0, height / 2 - 2, 5, navy);
+  box(g, -width / 2, -height / 2, width, height - 8, gray, 3);
+  box(g, -width / 2 + 6, -height / 2 + 4, width - 12, height - 18, cream, 1, 2);
+  g.lineStyle(1.5, navy, 0.6);
+  [-6, -1, 4].forEach((dy) => g.lineBetween(-width / 2 + 10, dy, width / 2 - 10, dy));
+  return g;
+}
+
+// 조리대: 회색 상판에 크림색 도마, 진남색 냄비 두 개
+export function drawKitchenCounter(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  box(g, -width / 2, -height / 2, width, height, gray, 6);
+  g.lineStyle(2, navy, 0.35);
+  g.strokeRoundedRect(-width / 2 + 6, -height / 2 + 6, width - 12, height - 12, 3);
+  box(g, -width / 2 + 16, -12, 60, 24, cream, 3, 2);
+  [width / 2 - 70, width / 2 - 30].forEach((cx) => {
+    dot(g, cx, 0, 14, navy);
+    dot(g, cx, 0, 9, gray, 2);
+  });
+  return g;
+}
+
+// 주방 서랍장: 회색 장에 서랍 세 칸(위 · 가운데 · 아래)과 크림색 손잡이
+export function drawDrawers(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  box(g, -width / 2, -height / 2, width, height, gray, 4);
+  const h = (height - 12) / 3;
+  for (let i = 0; i < 3; i += 1) {
+    const top = -height / 2 + 6 + i * h;
+    box(g, -width / 2 + 6, top, width - 12, h - 4, gray, 2, 2);
+    box(g, -8, top + h / 2 - 5, 16, 6, cream, 2, 1);
+  }
+  return g;
+}
+
+// 식탁: 회색 상판에 크림색 식판 두 개(노란 반찬), 위아래 진남색 의자
+export function drawDiningTable(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  [-1, 1].forEach((side) => [-width / 4, width / 4].forEach((cx) => box(g, cx - 12, side > 0 ? height / 2 - 2 : -height / 2 - 10, 24, 12, navy, 4, 1)));
+  box(g, -width / 2, -height / 2, width, height, gray, 6);
+  [-width / 4, width / 4].forEach((cx) => {
+    box(g, cx - 20, -12, 40, 24, cream, 3, 2);
+    dot(g, cx - 8, -2, 4, yellow);
+    dot(g, cx + 8, 3, 4, gray);
+  });
+  return g;
+}
+
+// 배식대: 세로로 긴 회색 대에 크림색 반찬통 줄, 안쪽(아래로 숨을 수 있는 자리)은 진남색 35% 그늘
+export function drawServingCounter(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  g.fillStyle(navy, 0.35);
+  g.fillRect(-width / 2 + 4, -height / 2 + 4, width - 8, height - 8);
+  g.lineStyle(OUTLINE, navy);
+  g.strokeRoundedRect(-width / 2, -height / 2, width, height, 6);
+  for (let ty = -height / 2 + 30; ty < height / 2 - 10; ty += 50) {
+    box(g, -width / 2 + 6, ty - 16, width - 12, 32, gray, 4, 2);
+    box(g, -width / 2 + 14, ty - 10, width - 28, 20, cream, 3, 2);
+  }
+  return g;
+}
+
+// 교직원 사물함: 회색 칸 두 개, 진남색 자물쇠
+export function drawLocker(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  box(g, -width / 2, -height / 2, width, height, gray, 4);
+  g.lineStyle(2, navy);
+  g.lineBetween(0, -height / 2 + 4, 0, height / 2 - 4);
+  [-1, 1].forEach((side) => [-8, 0, 8].forEach((dy) => g.lineBetween(side * width / 4 - 8, -height / 4 + dy / 2, side * width / 4 + 8, -height / 4 + dy / 2)));
+  box(g, -6, 6, 12, 12, navy, 3, 1);
+  dot(g, 0, 12, 2, yellow);
+  return g;
+}
+
+// 바닥 음식 부스러기: 노란 과자 조각 몇 개
+export function drawCrumbs(scene, x, y) {
+  const g = create(scene, x, y, -1);
+  [[-6, -3, 5], [5, -5, 4], [2, 5, 6], [-7, 6, 3]].forEach(([cx, cy, r]) => dot(g, cx, cy, r, yellow, 2));
+  return g;
+}

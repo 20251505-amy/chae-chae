@@ -102,8 +102,8 @@ export default class StageScene extends Phaser.Scene {
       p.update?.(delta);
     });
 
-    // 날고 있는 구구는 들키지 않는다.
-    const target = this.gugu.isFlying ? null : this.gugu.sprite;
+    // 날고 있거나 숨어 있는 구구는 들키지 않는다.
+    const target = this.gugu.isFlying || this.gugu.hidden ? null : this.gugu.sprite;
     // 키패드를 푸는 동안 학생은 걷지 않고 제자리에 서 있는다. (시야 감지는 그대로, 미화원은 해당 없음)
     this.students.forEach((s) => { s.frozen = this.keypadPanel.isOpen; });
     this.npcs.forEach((npc) => npc.update(delta, target));
@@ -132,6 +132,7 @@ export default class StageScene extends Phaser.Scene {
         this.alert = 0;
         this.gugu.respawn(this.checkpoint.x, this.checkpoint.y);
         if (this.stage.startInVent) this.gugu.enterVent();
+        this.onRespawn?.(); // 스테이지마다 체크포인트로 돌아갈 때 되돌릴 것이 있으면 여기서 한다
       },
     });
   }

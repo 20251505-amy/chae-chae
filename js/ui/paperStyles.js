@@ -9,6 +9,8 @@
 //   chalk:     lines[], arrowTo?                              — 진남색 칠판 (arrowTo가 있으면 그 이름표를 단 소파 그림과 화살표)
 //   poster:    sheetLines[], heading, clocks[[시, 분]...], clockLabels[], footer — 코르크 게시판
 //   photo:     back                                           — 액자 속 사진 (학생과 비둘기)
+//   beakers:   labels[], digits[]?                            — 비커 줄 (digits가 있으면 어두운 바탕에 빛나는 숫자)
+//   score:     heading, notes[], noteLabels[]?, footer?       — 오선 악보 (notes: 도=0 · 레=1 … 시=6, 도는 아래 덧줄)
 import Gugu from '../objects/Gugu.js';
 import { COLORS, CSS_COLORS, OUTLINE, TEXT } from './style.js';
 
@@ -31,6 +33,8 @@ const STYLES = {
   chalk: drawChalk,
   poster: drawPoster,
   photo: drawPhoto,
+  beakers: drawBeakers,
+  score: drawScore,
 };
 
 function sheet(scene, x, y, w, h, color) {
@@ -220,5 +224,59 @@ function drawPhoto(scene, clue) {
       wordWrap: { width: W / 2 - 50 },
       lineSpacing: 8,
     }),
+  ];
+}
+
+// 비커 줄: 유리 비커마다 약품과 아래 온도 라벨. digits가 있으면(UV 램프 아래) 진남색 바탕에 약품이 노랗게 빛나고 숫자가 떠오른다.
+function drawBeakers(scene, clue) {
+  const glow = Boolean(clue.digits);
+  const gap = W / clue.labels.length;
+  const items = [sheet(scene, 0, 0, W, H, glow ? COLORS.navy : COLORS.cream)];
+  clue.labels.forEach((label, i) => {
+    const x = -W / 2 + gap * (i + 0.5);
+    items.push(
+      sheet(scene, x, -20, 110, 170, COLORS.cream),
+      sheet(scene, x, 15, 110, 100, glow ? COLORS.yellow : COLORS.gray),
+      sheet(scene, x, 110, 90, 36, COLORS.cream),
+      scene.add.text(x, 110, label, TEXT.normal).setOrigin(0.5),
+    );
+    if (glow) items.push(scene.add.text(x, 15, clue.digits[i], TEXT.large).setOrigin(0.5));
+  });
+  return items;
+}
+
+// 오선 악보: 크림 종이에 제목, 진남색 오선 다섯 줄과 음표. noteLabels가 있으면 음표 아래에 계이름을 적는다.
+// 음 높이 notes[i]: 도=0(아래 덧줄) · 레=1(첫째 줄 아래) · 미=2(첫째 줄) … 한 칸 · 한 줄씩 올라간다.
+function drawScore(scene, clue) {
+  const gap = 24; // 오선 줄 사이
+  const bottom = 50; // 첫째 줄(미) y
+  const left = -W / 2 + 60;
+  const right = W / 2 - 60;
+  const g = scene.add.graphics();
+  g.lineStyle(2, COLORS.navy);
+  for (let i = 0; i < 5; i += 1) g.lineBetween(left, bottom - i * gap, right, bottom - i * gap);
+  g.lineStyle(OUTLINE, COLORS.navy);
+  g.lineBetween(left, bottom, left, bottom - 4 * gap);
+  g.lineBetween(right, bottom, right, bottom - 4 * gap);
+
+  const step = (right - left - 100) / Math.max(1, clue.notes.length - 1);
+  const labels = [];
+  clue.notes.forEach((pitch, i) => {
+    const x = left + 60 + i * step;
+    const y = bottom - (pitch - 2) * (gap / 2);
+    g.lineStyle(2, COLORS.navy);
+    if (pitch === 0) g.lineBetween(x - 22, y, x + 22, y); // 도의 덧줄
+    g.fillStyle(COLORS.navy);
+    g.fillEllipse(x, y, 28, 20);
+    g.lineBetween(x + 13, y, x + 13, y - 62);
+    if (clue.noteLabels) labels.push(scene.add.text(x, bottom + 56, clue.noteLabels[i], TEXT.normal).setOrigin(0.5));
+  });
+
+  return [
+    sheet(scene, 0, 0, W, H, COLORS.cream),
+    scene.add.text(0, -H / 2 + 34, clue.heading, TEXT.normal).setOrigin(0.5),
+    g,
+    ...labels,
+    ...(clue.footer ? [scene.add.text(0, H / 2 - 26, clue.footer, TEXT.small).setOrigin(0.5)] : []),
   ];
 }
