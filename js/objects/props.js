@@ -556,3 +556,23 @@ export function drawCrumbs(scene, x, y) {
   [[-6, -3, 5], [5, -5, 4], [2, 5, 6], [-7, 6, 3]].forEach(([cx, cy, r]) => dot(g, cx, cy, r, yellow, 2));
   return g;
 }
+
+// 스피드게이트 한 칸: 위아래 회색 기둥과 가운데 날개. 닫히면 회색 날개가 칸을 막고, 열리면 노란 날개가 기둥 쪽으로 접힌다.
+// g: 다시 그릴 Graphics (가운데 기준), laneHeight: 칸 높이
+export function drawSpeedGate(g, width, laneHeight, open) {
+  g.clear();
+  [-1, 1].forEach((side) => {
+    box(g, -width / 2, side * laneHeight / 2 - 6, width, 12, gray, 3);
+    if (open) box(g, -3, side * (laneHeight / 2 - 12) - 4, 6, 8, yellow, 2, 2);
+  });
+  if (!open) box(g, -3, -laneHeight / 2 + 6, 6, laneHeight - 12, gray, 2, 2);
+}
+
+// 로비 소파: 등받이 · 팔걸이가 있는 소파 그림을 그대로 쓰고, 위에 노란 학보를 펼쳐 둔다
+export function drawLobbySofa(scene, x, y, width, height) {
+  const g = drawSofa(scene, x, y, width, height);
+  box(g, 10, -4, 44, 28, yellow, 2, 2);
+  g.lineStyle(1.5, navy, 0.6);
+  [4, 10, 16].forEach((dy) => g.lineBetween(16, dy, 48, dy));
+  return g;
+}

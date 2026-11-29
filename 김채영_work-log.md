@@ -284,3 +284,8 @@
 - **요청 요약:** 다음 스테이지(Stage 07 에듀웰센터 학생식당) 만들기 — 주방 접착제로 키 조각 결합, 배식대 은신, 대학본부 임시 출입증, 바닥 부스러기 포만감 함정 (초안을 확인받고 그대로 진행)
 - **수정한 파일:** js/scenes/Stage07Scene.js(새 파일), js/objects/Gugu.js, js/scenes/StageScene.js, js/objects/props.js, js/objects/staffLooks.js, js/data/story.js, js/main.js, js/scenes/Stage06Scene.js, spec.md, task.md, design.md
 - **판단 근거:** 숨기와 비행 불가는 구구에 플래그(hidden · cannotFly) 두 개만 더해 기존 시야 · 비행 처리에 끼워 넣었고, 체크포인트로 돌아갈 때 부스러기를 되살릴 수 있도록 StageScene에 onRespawn 자리를 하나 열었다.
+
+## 2026-11-29 (Stage 08)
+- **요청 요약:** 다음 스테이지(Stage 08 대학본부 1층 로비) 만들기 — 직원 가방에 올라타 스피드게이트 통과, 엘리베이터 / 비상계단 권한(3265), 로비 경비원 · 고정형 CCTV (초안을 확인받고 그대로 진행)
+- **수정한 파일:** js/scenes/Stage08Scene.js(새 파일), js/objects/Cctv.js(새 파일), js/objects/staffLooks.js, js/objects/props.js, js/data/story.js, js/main.js, js/scenes/Stage07Scene.js, spec.md, task.md, design.md
+- **판단 근거:** 가방에 올라탄 동안은 Stage 07의 숨기(hidden)를 그대로 써서 시야 처리를 새로 만들지 않았고, CCTV는 Npc를 상속해 따라 보기만 빼서 시야 표시 · 발각 규칙이 다른 NPC와 똑같이 동작하게 했다. 비밀번호는 Stage 01 안내판의 취임 연도와 이어 앞 스테이지 단서를 다시 떠올리게 했다.

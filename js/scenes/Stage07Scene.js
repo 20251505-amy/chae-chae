@@ -78,8 +78,8 @@ export default class Stage07Scene extends StageScene {
     this.addNpc([{ x: 1050, y: 250 }, { x: 1050, y: 560 }], speed, STUDENT_LOOKS[4]);
 
     // 오른쪽 끝의 출입문. 임시 출입증을 얻으면 열리고, 닿으면 다음 스테이지로 이동한다.
-    // Stage 08~09를 만들기 전까지는 Stage 10으로 이동한다.
-    this.door = this.addDoor(1265, 400, 20, 120, 'Stage10Scene');
+    // Stage 08로 이동한다.
+    this.door = this.addDoor(1265, 400, 20, 120, 'Stage08Scene');
   }
 
   update(time, delta) {

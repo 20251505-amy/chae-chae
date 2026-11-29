@@ -27,3 +27,43 @@ export function drawCook(g) {
   g.lineBetween(-3, -6, -3, 6); // 모자 주름
   g.fillCircle(8, 0, 3.5);
 }
+
+// 교직원(가방 멘 직원): 회색 정장 어깨, 진남색 머리, 등에 노란 가방, 앞으로 든 크림색 휴대폰
+export function drawWorker(g) {
+  g.lineStyle(2, COLORS.navy);
+  g.fillStyle(COLORS.yellow);
+  g.fillRoundedRect(-18, -10, 11, 20, 3); // 가방 (구구가 올라타는 곳)
+  g.strokeRoundedRect(-18, -10, 11, 20, 3);
+  g.fillStyle(COLORS.gray);
+  g.fillEllipse(0, 0, 18, 34);
+  g.strokeEllipse(0, 0, 18, 34);
+  g.fillStyle(COLORS.navy);
+  g.fillCircle(0, 0, 8);
+  g.fillStyle(COLORS.cream);
+  g.fillRect(9, -4, 7, 10); // 휴대폰
+  g.strokeRect(9, -4, 7, 10);
+}
+
+// 로비 경비원: 진남색 몸 위에 진남색 경비 모자(크림색 테 · 노란 배지), 앞쪽 크림색 눈
+export function drawGuard(g) {
+  g.lineStyle(2, COLORS.cream);
+  g.fillStyle(COLORS.navy);
+  g.fillCircle(0, 0, 14);
+  g.strokeCircle(-3, 0, 9);
+  g.fillStyle(COLORS.yellow);
+  g.fillCircle(-3, 0, 3);
+  g.fillStyle(COLORS.cream);
+  g.fillCircle(9, 0, 3.5);
+}
+
+// 고정형 CCTV: 회색 몸통과 앞쪽 진남색 렌즈
+export function drawCamera(g) {
+  g.lineStyle(2, COLORS.navy);
+  g.fillStyle(COLORS.gray);
+  g.fillRoundedRect(-12, -8, 22, 16, 3);
+  g.strokeRoundedRect(-12, -8, 22, 16, 3);
+  g.fillStyle(COLORS.navy);
+  g.fillCircle(12, 0, 5);
+  g.fillStyle(COLORS.red);
+  g.fillCircle(-7, -3, 2);
+}
