@@ -11,7 +11,8 @@ const ROW_GAP = 10; // 스태미나 막대와 경계 게이지 사이
 export default class Hud {
   // onNotebook: 수첩 버튼을 눌렀을 때 부를 함수
   // getAlert: 경계 게이지 비율(0~1)을 돌려주는 함수. 있으면 스태미나 막대 아래에 경계 게이지를 그린다.
-  constructor(scene, gugu, onNotebook, getAlert = null) {
+  // alertLabel: 게이지 이름표 (Stage 04는 '정숙')
+  constructor(scene, gugu, onNotebook, getAlert = null, alertLabel = '경계') {
     this.gugu = gugu;
     this.getAlert = getAlert;
     const depth = 90;
@@ -27,7 +28,7 @@ export default class Hud {
 
     this.alertY = this.barY + BAR_HEIGHT + ROW_GAP;
     if (getAlert) {
-      scene.add.text(this.barX - 8, this.alertY + BAR_HEIGHT / 2, '경계', TEXT.small)
+      scene.add.text(this.barX - 8, this.alertY + BAR_HEIGHT / 2, alertLabel, TEXT.small)
         .setOrigin(1, 0.5).setDepth(depth);
     }
     this.update();

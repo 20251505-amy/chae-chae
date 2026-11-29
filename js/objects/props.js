@@ -266,3 +266,83 @@ export function drawWall(scene, rect) {
   for (let bx = -w / 2 + 40; bx < w / 2; bx += 40) g.lineBetween(bx, -h / 2 + 3, bx, h / 2 - 3);
   return g;
 }
+
+// 책 표지 그림 (진남색): circle · triangle · square · star
+function mark(g, shape, cx, cy, r) {
+  g.fillStyle(navy);
+  if (shape === 'circle') g.fillCircle(cx, cy, r);
+  if (shape === 'square') g.fillRect(cx - r, cy - r, r * 2, r * 2);
+  if (shape === 'triangle') g.fillTriangle(cx, cy - r, cx - r, cy + r * 0.8, cx + r, cy + r * 0.8);
+  if (shape === 'star') {
+    const points = [];
+    for (let i = 0; i < 10; i += 1) {
+      const angle = -Math.PI / 2 + i * Math.PI / 5;
+      const len = i % 2 === 0 ? r : r * 0.45;
+      points.push({ x: cx + Math.cos(angle) * len, y: cy + Math.sin(angle) * len });
+    }
+    g.fillPoints(points, true);
+  }
+}
+
+// 높은 책장: 회색 틀과 안쪽 테두리 줄. books이면 위 · 아래 두 줄로 꽂힌 책등(크림 · 노랑)을 그린다.
+// slots: 빈 칸 가운데 좌표 [{ x, y }] (책장 가운데 기준). 진남색 35% 칸으로 그린다.
+export function drawBookshelf(scene, x, y, width, height, { books = true, slots = [] } = {}) {
+  const g = create(scene, x, y);
+  box(g, -width / 2, -height / 2, width, height, gray, 4);
+  g.lineStyle(2, navy, 0.35);
+  g.strokeRect(-width / 2 + 6, -height / 2 + 6, width - 12, height - 12);
+  if (books) {
+    const spineH = height / 2 - 10;
+    [-height / 2 + 7, 3].forEach((top, row) => {
+      for (let i = 0, bx = -width / 2 + 10; bx < width / 2 - 20; i += 1, bx += 14) {
+        box(g, bx, top, 10, (i + row) % 3 === 0 ? spineH - 4 : spineH, (i + row) % 4 === 1 ? yellow : cream, 1, 2);
+      }
+    });
+  }
+  slots.forEach((s) => {
+    g.fillStyle(navy, 0.35);
+    g.fillRect(s.x - 12, s.y - 16, 24, 32);
+    g.lineStyle(2, navy);
+    g.strokeRect(s.x - 12, s.y - 16, 24, 32);
+  });
+  return g;
+}
+
+// 책 한 권. standing이면 칸에 꽂힌 노란 책등, 아니면 누워 있는 크림색 책. 가운데에 표지 그림(shape).
+export function drawBook(scene, x, y, shape, standing) {
+  const g = create(scene, x, y, -1);
+  if (standing) {
+    box(g, -10, -15, 20, 30, yellow, 2, 2);
+    mark(g, shape, 0, 0, 5);
+  } else {
+    box(g, -20, -13, 40, 26, cream, 3, 2);
+    g.lineStyle(2, navy);
+    g.lineBetween(-14, -11, -14, 11);
+    mark(g, shape, 3, 0, 7);
+  }
+  return g;
+}
+
+// 사서 책 카트: 회색 수레에 꽂힌 책등, 뒤쪽(사서 쪽) 진남색 손잡이. 오른쪽이 앞이다.
+export function drawCart(scene, x, y) {
+  const g = scene.add.graphics({ x, y });
+  g.lineStyle(OUTLINE, navy);
+  g.lineBetween(-24, -12, -24, 12);
+  g.lineBetween(-24, -10, -20, -10);
+  g.lineBetween(-24, 10, -20, 10);
+  box(g, -20, -15, 40, 30, gray, 4);
+  [-14, -6, 2, 10].forEach((bx, i) => box(g, bx, -11, 6, 22, i % 2 ? yellow : cream, 1, 2));
+  return g;
+}
+
+// 검색 PC 책상: 회색 상판 위에 진남색 모니터(크림색 화면)와 크림색 자판
+export function drawPcDesk(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  box(g, -width / 2, -height / 2, width, height, gray, 6);
+  box(g, -26, -height / 2 + 6, 52, 26, navy, 3, 2);
+  g.fillStyle(cream);
+  g.fillRect(-21, -height / 2 + 10, 42, 18);
+  box(g, -24, height / 2 - 20, 48, 12, cream, 2, 2);
+  [-16, -8, 0, 8, 16].forEach((kx) => dot(g, kx, height / 2 - 14, 1.5, navy));
+  return g;
+}

@@ -3,6 +3,7 @@ import Clue from '../objects/Clue.js';
 import Npc from '../objects/Npc.js';
 import Door from '../objects/Door.js';
 import Janitor from '../objects/Janitor.js';
+import Librarian from '../objects/Librarian.js';
 import { drawKeypad } from '../objects/props.js';
 import { notebook } from '../systems/notebook.js';
 import { inventory } from '../systems/inventory.js';
@@ -31,9 +32,9 @@ const ALERT_HIT = 40; // 게이지가 덜 찬 상태에서 빗자루 · 서류 �
 export default class StageScene extends Phaser.Scene {
   constructor(key, stage) {
     super(key);
-    // { number: '01', name: '정문 & 향학로', start?: { x, y }, startInVent?: true, alertGauge?: true }
+    // { number: '01', name: '정문 & 향학로', start?: { x, y }, startInVent?: true, alertGauge?: true, alertLabel?: '정숙' }
     // start가 없으면 화면 가운데에서 시작한다. startInVent이면 환풍구 안에서 날고 있는 상태로 시작한다.
-    // alertGauge이면 경계 게이지를 쓰고 화면에 보여 준다.
+    // alertGauge이면 경계 게이지를 쓰고 화면에 보여 준다. alertLabel은 게이지 이름표 (없으면 '경계').
     this.stage = stage;
   }
 
@@ -66,7 +67,7 @@ export default class StageScene extends Phaser.Scene {
     this.keypadPanel = new KeypadPanel(this);
     this.alert = 0;
     this.hud = new Hud(this, this.gugu, () => this.notebookPanel.toggle(),
-      this.stage.alertGauge ? () => this.alert / ALERT_MAX : null);
+      this.stage.alertGauge ? () => this.alert / ALERT_MAX : null, this.stage.alertLabel);
     this.popup = new Popup(this); // 실패 · 클리어 화면
     this.inspectPanel = new InspectPanel(this); // 단서 · 물건 자세히 보기
     this.dialog = new DialogBox(this); // 구구의 대사
@@ -136,8 +137,11 @@ export default class StageScene extends Phaser.Scene {
   }
 
   // 높이 있는 물건을 놓는다. rect: { x, y, width, height } (가운데 기준, 그림은 장면이 따로 그린다)
+  // 만든 충돌 사각형을 돌려준다 (구구가 그 위에 올라서 있는지 standingOn과 견줄 때 쓴다).
   addObstacle(rect) {
-    this.obstacles.add(this.add.rectangle(rect.x, rect.y, rect.width, rect.height).setVisible(false));
+    const obstacle = this.add.rectangle(rect.x, rect.y, rect.width, rect.height).setVisible(false);
+    this.obstacles.add(obstacle);
+    return obstacle;
   }
 
   // 내려앉는 순간 구구가 물건 위에 있으면 그 물건에 올라선다. 걸어서 물건 밖으로 나가면 내려온다.
@@ -212,6 +216,20 @@ export default class StageScene extends Phaser.Scene {
       }
     };
     this.npcs.push(janitor);
+  }
+
+  // 사서를 놓는다. 책 카트에 부딪히면 빗자루처럼 게이지에 따라 튕겨 나가거나 발각된다.
+  addLibrarian(path, speed) {
+    const librarian = new Librarian(this, path, speed, this.gugu.sprite);
+    librarian.onCartHit = (x, y) => {
+      if (this.hitByHazard(x, y)) {
+        this.caught('책 카트에 실려 캠퍼스 밖으로 방생되었다...');
+      } else {
+        this.showMessage('쿵! 책 카트에 부딪혔다');
+      }
+    };
+    this.npcs.push(librarian);
+    return librarian;
   }
 
   // '구구' 울음소리: 구구 위에 말풍선을 띄우고, 가까운 학생이 잠시 소리 난 곳을 보게 한다.

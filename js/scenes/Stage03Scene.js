@@ -77,8 +77,8 @@ export default class Stage03Scene extends StageScene {
     crowd.forEach(([from, to, speed], i) => this.addNpc([from, to], speed, STUDENT_LOOKS[i % STUDENT_LOOKS.length]));
 
     // 오른쪽 끝의 출입문. 키패드를 풀면 열리고, 닿으면 다음 스테이지로 이동한다.
-    // Stage 04~09를 만들기 전까지는 Stage 10으로 이동한다.
-    const door = this.addDoor(1265, 610, 20, 120, 'Stage10Scene');
+    // Stage 04로 이동한다.
+    const door = this.addDoor(1265, 610, 20, 120, 'Stage04Scene');
 
     // 강의실 키패드. 맞히면 학술정보관 열람실 패스를 얻고 출입문이 열린다.
     this.addKeypad(KEYPAD.x, KEYPAD.y, '5486', () => {
