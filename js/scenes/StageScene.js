@@ -258,9 +258,18 @@ export default class StageScene extends Phaser.Scene {
 
   // 비밀번호 키패드를 놓는다. Enter로 쪼면 입력 화면이 열린다.
   // code: 정답 4자리 문자열, onSuccess: 맞혔을 때 실행할 함수
-  addKeypad(x, y, code, onSuccess) {
+  // locked: 아직 쓸 수 없으면 구구가 할 말을 돌려주는 함수 (없거나 빈 값을 돌려주면 입력 화면이 열린다)
+  addKeypad(x, y, code, onSuccess, locked = null) {
     drawKeypad(this, x, y);
-    this.peckables.push({ x, y, onPeck: () => this.keypadPanel.open(code, onSuccess) });
+    this.peckables.push({
+      x,
+      y,
+      onPeck: () => {
+        const message = locked?.();
+        if (message) this.showMessage(message);
+        else this.keypadPanel.open(code, onSuccess);
+      },
+    });
   }
 
   // 구구 가까이에 있는 물건 하나를 쫀다.

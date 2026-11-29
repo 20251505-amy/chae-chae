@@ -1,9 +1,8 @@
-// 4자리 비밀번호 키패드. 키패드를 Enter로 쪼면 열린다.
+// 비밀번호 키패드 (자릿수는 정답 길이를 따른다, 보통 4자리). 키패드를 Enter로 쪼면 열린다.
 // 방향키 / WASD로 숫자를 고르고 Enter로 쪼아 누른다. 게임은 멈추지 않는다.
 // design.md에 따라 크림색 창, 회색 칸, 진남색 외곽선 · 글자, 노란 선택 테두리로 그린다.
 import { COLORS, CSS_COLORS, OUTLINE, TEXT } from './style.js';
 
-const CODE_LENGTH = 4;
 const LABELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '닫기', '0', ''];
 const COLS = 3;
 const CELL = 70;
@@ -46,7 +45,7 @@ export default class KeypadPanel {
     });
   }
 
-  // code: 정답 4자리 문자열, onSuccess: 맞혔을 때 실행할 함수
+  // code: 정답 숫자 문자열 (Stage 03 교탁 서랍 자물쇠는 3자리), onSuccess: 맞혔을 때 실행할 함수
   open(code, onSuccess) {
     this.code = code;
     this.onSuccess = onSuccess;
@@ -91,7 +90,7 @@ export default class KeypadPanel {
 
     this.input += label;
     this.render();
-    if (this.input.length < CODE_LENGTH) return;
+    if (this.input.length < this.code.length) return;
 
     if (this.input === this.code) {
       this.close();
@@ -103,7 +102,7 @@ export default class KeypadPanel {
   }
 
   render() {
-    this.display.setText(this.input.padEnd(CODE_LENGTH, '_').split('').join(' '));
+    this.display.setText(this.input.padEnd(this.code.length, '_').split('').join(' '));
     const cell = this.cells[this.index];
     this.cursor.setPosition(cell.x, cell.y);
   }

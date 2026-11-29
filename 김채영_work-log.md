@@ -294,3 +294,8 @@
 - **요청 요약:** 마지막으로 남은 스테이지(Stage 09 대학본부 3층 비서실) 만들기 — 파쇄기 메모 조각 + 탁상달력 대조로 총장실 전자도어락 비밀번호(0220), 회전형 CCTV · 비서 순찰 (초안을 확인받고 그대로 진행)
 - **수정한 파일:** js/scenes/Stage09Scene.js(새 파일), js/objects/Cctv.js, js/objects/props.js, js/objects/staffLooks.js, js/ui/paperStyles.js, js/data/story.js, js/main.js, js/scenes/Stage08Scene.js, spec.md, task.md, design.md
 - **판단 근거:** Stage 10은 이미 있어 '마지막 스테이지'를 아직 없던 Stage 09로 보았고, 회전형 CCTV는 Stage 08 CCTV에 sweep 값 하나만 더해 고정형과 같은 클래스를 쓰게 했다. 약속의 날(1999년 2월)은 Stage 04 대출 카드와 이어지게 정했다.
+
+## 2026-11-30 (Stage 03 퍼즐 개편)
+- **요청 요약:** Stage 03 문제를 숫자만 읽으면 풀리지 않게 바꾸기 — 장치를 숨기고 힌트는 "메모:" 형식의 수수께끼로, 문제 → 힌트 → 자물쇠 → 힌트 → 키패드 순서로 이어지게 하고 자물쇠를 모두 열어야 키패드 입력, 복도 학생 3명 줄이기 (초안 확인 후 메모 문구 · 노트 구성 · 발자국 경로 힌트 반영)
+- **수정한 파일:** js/scenes/Stage03Scene.js, js/ui/DirectionLockPanel.js(새 파일), js/ui/KeypadPanel.js, js/scenes/StageScene.js, js/ui/paperStyles.js, js/objects/props.js, js/data/story.js, spec.md, task.md, design.md
+- **판단 근거:** 서랍 숫자 자물쇠는 키패드 창을 자릿수만 정답 길이로 바꿔 다시 썼고, 배치도 발자국과 사물함 자물쇠 답은 같은 TRAIL 값에서 만들어 둘이 어긋나지 않게 했으며, 노트에서 뺀 콜버그 정보는 사물함 채점표로 옮겨 마지막 자물쇠를 열어야 키패드 답이 완성되게 했다.

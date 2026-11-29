@@ -13,6 +13,7 @@
 //   score:     heading, notes[], noteLabels[]?, footer?       — 오선 악보 (notes: 도=0 · 레=1 … 시=6, 도는 아래 덧줄)
 //   strips:    strips[]                                       — 파쇄기에 잘린 가는 종이 조각들 (조금씩 비뚤게)
 //   calendar:  heading, days[{ date, sticker }]               — 탁상달력 (sticker: pigeon · crown · paper 그림만)
+//   trail:     heading, map{ area, rects[{ x, y, width, height, fill?, label? }], path[{ x, y }] } — 배치도 위 비둘기 발자국 길 (좌표는 방 기준, 종이에 맞게 줄인다)
 import Gugu from '../objects/Gugu.js';
 import { COLORS, CSS_COLORS, OUTLINE, TEXT } from './style.js';
 
@@ -39,6 +40,7 @@ const STYLES = {
   score: drawScore,
   strips: drawStrips,
   calendar: drawCalendar,
+  trail: drawTrail,
 };
 
 function sheet(scene, x, y, w, h, color) {
@@ -336,4 +338,54 @@ function calendarSticker(scene, x, y, sticker) {
     [-20, -6, 8, 22].forEach((dy) => g.lineBetween(x - 22, y + dy, x + 22, y + dy));
   }
   return [g];
+}
+
+// 배치도: 크림 종이 위 방 테두리와 가구(회색 칸 · 이름표), 그 위로 발가락이 가는 쪽을 가리키는 비둘기 발자국 길 (화살표 없음)
+function drawTrail(scene, clue) {
+  const { area, rects, path } = clue.map;
+  const scale = Math.min((W - 80) / area.width, (H - 90) / area.height);
+  const centerY = 24;
+  const to = (x, y) => ({ x: (x - area.x) * scale, y: (y - area.y) * scale + centerY });
+  const g = scene.add.graphics();
+  g.lineStyle(OUTLINE, COLORS.navy);
+  g.strokeRect(-area.width * scale / 2, centerY - area.height * scale / 2, area.width * scale, area.height * scale);
+  const labels = [];
+  rects.forEach((r) => {
+    const p = to(r.x, r.y);
+    const [w, h] = [r.width * scale, r.height * scale];
+    g.fillStyle(r.fill ?? COLORS.gray);
+    g.fillRect(p.x - w / 2, p.y - h / 2, w, h);
+    g.lineStyle(2, COLORS.navy);
+    g.strokeRect(p.x - w / 2, p.y - h / 2, w, h);
+    if (r.label) labels.push(scene.add.text(p.x, p.y, r.label, TEXT.small).setOrigin(0.5));
+  });
+
+  // 발자국은 길을 따라 일정한 간격으로, 왼발 · 오른발이 번갈아 조금씩 비껴 찍힌다.
+  const STEP = 26;
+  let foot = 1;
+  for (let i = 1; i < path.length; i += 1) {
+    const [a, b] = [to(path[i - 1].x, path[i - 1].y), to(path[i].x, path[i].y)];
+    const angle = Math.atan2(b.y - a.y, b.x - a.x);
+    const length = Phaser.Math.Distance.Between(a.x, a.y, b.x, b.y);
+    for (let t = STEP / 2; t < length; t += STEP) {
+      foot = -foot;
+      const side = foot * 5;
+      footprint(g, a.x + Math.cos(angle) * t - Math.sin(angle) * side, a.y + Math.sin(angle) * t + Math.cos(angle) * side, angle);
+    }
+  }
+  return [
+    sheet(scene, 0, 0, W, H, COLORS.cream),
+    scene.add.text(0, -H / 2 + 28, clue.heading, TEXT.normal).setOrigin(0.5),
+    g,
+    ...labels,
+  ];
+}
+
+// 비둘기 발자국: 둥근 발바닥에서 앞으로 넓게 뻗은 발가락 셋, 뒤로 짧은 발가락 하나 (화살촉처럼 보이지 않게 발가락을 벌린다)
+function footprint(g, x, y, angle) {
+  g.lineStyle(2, COLORS.navy);
+  [-0.75, 0, 0.75].forEach((d) => g.lineBetween(x, y, x + Math.cos(angle + d) * 10, y + Math.sin(angle + d) * 10));
+  g.lineBetween(x, y, x - Math.cos(angle) * 5, y - Math.sin(angle) * 5);
+  g.fillStyle(COLORS.navy);
+  g.fillCircle(x, y, 2.5);
 }
