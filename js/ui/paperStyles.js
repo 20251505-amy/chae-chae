@@ -11,6 +11,8 @@
 //   photo:     back                                           — 액자 속 사진 (학생과 비둘기)
 //   beakers:   labels[], digits[]?                            — 비커 줄 (digits가 있으면 어두운 바탕에 빛나는 숫자)
 //   score:     heading, notes[], noteLabels[]?, footer?       — 오선 악보 (notes: 도=0 · 레=1 … 시=6, 도는 아래 덧줄)
+//   strips:    strips[]                                       — 파쇄기에 잘린 가는 종이 조각들 (조금씩 비뚤게)
+//   calendar:  heading, days[{ date, sticker }]               — 탁상달력 (sticker: pigeon · crown · paper 그림만)
 import Gugu from '../objects/Gugu.js';
 import { COLORS, CSS_COLORS, OUTLINE, TEXT } from './style.js';
 
@@ -35,6 +37,8 @@ const STYLES = {
   photo: drawPhoto,
   beakers: drawBeakers,
   score: drawScore,
+  strips: drawStrips,
+  calendar: drawCalendar,
 };
 
 function sheet(scene, x, y, w, h, color) {
@@ -279,4 +283,57 @@ function drawScore(scene, clue) {
     ...labels,
     ...(clue.footer ? [scene.add.text(0, H / 2 - 26, clue.footer, TEXT.small).setOrigin(0.5)] : []),
   ];
+}
+
+// 파쇄기 종이 조각: 회색 바탕에 가는 크림색 띠가 조금씩 비뚤게 놓이고, 띠마다 글 한 토막
+function drawStrips(scene, clue) {
+  const gap = (H - 80) / clue.strips.length;
+  const items = [sheet(scene, 0, 0, W, H, COLORS.gray)];
+  clue.strips.forEach((text, i) => {
+    const y = -H / 2 + 40 + gap * (i + 0.5);
+    const tilt = (i % 2 === 0 ? -1 : 1) * 0.03;
+    items.push(
+      sheet(scene, (i - 1) * 30, y, W - 200, 56, COLORS.cream).setRotation(tilt),
+      scene.add.text((i - 1) * 30, y, text, TEXT.normal).setOrigin(0.5).setRotation(tilt),
+    );
+  });
+  return items;
+}
+
+// 탁상달력: 크림 종이 위 제목, 날짜 칸마다 날짜와 스티커 그림 (글씨 설명은 없다)
+function drawCalendar(scene, clue) {
+  const gap = W / clue.days.length;
+  const items = [
+    sheet(scene, 0, 0, W, H, COLORS.cream),
+    scene.add.text(0, -H / 2 + 30, clue.heading, TEXT.normal).setOrigin(0.5),
+  ];
+  clue.days.forEach(({ date, sticker }, i) => {
+    const x = -W / 2 + gap * (i + 0.5);
+    items.push(
+      sheet(scene, x, 20, gap - 40, 240, COLORS.cream),
+      sheet(scene, x, -80, gap - 40, 40, COLORS.red),
+      scene.add.text(x, -80, date, { ...TEXT.normal, color: CSS_COLORS.cream }).setOrigin(0.5),
+      ...calendarSticker(scene, x, 40, sticker),
+    );
+  });
+  return items;
+}
+
+function calendarSticker(scene, x, y, sticker) {
+  if (sticker === 'pigeon') return [scene.add.circle(x, y, 54, COLORS.yellow).setStrokeStyle(OUTLINE, COLORS.navy), pigeon(scene, x, y, 2)];
+  const g = scene.add.graphics();
+  g.lineStyle(OUTLINE, COLORS.navy);
+  if (sticker === 'crown') {
+    const points = [[-40, 25], [-40, -20], [-20, 5], [0, -30], [20, 5], [40, -20], [40, 25]].map(([px, py]) => ({ x: x + px, y: y + py }));
+    g.fillStyle(COLORS.yellow);
+    g.fillPoints(points, true);
+    g.strokePoints(points, true);
+  } else {
+    g.fillStyle(COLORS.gray);
+    g.fillRect(x - 32, y - 40, 64, 80);
+    g.strokeRect(x - 32, y - 40, 64, 80);
+    g.lineStyle(2, COLORS.cream);
+    [-20, -6, 8, 22].forEach((dy) => g.lineBetween(x - 22, y + dy, x + 22, y + dy));
+  }
+  return [g];
 }

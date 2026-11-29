@@ -576,3 +576,36 @@ export function drawLobbySofa(scene, x, y, width, height) {
   [4, 10, 16].forEach((dy) => g.lineBetween(16, dy, 48, dy));
   return g;
 }
+
+// 파쇄기: 회색 통에 진남색 투입구, 안쪽에 비치는 크림색 종이 띠
+export function drawShredder(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  box(g, -width / 2, -height / 2, width, height, gray, 6);
+  box(g, -width / 2 + 8, -height / 2 + 8, width - 16, 8, navy, 2, 1);
+  g.lineStyle(2, cream);
+  for (let sx = -width / 2 + 14; sx < width / 2 - 10; sx += 7) g.lineBetween(sx, -height / 2 + 22, sx + 2, height / 2 - 8);
+  return g;
+}
+
+// 서류 캐비닛: 회색 장에 가로 서랍 세 칸, 서랍마다 크림색 이름표와 진남색 손잡이
+export function drawFileCabinet(scene, x, y, width, height) {
+  const g = create(scene, x, y);
+  box(g, -width / 2, -height / 2, width, height, gray, 4);
+  const w = (width - 12) / 3;
+  for (let i = 0; i < 3; i += 1) {
+    const left = -width / 2 + 6 + i * w;
+    box(g, left, -height / 2 + 6, w - 4, height - 12, gray, 2, 2);
+    box(g, left + w / 2 - 12, -height / 2 + 12, 20, 10, cream, 1, 1);
+    box(g, left + w / 2 - 10, 6, 16, 5, navy, 2, 1);
+  }
+  return g;
+}
+
+// 탁상달력: 진남색 받침 위 크림색 달력과 빨간 머리띠, 노란 스티커 하나
+export function drawDeskCalendar(scene, x, y) {
+  const g = create(scene, x, y, -1);
+  box(g, -16, -12, 32, 26, cream, 2, 2);
+  box(g, -16, -12, 32, 8, red, 2, 2);
+  dot(g, 6, 5, 4, yellow);
+  return g;
+}

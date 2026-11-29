@@ -67,3 +67,17 @@ export function drawCamera(g) {
   g.fillStyle(COLORS.red);
   g.fillCircle(-7, -3, 2);
 }
+
+// 비서: 진남색 몸에 노란 머리핀, 앞으로 든 크림색 서류철, 앞쪽 크림색 눈
+export function drawSecretary(g) {
+  g.lineStyle(2, COLORS.navy);
+  g.fillStyle(COLORS.navy);
+  g.fillCircle(0, 0, 14);
+  g.fillStyle(COLORS.yellow);
+  g.fillCircle(-6, -8, 3.5); // 머리핀
+  g.strokeCircle(-6, -8, 3.5);
+  g.fillStyle(COLORS.cream);
+  g.fillRect(12, -9, 7, 18); // 서류철
+  g.strokeRect(12, -9, 7, 18);
+  g.fillCircle(8, 0, 3.5);
+}

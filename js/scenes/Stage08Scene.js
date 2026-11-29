@@ -74,8 +74,8 @@ export default class Stage08Scene extends StageScene {
     this.npcs.push(new Cctv(this, 1260, 700, Phaser.Math.DegToRad(-90)));
 
     // 오른쪽 끝의 엘리베이터 문. 키패드를 풀면 열리고, 닿으면 다음 스테이지로 이동한다.
-    // Stage 09를 만들기 전까지는 Stage 10으로 이동한다.
-    const door = this.addDoor(1265, 400, 20, 120, 'Stage10Scene');
+    // Stage 09로 이동한다.
+    const door = this.addDoor(1265, 400, 20, 120, 'Stage09Scene');
 
     // 엘리베이터 키패드. 맞히면 엘리베이터 / 비상계단 권한을 얻고 엘리베이터 문이 열린다.
     this.addKeypad(KEYPAD.x, KEYPAD.y, '3265', () => {

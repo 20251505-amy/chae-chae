@@ -8,14 +8,15 @@ import Stage05Scene from './scenes/Stage05Scene.js';
 import Stage06Scene from './scenes/Stage06Scene.js';
 import Stage07Scene from './scenes/Stage07Scene.js';
 import Stage08Scene from './scenes/Stage08Scene.js';
+import Stage09Scene from './scenes/Stage09Scene.js';
 import Stage10Scene from './scenes/Stage10Scene.js';
 import EndingScene from './scenes/EndingScene.js';
 import { CSS_COLORS, FONT_FAMILY } from './ui/style.js';
 
-const scenes = [TitleScene, StoryScene, Stage01Scene, Stage02Scene, Stage03Scene, Stage04Scene, Stage05Scene, Stage06Scene, Stage07Scene, Stage08Scene, Stage10Scene, EndingScene];
+const scenes = [TitleScene, StoryScene, Stage01Scene, Stage02Scene, Stage03Scene, Stage04Scene, Stage05Scene, Stage06Scene, Stage07Scene, Stage08Scene, Stage09Scene, Stage10Scene, EndingScene];
 
 // 개발 확인용: index.html?stage=1 처럼 열면 해당 스테이지부터 시작한다.
-const stageByParam = { 1: Stage01Scene, 2: Stage02Scene, 3: Stage03Scene, 4: Stage04Scene, 5: Stage05Scene, 6: Stage06Scene, 7: Stage07Scene, 8: Stage08Scene, 10: Stage10Scene };
+const stageByParam = { 1: Stage01Scene, 2: Stage02Scene, 3: Stage03Scene, 4: Stage04Scene, 5: Stage05Scene, 6: Stage06Scene, 7: Stage07Scene, 8: Stage08Scene, 9: Stage09Scene, 10: Stage10Scene };
 const startStage = stageByParam[new URLSearchParams(location.search).get('stage')];
 if (startStage) {
   scenes.splice(scenes.indexOf(startStage), 1);
