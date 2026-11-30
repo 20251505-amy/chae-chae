@@ -4,6 +4,7 @@ import { STAGE04_CLUES } from '../data/story.js';
 import { drawBook, drawBookshelf, drawDesk, drawPcDesk } from '../objects/props.js';
 import { drawDoorMat, drawRug, drawWoodFloor } from '../objects/floors.js';
 import { TEXT } from '../ui/style.js';
+import { notebook } from '../systems/notebook.js';
 
 // 가구 그림은 props.js, 이름표는 design.md의 작은 글씨로 그린다.
 const LABEL_STYLE = TEXT.small;
@@ -15,9 +16,11 @@ const READING_DESKS = [{ x: 480, y: 420, width: 200, height: 80 }, { x: 800, y: 
 const CARD_DESK = READING_DESKS[1]; // 대출 카드가 놓인 열람 책상
 const PC_DESK = { x: 150, y: 600, width: 120, height: 60 };
 const LIBRARIAN_DESK = { x: 1000, y: 620, width: 200, height: 60 };
+const PC_CODE = '5991'; // 잠금 1: 대출 카드의 첫 대출 해 1995를 거꾸로
+const DRAWER_CODE = '1348'; // 잠금 2: 청구기호 맨 앞자리를 작은 수부터 (181.5 · 370.1 · 498.2 · 812.6)
 
 // 꼭대기 칸에 누워 있는 책 4권 (왼쪽부터). order: 정답 순서에서 몇 번째 칸인지 (청구기호 작은 수부터).
-// 표지 그림과 청구기호는 story.js의 검색 PC 화면과 맞춘다.
+// 청구기호와 표지 그림은 story.js의 검색 PC 화면 · 표지 카드와 맞춘다.
 const BOOKS = [
   { shape: 'star', order: 3 }, // 「비둘기와 약속」 812.6
   { shape: 'circle', order: 1 }, // 「교육학 개론」 370.1
@@ -48,10 +51,18 @@ export default class Stage04Scene extends StageScene {
     this.puzzleShelf = SHELVES.map((s) => this.addObstacle(s))[1];
     [...READING_DESKS, PC_DESK, LIBRARIAN_DESK].forEach((rect) => this.addObstacle(rect));
 
-    // 검색 PC(문제) · 사서 데스크 메모(푸는 순서)를 이으면 책을 꽂을 순서가 나온다. 대출 카드는 이야기.
-    this.addInspectable(PC_DESK, STAGE04_CLUES.pc);
-    this.addInspectable(LIBRARIAN_DESK, STAGE04_CLUES.memo);
+    // 잠금장치 두 개 (검색 PC 로그인 · 사서 데스크 서랍). 둘 다 열어야 책을 꽂을 수 있다. 체크포인트로 돌아가도 열린 채로 남는다.
+    this.pcOpen = false;
+    this.drawerOpen = false;
+
+    // ① 사서 데스크 메모 → ② 대출 카드 → ③ 검색 PC(5991) 속 청구기호 → ④ 사서 데스크 서랍(1348) 속 표지 카드
+    // → 책 정리 (story.js). 모두 가까이 가서 쪼아야 살펴볼 수 있다.
+    this.peckables.push({ area: PC_DESK, onPeck: () => this.peckPc() });
+    this.peckables.push({ area: LIBRARIAN_DESK, onPeck: () => this.peckLibrarianDesk() });
     this.addInspectable(CARD_DESK, STAGE04_CLUES.card);
+    READING_DESKS.filter((d) => d !== CARD_DESK).forEach((area) => {
+      this.peckables.push({ area, onPeck: () => this.showMessage('아무것도 없다… 과자 부스러기도 없네구구') });
+    });
 
     // 꼭대기 칸 책 정리. 책장 위에 올라서서 누워 있는 책을 쪼면 왼쪽 빈 칸부터 차례로 밀어 넣는다.
     this.books = BOOKS.map((b, i) => ({ ...b, lying: i, slot: null, graphic: null }));
@@ -95,6 +106,11 @@ export default class Stage04Scene extends StageScene {
       this.showMessage('책은 높은 책장 위에 있다. 날아서 올라가자');
       return;
     }
+    const left = [this.pcOpen, this.drawerOpen].filter((open) => !open).length;
+    if (left) {
+      this.showMessage(`책이 꿈쩍도 안 한다. 자물쇠가 ${left}개 남았다구구`);
+      return;
+    }
     const { x, y } = this.gugu.sprite;
     const distance = (b) => Phaser.Math.Distance.Between(x, y, PUZZLE_SHELF.x + LYING_X[b.lying], PUZZLE_SHELF.y + LYING_Y);
     const book = this.books
@@ -118,6 +134,34 @@ export default class Stage04Scene extends StageScene {
     this.books.forEach((b) => {
       b.slot = null;
       this.placeBook(b);
+    });
+  }
+
+  // 검색 PC: 로그인 비밀번호를 풀면 열리고, 청구기호 검색 결과를 볼 수 있다.
+  peckPc() {
+    if (this.pcOpen) {
+      this.inspect(STAGE04_CLUES.pc);
+      return;
+    }
+    this.keypadPanel.open(PC_CODE, () => {
+      this.pcOpen = true;
+      this.inspect(STAGE04_CLUES.pc);
+    });
+  }
+
+  // 사서 데스크: 처음에는 위에 놓인 메모를 보고, 그다음부터는 서랍 숫자 자물쇠를 연다 (메모는 수첩에서 다시 볼 수 있다).
+  peckLibrarianDesk() {
+    if (!notebook.has(STAGE04_CLUES.memo.id)) {
+      this.inspect(STAGE04_CLUES.memo);
+      return;
+    }
+    if (this.drawerOpen) {
+      this.inspect(STAGE04_CLUES.covers);
+      return;
+    }
+    this.keypadPanel.open(DRAWER_CODE, () => {
+      this.drawerOpen = true;
+      this.inspect(STAGE04_CLUES.covers);
     });
   }
 
