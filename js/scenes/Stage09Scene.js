@@ -43,7 +43,7 @@ export default class Stage09Scene extends StageScene {
     this.addInspectable(DESK, STAGE09_CLUES.calendar);
     this.addInspectable(MEMO_CABINET, STAGE09_CLUES.memo);
 
-    // 비서: 책상과 캐비닛 둘레를 돈다. 학생처럼 따라 보지만 쫓아내기와 울음소리 반응은 하지 않는다.
+    // 비서: 책상과 캐비닛 둘레를 돈다. 학생처럼 따라 보지만 쫓아내기는 하지 않는다.
     this.npcs.push(new Npc(this, [
       { x: 380, y: 280 }, { x: 780, y: 280 }, { x: 780, y: 520 }, { x: 380, y: 520 }, { x: 380, y: 280 },
     ], 80, drawSecretary));

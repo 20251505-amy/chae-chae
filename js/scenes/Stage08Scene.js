@@ -64,7 +64,7 @@ export default class Stage08Scene extends StageScene {
     });
     this.wasFlyingForRide = this.gugu.isFlying;
 
-    // 로비 경비원: 엘리베이터 홀을 돈다. 학생처럼 따라 보지만 쫓아내기와 울음소리 반응은 하지 않는다.
+    // 로비 경비원: 엘리베이터 홀을 돈다. 학생처럼 따라 보지만 쫓아내기는 하지 않는다.
     this.npcs.push(new Npc(this, [
       { x: 720, y: 200 }, { x: 1080, y: 200 }, { x: 1080, y: 560 }, { x: 720, y: 560 }, { x: 720, y: 200 },
     ], 80, drawGuard));

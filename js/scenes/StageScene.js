@@ -18,8 +18,6 @@ import { CSS_COLORS, TEXT } from '../ui/style.js';
 
 const PECK_RANGE = 40; // 구구가 쪼을 수 있는 거리 (픽셀)
 const CAUGHT_TIME = 1500; // 시야에 이만큼(ms) 계속 보이면 발각된다
-const COO_RANGE = 200; // '구구' 울음소리가 들리는 거리 (픽셀)
-const COO_BUBBLE_MS = 800; // "구구!" 말풍선이 떠 있는 시간
 
 // 경계 게이지: 날갯짓 소음으로 찬다. 빗자루 · 서류 뭉치가 있는 스테이지에서만 쓴다.
 const ALERT_MAX = 100;
@@ -44,7 +42,7 @@ export default class StageScene extends Phaser.Scene {
     // 쪼을 수 있는 물건(스위치 · 키패드 등) 목록. 각 스테이지가 { x, y, onPeck() } 형태로 넣는다.
     this.peckables = [];
     this.npcs = [];
-    this.students = []; // addNpc로 놓은 학생 (울음소리 · 쫓아내기는 학생만 해당)
+    this.students = []; // addNpc로 놓은 학생 (쫓아내기는 학생만 해당)
     this.exposure = 0; // 구구가 시야에 계속 보인 시간 (ms)
     this.stageItems = []; // 이 스테이지에서 얻은 아이템 (클리어 화면에 보여 준다)
 
@@ -53,7 +51,6 @@ export default class StageScene extends Phaser.Scene {
     this.gugu = new Gugu(this, this.checkpoint.x, this.checkpoint.y,
       (x, y) => this.handlePeck(x, y));
     if (this.stage.startInVent) this.gugu.enterVent();
-    this.gugu.onCoo = (x, y) => this.coo(x, y);
 
     // 높이 있는 물건(건물 · 가구). 걸어서는 지나가지 못하고, 날아서 넘거나 위에 내려앉을 수 있다.
     // 위에 내려앉으면 그 위를 걸을 수 있고, 가장자리를 걸어 나가면 바닥으로 내려온다.
@@ -231,20 +228,6 @@ export default class StageScene extends Phaser.Scene {
     };
     this.npcs.push(librarian);
     return librarian;
-  }
-
-  // '구구' 울음소리: 구구 위에 말풍선을 띄우고, 가까운 학생이 잠시 소리 난 곳을 보게 한다.
-  coo(x, y) {
-    const bubble = this.add.text(x, y - 36, '구구!', {
-      ...TEXT.small,
-      backgroundColor: CSS_COLORS.cream,
-      padding: { x: 6, y: 2 },
-    }).setOrigin(0.5).setDepth(50);
-    this.time.delayedCall(COO_BUBBLE_MS, () => bubble.destroy());
-
-    this.students
-      .filter((s) => Phaser.Math.Distance.Between(x, y, s.sprite.x, s.sprite.y) <= COO_RANGE)
-      .forEach((s) => s.distract(x, y));
   }
 
   // 출입문을 놓는다. 열린 뒤 구구가 닿으면 클리어 화면을 거쳐 nextSceneKey 스테이지로 이동한다.

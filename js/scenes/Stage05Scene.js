@@ -61,7 +61,7 @@ export default class Stage05Scene extends StageScene {
     this.drawBeakers(false);
     this.peckables.push({ x: UV_SWITCH.x, y: UV_SWITCH.y, onPeck: () => this.setUv(true) });
 
-    // 실험실 조교: 실험대 둘레를 돈다. 학생처럼 따라 보지만 쫓아내기와 울음소리 반응은 하지 않는다.
+    // 실험실 조교: 실험대 둘레를 돈다. 학생처럼 따라 보지만 쫓아내기는 하지 않는다.
     this.assistant = new Npc(this, [
       { x: 230, y: 160 }, { x: 1130, y: 160 }, { x: 1130, y: 350 }, { x: 230, y: 350 }, { x: 230, y: 160 },
     ], 80, drawAssistant);

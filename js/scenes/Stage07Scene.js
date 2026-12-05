@@ -66,7 +66,7 @@ export default class Stage07Scene extends StageScene {
     this.fullText = this.add.text(this.hud.barX, this.hud.alertY, '배불러!', { ...TEXT.small, color: CSS_COLORS.red })
       .setDepth(90).setVisible(false);
 
-    // 조리원: 주방과 배식대 사이를 돈다. 학생처럼 따라 보지만 쫓아내기와 울음소리 반응은 하지 않는다.
+    // 조리원: 주방과 배식대 사이를 돈다. 학생처럼 따라 보지만 쫓아내기는 하지 않는다.
     this.npcs.push(new Npc(this, [
       { x: 250, y: 300 }, { x: 980, y: 300 }, { x: 980, y: 560 },
     ], 80, drawCook));

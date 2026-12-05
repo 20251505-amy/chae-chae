@@ -14,7 +14,7 @@ const VIEW_ALPHA = 0.25;
 const SHOO_RANGE = 60; // 픽셀
 const SHOO_COOLDOWN = 2000; // ms
 
-const DISTRACT_TIME = 2000; // '구구' 울음소리를 들으면 이 시간(ms) 동안 멈춰서 소리 난 곳을 본다
+const DISTRACT_TIME = 2000; // 소리를 들으면 이 시간(ms) 동안 멈춰서 소리 난 곳을 본다 (Stage 04 정숙 게이지)
 
 export default class Npc {
   // path: [{ x, y }, ...] 지나갈 지점들. 끝에 닿으면 반대로 되돌아간다.
@@ -24,7 +24,7 @@ export default class Npc {
     this.path = path;
     this.onShoo = null; // 쫓아내기를 썼을 때 부를 함수 (장면이 넣는다. 없으면 쫓아내기를 쓰지 않는다)
     this.shooCooldown = 0;
-    this.distractLeft = 0; // 울음소리 쪽을 보고 있는 남은 시간 (ms)
+    this.distractLeft = 0; // 소리 난 쪽을 보고 있는 남은 시간 (ms)
     this.frozen = false; // true이면 걷지 않고 제자리에 서 있는다 (시야 감지는 그대로)
     this.speed = speed;
     this.targetIndex = 1;
@@ -67,7 +67,7 @@ export default class Npc {
     this.updateEye();
   }
 
-  // '구구' 울음소리를 들으면 순찰을 멈추고 잠시 (x, y) 쪽을 본다.
+  // 소리를 들으면 순찰을 멈추고 잠시 (x, y) 쪽을 본다.
   distract(x, y) {
     this.distractLeft = DISTRACT_TIME;
     this.facing = Phaser.Math.Angle.Between(this.sprite.x, this.sprite.y, x, y);
