@@ -38,10 +38,11 @@ const ALERT_HIT = 40; // 게이지가 덜 찬 상태에서 빗자루 · 서류 �
 export default class StageScene extends Phaser.Scene {
   constructor(key, stage) {
     super(key);
-    // { number: '01', name: '정문', start?: { x, y }, startInVent?: true, alertGauge?: true, alertLabel?: '정숙', tutorial?: 'basic' }
+    // { number: '01', name: '정문', start?: { x, y }, startInVent?: true, alertGauge?: true, alertLabel?: '정숙', alertRise?: 70, tutorial?: 'basic' }
     // tutorial이면 그 조작 안내(js/data/tutorial.js)의 칸을 조건(when)이 맞을 때마다 처음 한 번씩 보여 준다.
     // start가 없으면 화면 가운데에서 시작한다. startInVent이면 환풍구 안에서 날고 있는 상태로 시작한다.
     // alertGauge이면 경계 게이지를 쓰고 화면에 보여 준다. alertLabel은 게이지 이름표 (없으면 '경계').
+    // alertRise는 날 때 1초에 차는 양 (없으면 ALERT_RISE).
     this.stage = stage;
   }
 
@@ -382,7 +383,7 @@ export default class StageScene extends Phaser.Scene {
   // 날고 있으면(환풍구 안 제외) 경계 게이지가 차고, 땅에 있으면 준다.
   updateAlert(seconds) {
     const flapping = this.gugu.isFlying && !this.gugu.inVent;
-    const change = flapping ? ALERT_RISE : -ALERT_FALL;
+    const change = flapping ? (this.stage.alertRise ?? ALERT_RISE) : -ALERT_FALL;
     this.alert = Phaser.Math.Clamp(this.alert + change * seconds, 0, ALERT_MAX);
   }
 

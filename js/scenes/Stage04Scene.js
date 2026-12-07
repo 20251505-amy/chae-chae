@@ -40,6 +40,7 @@ export default class Stage04Scene extends StageScene {
       start: { x: 60, y: 400 },
       alertGauge: true, // 날갯짓 소음으로 차는 정숙 게이지와 사서 카트
       alertLabel: '정숙',
+      alertRise: 70, // 1초에 70: 약 1.4초 날면 가득 찬다 (날기 2초보다 빠르다)
       tutorial: 'stage04', // 정숙 게이지 · 책 카트 · 가구 위 내려앉기 · 책 꽂기 안내 (js/data/tutorial.js)
     });
   }

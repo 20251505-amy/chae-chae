@@ -359,3 +359,8 @@
 - 요청 요약: 날아서 건물 위에 내려앉은 뒤 걸으면 길로 옮겨지지 않고, 건물 테두리 바깥은 막히게
 - 수정한 파일: js/scenes/StageScene.js, spec.md
 - 판단 근거: 길로만 걷는 스테이지에서만, 가구 위에서 길이 아닌 곳으로 걸어 나가려 하면 가구 사각형 안으로 붙잡아 두어 가장자리를 따라 미끄러지게 했다 (길과 맞닿은 가장자리는 그대로 내려갈 수 있다).
+
+## 2026-12-08 — Stage 03 칠판 포스트잇 · Stage 04 정숙 게이지 속도
+- 요청 요약: Stage 03 칠판 메모를 포스트잇에 따로 쓴 것처럼, Stage 04 정숙 게이지가 날기(2초)보다 빨리 차게 (난이도 상승)
+- 수정한 파일: js/data/story.js, js/ui/paperStyles.js, js/scenes/StageScene.js, js/scenes/Stage04Scene.js, spec.md, design.md, task.md
+- 판단 근거: 날기가 2초로 줄어 1초에 25로는 게이지가 가득 찰 수 없어서, 스테이지마다 차는 속도(alertRise)를 정할 수 있게 하고 Stage 04만 1초에 70(약 1.4초)으로 올렸다.

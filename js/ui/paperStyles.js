@@ -6,7 +6,8 @@
 //   diary:     date, lines[], heading?(기본 '나의 일기')       — 줄 쳐진 일기장 · 필기 노트 (한 줄에 한 문장)
 //   note:      text                                           — 테이프 붙은 쪽지
 //   sign:      heading, lines[]                               — 회색 안내판
-//   chalk:     lines[], arrowTo?                              — 진남색 칠판 (arrowTo가 있으면 그 이름표를 단 소파 그림과 화살표)
+//   chalk:     lines[], arrowTo?, postit?                     — 진남색 칠판 (arrowTo가 있으면 그 이름표를 단 소파 그림과 화살표,
+//                                                               postit이 있으면 오른쪽 아래에 붙인 노란 포스트잇과 그 위 손글씨)
 //   poster:    sheetLines[], heading, clocks[[시, 분]...], clockLabels[], footer — 코르크 게시판
 //   photo:     back                                           — 액자 속 사진 (학생과 비둘기)
 //   beakers:   labels[], glow?                                — 비커 줄 (glow이면 UV 램프 아래: 어두운 바탕에 약품이 빛난다)
@@ -143,6 +144,20 @@ function drawChalk(scene, clue) {
     sheet(scene, 0, 0, W, H, COLORS.navy),
     scene.add.text(-W / 2 + 40, -H / 2 + 30, clue.lines.join('\n'), chalk),
   ];
+  if (clue.postit) {
+    // 포스트잇: 오른쪽 아래에 살짝 기울여 붙인 노란 메모지, 위쪽에 더 진한 노란 띠(접착 부분)
+    const note = { x: W / 2 - 130, y: H / 2 - 85, size: 200 };
+    const tilt = 0.06;
+    board.push(
+      sheet(scene, note.x, note.y, note.size, note.size - 40, COLORS.yellow).setRotation(tilt),
+      scene.add.text(note.x, note.y + 4, clue.postit, {
+        ...TEXT.normal,
+        align: 'center',
+        lineSpacing: 6,
+        wordWrap: { width: note.size - 24 },
+      }).setOrigin(0.5).setRotation(tilt),
+    );
+  }
   if (!clue.arrowTo) return board;
   const doodle = scene.add.graphics();
   doodle.lineStyle(OUTLINE, COLORS.cream);
