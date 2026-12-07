@@ -11,16 +11,20 @@ import NotebookPanel from '../ui/NotebookPanel.js';
 import KeypadPanel from '../ui/KeypadPanel.js';
 import InspectPanel from '../ui/InspectPanel.js';
 import DialogBox from '../ui/DialogBox.js';
-import { STAGE_INTRO } from '../data/story.js';
+import { STAGE_INTRO, GUGU_BUBBLES } from '../data/story.js';
 import Hud from '../ui/Hud.js';
 import Popup from '../ui/Popup.js';
 import TutorialOverlay from '../ui/TutorialOverlay.js';
+import SpeechBubble from '../ui/SpeechBubble.js';
 import { TUTORIALS } from '../data/tutorial.js';
 import { tutorialSeen } from '../systems/tutorialSeen.js';
 import { CSS_COLORS, TEXT } from '../ui/style.js';
 
 const PECK_RANGE = 40; // 구구가 쪼을 수 있는 거리 (픽셀)
 const CAUGHT_TIME = 1500; // 시야에 이만큼(ms) 계속 보이면 발각된다
+const SEEN_BUBBLE_GAP = 4000; // '보인다' 말풍선은 이만큼(ms) 지나야 다시 뜬다
+const IDLE_BUBBLE_TIME = 7000; // 이만큼(ms) 가만히 있으면 혼잣말을 한다
+const TIRED_STAMINA = 0.25; // 날다가 스태미나가 이 비율 아래로 내려가면 '날개 아파'
 const TUTORIAL_NEAR = 120; // 구구가 물건에서 이만큼(픽셀) 안으로 들어오면 그 물건의 조작 안내를 띄운다
 
 // 경계 게이지: 날갯짓 소음으로 찬다. 빗자루 · 서류 뭉치가 있는 스테이지에서만 쓴다.
@@ -74,6 +78,12 @@ export default class StageScene extends Phaser.Scene {
     this.inspectPanel = new InspectPanel(this); // 단서 · 물건 자세히 보기
     this.dialog = new DialogBox(this); // 구구의 대사
     this.tutorial = new TutorialOverlay(this, (name) => this.tutorialTarget(name)); // 화면 강조 조작 안내
+    // 구구 머리 위 말풍선 (위험할 때 · 가만히 있을 때). 게임을 멈추지 않는다.
+    this.bubble = new SpeechBubble(this, this.gugu.sprite);
+    this.gugu.onKnockback = () => this.sayBubble('hit');
+    this.idleTime = 0;
+    this.lastSeenBubble = -SEEN_BUBBLE_GAP;
+    this.tiredSaid = false;
     // 열려 있는 동안 구구가 멈추는 창 목록 (스테이지가 더 넣을 수 있다)
     this.panels = [this.keypadPanel, this.popup, this.inspectPanel, this.dialog, this.tutorial];
     // 열려 있는 동안 게임 전체가 멈추는 창 목록
@@ -107,6 +117,39 @@ export default class StageScene extends Phaser.Scene {
     // 시작하자마자 안내가 뜨면 NPC가 아직 한 번도 갱신되지 않아 시야가 안 그려져 있으므로, 0초만큼 갱신해 그려 둔다.
     this.npcs.forEach((npc) => npc.update(0, null));
     this.tutorial.open(steps);
+  }
+
+  // 구구 머리 위 말풍선에 한마디를 띄운다 (게임을 멈추지 않는다).
+  say(line) {
+    this.bubble.say(line);
+  }
+
+  // 상황(GUGU_BUBBLES의 이름)에 맞는 말 하나를 골라 구구 머리 위에 띄운다.
+  sayBubble(kind) {
+    this.bubble.say(Phaser.Utils.Array.GetRandom(GUGU_BUBBLES[kind]));
+  }
+
+  // 처음 시야에 들어갔을 때 · 날다가 지칠 때 · 한동안 가만히 있을 때 말풍선을 띄운다.
+  updateBubbles(delta, canAct, wasSeen) {
+    if (this.guguSeen && !wasSeen && this.time.now - this.lastSeenBubble >= SEEN_BUBBLE_GAP) {
+      this.lastSeenBubble = this.time.now;
+      this.sayBubble('seen');
+    }
+
+    const { gugu } = this;
+    if (!gugu.isFlying) this.tiredSaid = false;
+    else if (!this.tiredSaid && !gugu.inVent && gugu.stamina < gugu.maxStamina * TIRED_STAMINA) {
+      this.tiredSaid = true;
+      this.sayBubble('tired');
+    }
+
+    const { velocity } = gugu.sprite.body;
+    const still = canAct && velocity.x === 0 && velocity.y === 0;
+    this.idleTime = still ? this.idleTime + delta : Math.min(this.idleTime, 0);
+    if (this.idleTime >= IDLE_BUBBLE_TIME && !this.bubble.isShowing) {
+      this.idleTime = -IDLE_BUBBLE_TIME; // 다음 혼잣말은 두 배 더 기다린다
+      this.sayBubble('idle');
+    }
   }
 
   // 이 스테이지 안내(stage.tutorial) 중 아직 안 본 칸에서 지금 조건이 맞는 칸만 모아 띄운다.
@@ -214,7 +257,9 @@ export default class StageScene extends Phaser.Scene {
     // 키패드를 푸는 동안 학생은 걷지 않고 제자리에 서 있는다. (시야 감지는 그대로, 미화원은 해당 없음)
     this.students.forEach((s) => { s.frozen = this.keypadPanel.isOpen; });
     this.npcs.forEach((npc) => npc.update(delta, target));
+    const wasSeen = this.guguSeen;
     this.guguSeen = this.npcs.some((npc) => npc.seesGugu);
+    this.updateBubbles(delta, canAct, wasSeen);
 
     // 시야에서 벗어나면 다시 0부터 센다.
     this.exposure = this.guguSeen ? this.exposure + delta : 0;
@@ -372,12 +417,17 @@ export default class StageScene extends Phaser.Scene {
 
   // 구구 가까이에 있는 물건 하나를 쫀다.
   // 물건에 area({ x, y, width, height })가 있으면 그 사각형 둘레 PECK_RANGE 안에서 쫄 수 있다.
+  // 여러 개가 닿으면 구구와 가장 가까운 것을 쫀다 (나란히 놓인 비커 · 버튼).
   handlePeck(x, y) {
-    const target = this.peckables.find((p) => {
-      if (!p.area) return Phaser.Math.Distance.Between(x, y, p.x, p.y) <= PECK_RANGE;
+    const gapTo = (p) => {
+      if (!p.area) return Phaser.Math.Distance.Between(x, y, p.x, p.y);
       const { area: a } = p;
-      return Math.abs(x - a.x) <= a.width / 2 + PECK_RANGE && Math.abs(y - a.y) <= a.height / 2 + PECK_RANGE;
-    });
+      return Math.max(Math.abs(x - a.x) - a.width / 2, Math.abs(y - a.y) - a.height / 2, 0);
+    };
+    const inRange = (p) => (p.area
+      ? Math.abs(x - p.area.x) <= p.area.width / 2 + PECK_RANGE && Math.abs(y - p.area.y) <= p.area.height / 2 + PECK_RANGE
+      : gapTo(p) <= PECK_RANGE);
+    const target = this.peckables.filter(inRange).sort((a, b) => gapTo(a) - gapTo(b))[0];
     if (target) target.onPeck();
   }
 

@@ -344,3 +344,8 @@
 - 요청 요약: 글이 많아 읽기 싫다는 피드백에 대해 제안한 1(시작 대사 한 줄 + Esc 건너뛰기) · 2(안내를 필요한 때 한 칸씩) · 3(안내 문장 한 줄) 진행
 - 수정한 파일: js/data/story.js, js/data/tutorial.js, js/scenes/StageScene.js, js/scenes/Stage01Scene.js, js/scenes/Stage10Scene.js, js/ui/DialogBox.js, js/ui/TutorialOverlay.js, spec.md, design.md, task.md
 - 판단 근거: 안내 문구에 조건(when)만 붙여 기존 화면 강조 장치를 그대로 쓰면, 수정 범위를 작게 유지하면서 한 번에 읽는 글을 1~2칸으로 줄일 수 있다.
+
+## 2026-12-08 — 말풍선 · 그림 단서 · 키패드 대신 다른 문제 · 달리기 구간 (4 · 5 · 6 · 7번)
+- 요청 요약: 반복되는 패턴을 깨기 위해 제안한 4(멈추지 않는 말풍선: 위험할 때 · 혼잣말) · 5(Stage 05 · 08 · 09 그림 단서) · 6(Stage 05 비커 순서 · Stage 08 엘리베이터 버튼) · 7(Stage 09 문 닫히기 전 돌진) 진행
+- 수정한 파일: js/ui/SpeechBubble.js(새 파일), js/ui/paperStyles.js, js/data/story.js, js/data/tutorial.js, js/objects/Gugu.js, js/objects/Door.js, js/scenes/StageScene.js, js/scenes/Stage05Scene.js, js/scenes/Stage08Scene.js, js/scenes/Stage09Scene.js, spec.md, design.md, task.md
+- 판단 근거: 기존 단서 내용과 정답(온도 순서 · 3265 · 0220)은 그대로 두고 보여 주는 방식과 입력 방식만 바꿔, 퍼즐 이야기의 흐름을 해치지 않으면서 읽을 글과 키패드 반복을 줄였다.

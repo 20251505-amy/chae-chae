@@ -9,10 +9,13 @@
 //   chalk:     lines[], arrowTo?                              — 진남색 칠판 (arrowTo가 있으면 그 이름표를 단 소파 그림과 화살표)
 //   poster:    sheetLines[], heading, clocks[[시, 분]...], clockLabels[], footer — 코르크 게시판
 //   photo:     back                                           — 액자 속 사진 (학생과 비둘기)
-//   beakers:   labels[], digits[]?                            — 비커 줄 (digits가 있으면 어두운 바탕에 빛나는 숫자)
+//   beakers:   labels[], glow?                                — 비커 줄 (glow이면 UV 램프 아래: 어두운 바탕에 약품이 빛난다)
 //   score:     heading, notes[], noteLabels[]?, footer?       — 오선 악보 (notes: 도=0 · 레=1 … 시=6, 도는 아래 덧줄)
 //   strips:    strips[]                                       — 파쇄기에 잘린 가는 종이 조각들 (조금씩 비뚤게)
 //   calendar:  heading, days[{ date, sticker }]               — 탁상달력 (sticker: pigeon · crown · paper 그림만)
+//   picture:   rows[[칸...]], caption?                         — 글 없이 그림과 화살표로만 그린 쪽지 (구구도 알아본다)
+//              칸: 'arrow' · { icon, label? } (icon: snow · fire · beaker · crown · pigeon · phone · elevator · doorlock · graduate)
+//                  · { boxes: '20__' } (글자 칸 줄, _는 비어 있는 노란 칸) · { text }
 //   trail:     heading, map{ area, rects[{ x, y, width, height, fill?, label? }], path[{ x, y }] } — 배치도 위 비둘기 발자국 길 (좌표는 방 기준, 종이에 맞게 줄인다)
 import Gugu from '../objects/Gugu.js';
 import { COLORS, CSS_COLORS, OUTLINE, TEXT } from './style.js';
@@ -41,6 +44,7 @@ const STYLES = {
   strips: drawStrips,
   calendar: drawCalendar,
   trail: drawTrail,
+  picture: drawPicture,
 };
 
 function sheet(scene, x, y, w, h, color) {
@@ -233,9 +237,9 @@ function drawPhoto(scene, clue) {
   ];
 }
 
-// 비커 줄: 유리 비커마다 약품과 아래 온도 라벨. digits가 있으면(UV 램프 아래) 진남색 바탕에 약품이 노랗게 빛나고 숫자가 떠오른다.
+// 비커 줄: 유리 비커마다 약품과 아래 온도 라벨. glow이면(UV 램프 아래) 진남색 바탕에 약품이 노랗게 빛난다.
 function drawBeakers(scene, clue) {
-  const glow = Boolean(clue.digits);
+  const { glow } = clue;
   const gap = W / clue.labels.length;
   const items = [sheet(scene, 0, 0, W, H, glow ? COLORS.navy : COLORS.cream)];
   clue.labels.forEach((label, i) => {
@@ -246,7 +250,6 @@ function drawBeakers(scene, clue) {
       sheet(scene, x, 110, 90, 36, COLORS.cream),
       scene.add.text(x, 110, label, TEXT.normal).setOrigin(0.5),
     );
-    if (glow) items.push(scene.add.text(x, 15, clue.digits[i], TEXT.large).setOrigin(0.5));
   });
   return items;
 }
@@ -388,4 +391,138 @@ function footprint(g, x, y, angle) {
   g.lineBetween(x, y, x - Math.cos(angle) * 5, y - Math.sin(angle) * 5);
   g.fillStyle(COLORS.navy);
   g.fillCircle(x, y, 2.5);
+}
+
+// 그림 쪽지: 크림 종이 위 노란 테이프, 줄마다 그림 칸을 화살표로 잇는다. 글은 칸 아래 작은 번호 · 숫자뿐이다.
+const PICTURE_ICON = 96;
+const PICTURE_ARROW = 56;
+const PICTURE_BOX = 38;
+
+function pictureCellWidth(cell) {
+  if (cell === 'arrow') return PICTURE_ARROW;
+  if (cell.boxes) return cell.boxes.length * PICTURE_BOX + 8;
+  if (cell.text) return cell.text.length * 22 + 16;
+  return cell.icon === 'pigeon' ? PICTURE_ICON + 24 : PICTURE_ICON; // 비둘기 스티커는 둥근 판이 더 크다
+}
+
+function drawPicture(scene, clue) {
+  const items = [
+    sheet(scene, 0, 0, W, H, COLORS.cream),
+    sheet(scene, -W / 2 + 60, -H / 2, 90, 26, COLORS.yellow).setRotation(-0.3),
+    sheet(scene, W / 2 - 60, -H / 2, 90, 26, COLORS.yellow).setRotation(0.3),
+  ];
+  const rowGap = (H - 60) / clue.rows.length;
+  clue.rows.forEach((row, r) => {
+    const y = -H / 2 + 30 + rowGap * (r + 0.5) - 10;
+    const total = row.reduce((sum, cell) => sum + pictureCellWidth(cell), 0);
+    let x = -total / 2;
+    row.forEach((cell) => {
+      const w = pictureCellWidth(cell);
+      items.push(...pictureCell(scene, x + w / 2, y, cell));
+      x += w;
+    });
+  });
+  if (clue.caption) items.push(scene.add.text(W / 2 - 30, H / 2 - 20, clue.caption, TEXT.small).setOrigin(1, 1));
+  return items;
+}
+
+function pictureCell(scene, x, y, cell) {
+  if (cell === 'arrow') {
+    const g = scene.add.graphics();
+    g.lineStyle(5, COLORS.navy);
+    g.lineBetween(x - 18, y, x + 14, y);
+    g.fillStyle(COLORS.navy);
+    g.fillTriangle(x + 20, y, x + 8, y - 10, x + 8, y + 10);
+    return [g];
+  }
+  if (cell.boxes) {
+    const left = x - (cell.boxes.length * PICTURE_BOX) / 2;
+    return [...cell.boxes].flatMap((ch, i) => {
+      const bx = left + PICTURE_BOX * (i + 0.5);
+      const blank = ch === '_';
+      return [
+        sheet(scene, bx, y, PICTURE_BOX - 6, 48, blank ? COLORS.yellow : COLORS.cream),
+        ...(blank ? [] : [scene.add.text(bx, y, ch, TEXT.normal).setOrigin(0.5)]),
+      ];
+    });
+  }
+  if (cell.text) return [scene.add.text(x, y, cell.text, TEXT.large).setOrigin(0.5)];
+  const items = pictureIcon(scene, x, y, cell.icon);
+  if (cell.label) items.push(scene.add.text(x, y + 62, cell.label, TEXT.normal).setOrigin(0.5));
+  return items;
+}
+
+function pictureIcon(scene, x, y, icon) {
+  if (icon === 'crown' || icon === 'pigeon') return calendarSticker(scene, x, y, icon);
+  const g = scene.add.graphics();
+  g.lineStyle(OUTLINE, COLORS.navy);
+  switch (icon) {
+    case 'snow': // 눈송이: 진남색 선 세 개가 엇갈린다
+      g.lineStyle(6, COLORS.navy);
+      [0, 60, 120].forEach((deg) => {
+        const a = Phaser.Math.DegToRad(deg);
+        g.lineBetween(x - Math.cos(a) * 36, y - Math.sin(a) * 36, x + Math.cos(a) * 36, y + Math.sin(a) * 36);
+      });
+      break;
+    case 'fire': { // 불꽃: 빨간 불 속에 노란 불
+      const flame = (s) => [[0, -44], [22, -6], [26, 18], [0, 38], [-26, 18], [-22, -6]]
+        .map(([px, py]) => ({ x: x + px * s, y: y + py * s }));
+      g.fillStyle(COLORS.red);
+      g.fillPoints(flame(1), true);
+      g.strokePoints(flame(1), true);
+      g.fillStyle(COLORS.yellow);
+      g.fillPoints(flame(0.5).map((pt) => ({ x: pt.x, y: pt.y + 12 })), true);
+      break;
+    }
+    case 'beaker': // 비커: 크림 유리에 회색 약품
+      g.fillStyle(COLORS.cream);
+      g.fillRect(x - 24, y - 36, 48, 72);
+      g.fillStyle(COLORS.gray);
+      g.fillRect(x - 24, y, 48, 36);
+      g.strokeRect(x - 24, y - 36, 48, 72);
+      break;
+    case 'phone': // 전화기: 회색 몸통에 진남색 수화기
+      g.fillStyle(COLORS.gray);
+      g.fillRoundedRect(x - 36, y - 10, 72, 44, 8);
+      g.strokeRoundedRect(x - 36, y - 10, 72, 44, 8);
+      g.fillStyle(COLORS.cream);
+      g.fillCircle(x, y + 12, 14);
+      g.strokeCircle(x, y + 12, 14);
+      g.fillStyle(COLORS.navy);
+      g.fillRoundedRect(x - 40, y - 30, 80, 16, 8);
+      break;
+    case 'elevator': // 엘리베이터: 회색 문 두 짝, 위에 노란 위 · 아래 표시
+      g.fillStyle(COLORS.gray);
+      g.fillRect(x - 32, y - 26, 64, 66);
+      g.strokeRect(x - 32, y - 26, 64, 66);
+      g.lineBetween(x, y - 26, x, y + 40);
+      g.fillStyle(COLORS.yellow);
+      g.fillTriangle(x - 14, y - 34, x - 4, y - 34, x - 9, y - 44);
+      g.fillTriangle(x + 4, y - 44, x + 14, y - 44, x + 9, y - 34);
+      break;
+    case 'doorlock': // 도어락: 회색 판에 버튼 3×3, 노란 불빛
+      g.fillStyle(COLORS.gray);
+      g.fillRoundedRect(x - 28, y - 40, 56, 80, 8);
+      g.strokeRoundedRect(x - 28, y - 40, 56, 80, 8);
+      g.fillStyle(COLORS.cream);
+      for (let r = 0; r < 3; r += 1) for (let c = 0; c < 3; c += 1) g.fillCircle(x - 14 + c * 14, y - 16 + r * 16, 5);
+      g.fillStyle(COLORS.yellow);
+      g.fillCircle(x, y + 30, 5);
+      break;
+    case 'graduate': // 졸업 모자를 쓴 사람
+      g.fillStyle(COLORS.gray);
+      g.fillRoundedRect(x - 26, y + 2, 52, 40, 12);
+      g.strokeRoundedRect(x - 26, y + 2, 52, 40, 12);
+      g.fillStyle(COLORS.cream);
+      g.fillCircle(x, y - 14, 18);
+      g.strokeCircle(x, y - 14, 18);
+      g.fillStyle(COLORS.navy);
+      g.fillPoints([{ x: x - 30, y: y - 32 }, { x, y: y - 44 }, { x: x + 30, y: y - 32 }, { x, y: y - 22 }], true);
+      g.lineStyle(2, COLORS.yellow);
+      g.lineBetween(x + 22, y - 32, x + 24, y - 14);
+      break;
+    default:
+      break;
+  }
+  return [g];
 }

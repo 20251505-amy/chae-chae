@@ -6,7 +6,7 @@
 
 // 기본 조작 안내: Stage 01에서 칸마다 조건(when)이 맞는 순간 그 칸만 띄운다. H를 누르면 전부 다시 보여 준다.
 //   when: 'start'(시작 대사 뒤 바로) · 'fly'(처음 날았을 때) · 'near'(구구가 target 가까이 갔을 때, 기본값)
-//         · 그 밖의 이름(장면이 tutorialEvents에 넣는 일: 'clue' 처음 단서를 주운 뒤, 'snack' 새우깡을 꺼낸 뒤)
+//         · 그 밖의 이름(장면이 tutorialEvents에 넣는 일: 'clue' 처음 단서를 주운 뒤, 'dash' Stage 09 문이 열린 뒤, 'snack' 새우깡을 꺼낸 뒤)
 export const BASIC_TUTORIAL = [
   { target: 'gugu', when: 'start', key: '방향키 · 스페이스', text: '방향키로 걷고, 스페이스를 누르는 동안 날아!' },
   { target: 'help', when: 'start', key: 'H', text: '안내를 다시 보려면 H!' },
@@ -54,7 +54,8 @@ export const STAGE_TUTORIALS = {
     { target: 'puzzleShelf', key: '책 꽂기', text: '책 옆에서 Enter! 자물쇠 두 개를 먼저 열어야 해.' },
   ],
   stage05: [
-    { target: 'uvSwitch', key: 'UV 램프', text: '쪼면 8초 동안 어두워지고 비커가 빛나!' },
+    { target: 'uvSwitch', key: 'UV 램프', text: '쪼면 8초 동안 어두워지고 비커에 온도가 떠올라!' },
+    { target: 'beakers', key: '비커', text: '어두울 때 비커를 정해진 차례로 쪼면 문이 열려. 틀리면 처음부터!' },
     { target: 'assistant', key: '조교', text: '멀리, 넓게 봐. 어두울 땐 시야가 반으로!' },
   ],
   stage06: [
@@ -71,9 +72,11 @@ export const STAGE_TUTORIALS = {
     { target: 'gates', key: '스피드게이트', text: '카드 있는 사람만 지나가. 날아도 못 넘어.' },
     { target: 'workers', key: '가방 타기', text: '직원 위에서 스페이스를 떼면 가방에 타. 내릴 땐 스페이스!' },
     { target: 'cctvs', key: 'CCTV', text: '한 방향만 봐. 날거나 가방에 타면 안 보여.' },
+    { target: 'elevatorButtons', key: '버튼판', text: '층 버튼을 정해진 차례로 쪼면 엘리베이터가 열려. 틀리면 처음부터!' },
   ],
   stage09: [
     { target: 'cctv', key: '회전 CCTV', text: '좌우로 훑어. 부채꼴이 지나갈 때를 피해!' },
+    { target: 'doors', when: 'dash', key: '서둘러!', text: '문은 6초만 열려. 닫히기 전에 문에 닿아!' },
   ],
   stage10: [
     { target: 'vent', when: 'start', key: '스페이스', text: '스페이스를 눌렀다 떼면 내려가.' },

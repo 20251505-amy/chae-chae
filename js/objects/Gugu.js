@@ -103,6 +103,7 @@ export default class Gugu {
     const speed = KNOCKBACK_DISTANCE / (KNOCKBACK_TIME / 1000);
     this.knockbackVelocity = { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed };
     this.knockbackLeft = KNOCKBACK_TIME;
+    this.onKnockback?.();
   }
 
   // 그림자와 겉모습을 충돌 원에 맞춰 옮긴다.

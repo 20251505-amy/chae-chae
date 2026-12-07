@@ -27,12 +27,20 @@ export const STAGE_INTRO = {
   '02': [{ speaker: GUGU, text: '학생회관 동아리방. 연극부 방 비밀번호는 게시판이랑 칠판에 단서가 있을 거야.' }],
   '03': [{ speaker: GUGU, text: '인문관 강의실. 키패드가 자물쇠로 꽁꽁 잠겨 있대. 칠판부터 살펴보자.' }],
   '04': [{ speaker: GUGU, text: '쉿, 도서관이야. 높은 책장 위에 흩어진 책을 순서대로 꽂아야 한대.' }],
-  '05': [{ speaker: GUGU, text: '자연과학관 실험실. 방이 어두워지면 비커에 숫자가 보인대!' }],
+  '05': [{ speaker: GUGU, text: '자연과학관 실험실. 방이 어두워지면 비커에 뭔가 떠오른대!' }],
   '06': [{ speaker: GUGU, text: '미술관 너머 음악관 연습실. 악보대로 바닥 건반을 밟아야 한대.' }],
   '07': [{ speaker: GUGU, text: '학생식당이다! 깨진 열쇠 두 조각을 붙일 끈적한 걸 찾아야 해.' }],
-  '08': [{ speaker: GUGU, text: '대학본부 로비. 엘리베이터 비밀번호 단서는 안내데스크랑 경비 데스크에 있을 거야.' }],
+  '08': [{ speaker: GUGU, text: '대학본부 로비. 엘리베이터 버튼 순서 단서는 안내데스크랑 경비 데스크에 있을 거야.' }],
   '09': [{ speaker: GUGU, text: '비서실 끝 문 너머가 총장실! 파쇄기랑 달력에 비밀번호 단서가 있을 거야.' }],
   '10': [{ speaker: GUGU, text: '총장실 천장이다… 저 아래 전설의 새우깡! 할머니 말씀대로 딱 한 개만.' }],
+};
+
+// 구구 머리 위 말풍선 (게임을 멈추지 않고 2초 떴다 사라진다). 상황마다 하나를 무작위로 고른다.
+export const GUGU_BUBBLES = {
+  seen: ['헉, 보인다!', '들키겠다구구!', '눈 마주쳤다…!', '얼른 숨자!'],
+  hit: ['아야!', '으악, 튕겼다!', '깃털 빠지겠다구구!'],
+  tired: ['날개 아파…', '헥헥, 곧 내려앉아야 해!', '조금만 더…!'],
+  idle: ['배고파…', '새우깡 냄새가 나는 것 같아…', '구구구…', '할머니 보고 싶다…', '여기 바닥 따뜻하다구구.', '어디부터 쪼아 볼까?'],
 };
 
 // 엔딩: 발코니로 탈출한 뒤
@@ -268,32 +276,29 @@ export const STAGE04_CLUES = {
 //       형광 숫자(6 · 2 · 9 · 4)는 UV 램프가 켜져 있을 때 쪼아야 보인다.
 // 힌트: 시약장 속 실험 노트 "온도가 낮은 비커부터 차례로" (힌트 없이 왼쪽부터 읽으면 6294로 헷갈리기 쉽다).
 // 화이트보드는 이야기만 담는다.
-const STAGE05_LABELS = ['40도', '10도', '80도', '25도'];
+export const STAGE05_LABELS = ['40도', '10도', '80도', '25도'];
 export const STAGE05_CLUES = {
-  beakers: {
-    id: 'stage05-beakers',
-    name: '실험대 비커 네 개: 온도 라벨만 붙어 있다',
-    title: '오른쪽 실험대의 비커',
-    style: 'beakers',
-    labels: STAGE05_LABELS,
-    comment: '유리병에 아무것도 없다구구. 밝으면 그냥 회색 물이네.',
-  },
-  beakersUv: {
+  beakersUv: { // UV 램프를 처음 켜면 수첩에 저장된다 (자세히 보기 창은 열리지 않는다)
     id: 'stage05-beakers-uv',
-    name: 'UV 램프 아래 비커: 약품 속에 빛나는 숫자가 떠오른다',
+    name: 'UV 램프 아래 비커: 왼쪽부터 40도 · 10도 · 80도 · 25도가 빛난다',
     title: 'UV 램프 아래의 비커',
     style: 'beakers',
     labels: STAGE05_LABELS,
-    digits: ['6', '2', '9', '4'],
-    comment: '우와, 깜깜한데 병이 반짝반짝! 새우깡 색이다구구. 안에 꼬불꼬불한 모양이 떠 있어.',
+    glow: true,
+    comment: '깜깜한데 병마다 꼬불꼬불한 모양이 반짝! 새우깡 색이다구구.',
   },
   notebook: {
     id: 'stage05-notebook',
-    name: '시약장 속 실험 노트: 형광 결과는 온도가 낮은 비커부터 차례로',
+    name: '시약장 속 실험 노트: 얼음 ➜ 비커 1 · 2 · 3 · 4 ➜ 불 (차가운 비커부터 차례로)',
     title: '시약장 안에서 실험 노트를 찾았다!',
-    style: 'note',
-    text: '형광 결과는 온도가 낮은 비커부터 차례로 기록할 것!\n(실험실 키패드 비번도 이 순서) — 조교',
-    comment: '종이에 얼음 그림부터 불 그림까지 화살표가 이어져 있다. 차가운 데서 뜨거운 데로? 구구는 따뜻한 게 좋아.',
+    style: 'picture',
+    rows: [[
+      { icon: 'snow' }, 'arrow',
+      { icon: 'beaker', label: '1' }, { icon: 'beaker', label: '2' }, { icon: 'beaker', label: '3' }, { icon: 'beaker', label: '4' },
+      'arrow', { icon: 'fire' },
+    ]],
+    caption: '— 조교',
+    comment: '그림이라 구구도 알겠다! 차가운 비커부터 뜨거운 비커까지 차례로 쪼라는 거구구.',
   },
   whiteboard: {
     id: 'stage05-whiteboard',
@@ -405,11 +410,15 @@ export const STAGE08_CLUES = {
   },
   log: {
     id: 'stage08-log',
-    name: '경비 데스크 근무일지: 비서실 내선 가운데 두 자리는 총장님 취임 연도의 끝 두 자리',
+    name: '경비 데스크 근무일지 그림: 왕관(총장님) 20■■ ➜ 전화 3■■5 ➜ 엘리베이터 버튼',
     title: '경비 데스크에서 근무일지를 찾았다!',
-    style: 'note',
-    text: '비서실 내선 가운데 두 자리는\n총장님 취임 연도의 끝 두 자리. 외우기 쉽지?\n(엘리베이터 키패드도 같은 번호) — 야간 경비',
-    comment: '종이 구석에 왕관 쓴 사람 그림이 있다. 이 건물의 대장인가 봐구구.',
+    style: 'picture',
+    rows: [
+      [{ icon: 'crown' }, { boxes: '20__' }, 'arrow', { icon: 'phone' }, { boxes: '3__5' }],
+      ['arrow', { icon: 'elevator' }, { text: '①②③④' }],
+    ],
+    caption: '— 야간 경비',
+    comment: '왕관 쓴 사람이 온 해의 끝 두 칸이 전화번호 빈칸으로, 그 번호를 엘리베이터 버튼에 차례로? 그림이라 알겠다구구.',
   },
   paper: {
     id: 'stage08-paper',
@@ -452,11 +461,15 @@ export const STAGE09_CLUES = {
   },
   memo: {
     id: 'stage09-memo',
-    name: "캐비닛 속 비서 업무 메모: '약속의 날'엔 달력에 비둘기 스티커만",
-    title: '서류 캐비닛 안에서 업무 메모를 찾았다!',
-    style: 'note',
-    text: "총장님은 해마다 '약속의 날'엔 일정을 비워 두신다.\n1999년 졸업식 날 정문 비둘기와 약속하셨다나.\n달력엔 비둘기 스티커만 붙이신다. — 비서",
-    comment: '종이에 졸업 모자 쓴 사람이랑 비둘기가 손을, 아니 날개를 맞잡고 있다. 이상한 그림이다구구.',
+    name: '캐비닛 속 비서 메모 그림: 1999 졸업생과 비둘기 / 비둘기 스티커 ➜ 도어락',
+    title: '서류 캐비닛 안에서 메모를 찾았다!',
+    style: 'picture',
+    rows: [
+      [{ icon: 'graduate' }, { icon: 'pigeon' }, { text: '1999' }],
+      [{ icon: 'pigeon' }, 'arrow', { icon: 'doorlock' }],
+    ],
+    caption: '— 비서',
+    comment: '졸업 모자 쓴 사람이랑 비둘기가 나란히! 비둘기 스티커가 붙은 날이 도어락 번호라는 거구구?',
   },
 };
 

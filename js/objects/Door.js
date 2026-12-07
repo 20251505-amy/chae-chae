@@ -18,4 +18,9 @@ export default class Door {
     this.isOpen = true;
     drawDoor(this.graphic, this.width, this.height, true);
   }
+
+  close() {
+    this.isOpen = false;
+    drawDoor(this.graphic, this.width, this.height, false);
+  }
 }
