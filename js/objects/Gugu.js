@@ -1,6 +1,5 @@
 // 플레이어 비둘기 '구구'. design.md의 캐릭터 디자인(위에서 본 회색 비둘기)을 코드로 그린다.
 // 충돌 판정은 보이지 않는 원(sprite)이 맡고, 겉모습(look)은 그 위치를 따라가며 바라보는 쪽으로 돈다.
-import { inventory } from '../systems/inventory.js';
 import { COLORS, OUTLINE } from '../ui/style.js';
 
 const WALK_SPEED = 200;
@@ -8,12 +7,12 @@ const FLY_SCALE = 1.3; // 날고 있을 때 커 보이는 정도
 const SHADOW_OFFSET_Y = 14; // 날고 있을 때 그림자가 떨어져 보이는 거리
 const RADIUS = 16;
 
-// 비행 스태미나 (임시 값): 가득 찬 상태에서 4초 날 수 있고, 땅에서 5초면 다시 가득 찬다.
-// '비행 스태미나 기초 강화'를 얻으면 최대치가 150이 되어 6초 날 수 있다.
+// 날기 게이지: 가득 찬 상태에서 2초 날 수 있고, 땅에서 5초면 다시 가득 찬다 (모든 스테이지 같음).
+// 다 쓰면 EXHAUST_TIME 동안은 다시 날 수 없다 (그동안 찬 만큼만 다시 날 수 있다).
 const STAMINA_MAX = 100;
-const STAMINA_MAX_UPGRADED = 150;
-const STAMINA_DRAIN = 25; // 날 때 1초에 줄어드는 양
+const STAMINA_DRAIN = 50; // 날 때 1초에 줄어드는 양
 const STAMINA_REGEN = 20; // 땅에 있을 때 1초에 차는 양
+const EXHAUST_TIME = 1000; // ms
 
 const PECK_FLASH_MS = 100; // 쪼는 순간 몸이 노랗게 바뀌는 시간
 
@@ -41,7 +40,7 @@ export default class Gugu {
 
     this.isFlying = false;
     this.stamina = this.maxStamina;
-    this.exhausted = false; // 스태미나가 바닥나면 스페이스를 뗄 때까지 다시 날 수 없다.
+    this.exhaustedLeft = 0; // 날기 게이지가 바닥나면 이 시간(ms) 동안 다시 날 수 없다.
     this.knockbackLeft = 0; // 튕겨 나가는 중이면 남은 시간 (ms)
     this.cannotFly = false; // true이면 날 수 없다 (Stage 07 포만감)
     this.hidden = false; // true이면 숨어 있어 시야에 들키지 않는다 (Stage 07 배식대 밑)
@@ -91,7 +90,7 @@ export default class Gugu {
     this.sprite.body.setVelocity(velocity.x, velocity.y);
 
     this.updateStamina(delta / 1000);
-    this.setFlying(k.SPACE.isDown && !this.exhausted && !this.cannotFly);
+    this.setFlying(k.SPACE.isDown && this.exhaustedLeft === 0 && !this.cannotFly);
     this.updateParts();
 
     if (peckPressed) this.peck();
@@ -173,7 +172,7 @@ export default class Gugu {
     this.knockbackLeft = 0;
     this.setFlying(false);
     this.stamina = this.maxStamina;
-    this.exhausted = false;
+    this.exhaustedLeft = 0;
     this.updateParts();
   }
 
@@ -191,17 +190,17 @@ export default class Gugu {
   }
 
   get maxStamina() {
-    return inventory.has('stamina-upgrade-1') ? STAMINA_MAX_UPGRADED : STAMINA_MAX;
+    return STAMINA_MAX;
   }
 
   updateStamina(seconds) {
     if (this.isFlying) {
       this.stamina = Math.max(0, this.stamina - STAMINA_DRAIN * seconds);
-      if (this.stamina === 0) this.exhausted = true;
+      if (this.stamina === 0) this.exhaustedLeft = EXHAUST_TIME;
     } else {
       this.stamina = Math.min(this.maxStamina, this.stamina + STAMINA_REGEN * seconds);
     }
-    if (!this.keys.SPACE.isDown) this.exhausted = false;
+    this.exhaustedLeft = Math.max(0, this.exhaustedLeft - seconds * 1000);
   }
 
   // 스페이스를 떼면 그 자리에 내려앉는다.

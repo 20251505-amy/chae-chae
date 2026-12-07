@@ -4,6 +4,7 @@ import { COLORS, CSS_COLORS, OUTLINE, TEXT } from '../ui/style.js';
 // 시작 화면: 아무 키나 누르거나 클릭하면 Stage 01을 시작한다.
 // design.md '시작 화면'에 따라 5가지 색 안에서 움직임과 그림으로 꾸민다.
 const TITLE = '총장님의 새우깡을 훔쳐라!';
+const SUBTITLE = '방탈출 게임';
 const TITLE_STYLE = {
   ...TEXT.large,
   fontSize: '72px',
@@ -41,6 +42,10 @@ export default class TitleScene extends Phaser.Scene {
         targets: title, y: title.y - 10, duration: 1200, ease: 'Sine.easeInOut', yoyo: true, repeat: -1,
       }),
     });
+
+    // 부제: 제목 아래에서 천천히 나타난다.
+    const subtitle = this.add.text(width / 2, 290, SUBTITLE, TEXT.normal).setOrigin(0.5).setAlpha(0).setDepth(10);
+    this.tweens.add({ targets: subtitle, alpha: 1, duration: 500, delay: 500 });
 
     this.drawSnackBag();
     this.createFlyingGugu();

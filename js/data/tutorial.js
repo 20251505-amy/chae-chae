@@ -10,7 +10,7 @@
 export const BASIC_TUTORIAL = [
   { target: 'gugu', when: 'start', key: '방향키 · 스페이스', text: '방향키로 걷고, 스페이스를 누르는 동안 날아!' },
   { target: 'help', when: 'start', key: 'H', text: '안내를 다시 보려면 H!' },
-  { target: 'stamina', when: 'fly', key: '스태미나', text: '날면 줄고, 땅에서 차올라. 다 쓰면 내려앉아.' },
+  { target: 'stamina', when: 'fly', key: '날기', text: '2초면 바닥나! 다 쓰면 1초 동안 못 날아. 땅에서 다시 차올라.' },
   { target: 'student', key: '노란 부채꼴', text: '사람 눈이야. 땅에서 1.5초 보이면 들켜! 날면 안 보여.' },
   { target: 'floorClue', key: '단서', text: '노란 종이는 닿으면 주워.' },
   { target: 'notebook', when: 'clue', key: 'N', text: '주운 단서는 수첩에! N으로 열어. 게임은 안 멈춰.' },

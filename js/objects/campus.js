@@ -96,6 +96,7 @@ export function drawGate(scene, x, y, gap, name) {
     g.fillStyle(cream);
     g.fillCircle(x, py, 5);
   });
+  if (!name) return [g];
   const text = scene.add.text(x + 20, y - gap / 2 - 30, name, TEXT.small).setOrigin(0, 0.5).setDepth(BUILDING_DEPTH);
   return [g, text];
 }

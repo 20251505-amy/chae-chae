@@ -349,3 +349,13 @@
 - 요청 요약: 반복되는 패턴을 깨기 위해 제안한 4(멈추지 않는 말풍선: 위험할 때 · 혼잣말) · 5(Stage 05 · 08 · 09 그림 단서) · 6(Stage 05 비커 순서 · Stage 08 엘리베이터 버튼) · 7(Stage 09 문 닫히기 전 돌진) 진행
 - 수정한 파일: js/ui/SpeechBubble.js(새 파일), js/ui/paperStyles.js, js/data/story.js, js/data/tutorial.js, js/objects/Gugu.js, js/objects/Door.js, js/scenes/StageScene.js, js/scenes/Stage05Scene.js, js/scenes/Stage08Scene.js, js/scenes/Stage09Scene.js, spec.md, design.md, task.md
 - 판단 근거: 기존 단서 내용과 정답(온도 순서 · 3265 · 0220)은 그대로 두고 보여 주는 방식과 입력 방식만 바꿔, 퍼즐 이야기의 흐름을 해치지 않으면서 읽을 글과 키패드 반복을 줄였다.
+
+## 2026-12-08 — 시작 화면 부제 · 날기 게이지 · Stage 01 길과 이름표
+- 요청 요약: 시작 화면 부제 "방탈출 게임", 스태미나 → '날기' (2초 비행, 다 쓰면 1초 동안 못 남, 강화 효과 없앰), Stage 01 이름표 정리 · 이름 '정문' · 아래 건물 '도서관' · 날지 않으면 길로만 걷기 (길 밖에는 못 내려앉음)
+- 수정한 파일: js/scenes/TitleScene.js, js/objects/Gugu.js, js/ui/Hud.js, js/data/tutorial.js, js/objects/campus.js, js/scenes/Stage01Scene.js, js/scenes/StageScene.js, spec.md, design.md, task.md
+- 판단 근거: 회복 방식 · 강화 보상 · 길 밖 착지는 해석이 갈려 먼저 물어보고, 길로만 걷기는 다른 스테이지에서도 쓸 수 있게 StageScene의 walkAreas 선택 기능으로 두되 지금은 Stage 01에서만 켰다.
+
+## 2026-12-08 — Stage 01 건물 위 가장자리 막기
+- 요청 요약: 날아서 건물 위에 내려앉은 뒤 걸으면 길로 옮겨지지 않고, 건물 테두리 바깥은 막히게
+- 수정한 파일: js/scenes/StageScene.js, spec.md
+- 판단 근거: 길로만 걷는 스테이지에서만, 가구 위에서 길이 아닌 곳으로 걸어 나가려 하면 가구 사각형 안으로 붙잡아 두어 가장자리를 따라 미끄러지게 했다 (길과 맞닿은 가장자리는 그대로 내려갈 수 있다).

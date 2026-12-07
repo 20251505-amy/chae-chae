@@ -38,7 +38,7 @@ const ALERT_HIT = 40; // 게이지가 덜 찬 상태에서 빗자루 · 서류 �
 export default class StageScene extends Phaser.Scene {
   constructor(key, stage) {
     super(key);
-    // { number: '01', name: '정문 & 향학로', start?: { x, y }, startInVent?: true, alertGauge?: true, alertLabel?: '정숙', tutorial?: 'basic' }
+    // { number: '01', name: '정문', start?: { x, y }, startInVent?: true, alertGauge?: true, alertLabel?: '정숙', tutorial?: 'basic' }
     // tutorial이면 그 조작 안내(js/data/tutorial.js)의 칸을 조건(when)이 맞을 때마다 처음 한 번씩 보여 준다.
     // start가 없으면 화면 가운데에서 시작한다. startInVent이면 환풍구 안에서 날고 있는 상태로 시작한다.
     // alertGauge이면 경계 게이지를 쓰고 화면에 보여 준다. alertLabel은 게이지 이름표 (없으면 '경계').
@@ -95,6 +95,10 @@ export default class StageScene extends Phaser.Scene {
     this.keypads = [];
     this.tutorialTargets = {}; // { 이름: [{ x, y, width, height }] 또는 그 목록을 돌려주는 함수 }
     this.tutorialEvents = new Set(); // 일어난 일 ('clue' · 'snack'). 안내 칸의 when 조건으로 쓴다.
+    // 걸을 수 있는 바닥 (Stage 01의 길). 스테이지가 넣으면 땅에서는 이 안에서만 걷고, 밖에는 내려앉지 못한다.
+    // [{ x, y, width, height }(가운데 기준) 또는 { x, y, radius }]. 비어 있으면 어디든 걸을 수 있다.
+    this.walkAreas = [];
+    this.walkPrev = null; // 마지막으로 길 위에 있던 자리
 
     // 숫자 입력 창을 처음 열면 사용법을 한 번 알려 준다.
     this.watchFirstUse(this.keypadPanel, 'keypad');
@@ -245,6 +249,7 @@ export default class StageScene extends Phaser.Scene {
     const canAct = this.panels.every((p) => !p.isOpen && !p.justClosed);
     this.gugu.update(delta, canAct);
     this.updateFooting();
+    this.updateWalkArea();
     if (this.stage.alertGauge) this.updateAlert(delta / 1000);
     this.hud.update();
     this.panels.forEach((p) => {
@@ -308,9 +313,70 @@ export default class StageScene extends Phaser.Scene {
     } else if (this.wasFlying) {
       this.standingOn = this.obstacles.getChildren().find(isOver) ?? null;
     } else if (this.standingOn && !isOver(this.standingOn)) {
-      this.standingOn = null;
+      // 길로만 걷는 스테이지(walkAreas): 가구 · 건물 위에서는 길이 아닌 쪽 가장자리가 막혀 있다 (날아서만 내려간다).
+      const o = this.standingOn;
+      if (this.walkAreas.length && this.gugu.knockbackLeft <= 0 && !this.onWalkArea(x, y)) {
+        this.gugu.sprite.body.reset(
+          Phaser.Math.Clamp(x, o.x - o.width / 2, o.x + o.width / 2),
+          Phaser.Math.Clamp(y, o.y - o.height / 2, o.y + o.height / 2),
+        );
+        this.gugu.updateParts();
+      } else {
+        this.standingOn = null;
+      }
     }
     this.wasFlying = this.gugu.isFlying;
+  }
+
+  // walkAreas가 있으면 땅에서는 길 위에서만 걷는다. 걸어서 길 밖으로 나가려 하면 길 가장자리에 막히고(미끄러지듯),
+  // 날다가 · 가구에서 · 튕겨서 길 밖에 내려오면 가장 가까운 길 위로 옮긴다. 가구 위에 올라서 있을 때는 해당 없다.
+  updateWalkArea() {
+    const { gugu } = this;
+    if (!this.walkAreas.length) return;
+    if (gugu.isFlying || gugu.inVent || this.standingOn || gugu.knockbackLeft > 0) {
+      this.walkPrev = null;
+      return;
+    }
+    const { x, y } = gugu.sprite;
+    let to = null;
+    if (this.onWalkArea(x, y)) {
+      this.walkPrev = { x, y };
+      return;
+    }
+    const prev = this.walkPrev;
+    if (prev) {
+      if (this.onWalkArea(x, prev.y)) to = { x, y: prev.y };
+      else if (this.onWalkArea(prev.x, y)) to = { x: prev.x, y };
+      else to = prev;
+    } else {
+      to = this.nearestWalkPoint(x, y);
+    }
+    gugu.sprite.body.reset(to.x, to.y);
+    gugu.updateParts();
+    this.walkPrev = to;
+  }
+
+  onWalkArea(x, y) {
+    return this.walkAreas.some((a) => (a.radius
+      ? Phaser.Math.Distance.Between(x, y, a.x, a.y) <= a.radius
+      : Math.abs(x - a.x) <= a.width / 2 && Math.abs(y - a.y) <= a.height / 2));
+  }
+
+  // 길 위에서 (x, y)와 가장 가까운 점
+  nearestWalkPoint(x, y) {
+    const points = this.walkAreas.map((a) => {
+      if (a.radius) {
+        const angle = Phaser.Math.Angle.Between(a.x, a.y, x, y);
+        const d = Math.min(a.radius - 1, Phaser.Math.Distance.Between(a.x, a.y, x, y));
+        return { x: a.x + Math.cos(angle) * d, y: a.y + Math.sin(angle) * d };
+      }
+      return {
+        x: Phaser.Math.Clamp(x, a.x - a.width / 2 + 1, a.x + a.width / 2 - 1),
+        y: Phaser.Math.Clamp(y, a.y - a.height / 2 + 1, a.y + a.height / 2 - 1),
+      };
+    });
+    return points.reduce((best, pt) => (Phaser.Math.Distance.Between(x, y, pt.x, pt.y)
+      < Phaser.Math.Distance.Between(x, y, best.x, best.y) ? pt : best));
   }
 
   // 날고 있으면(환풍구 안 제외) 경계 게이지가 차고, 땅에 있으면 준다.

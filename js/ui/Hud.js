@@ -8,7 +8,7 @@ const BAR_WIDTH = 160;
 const BAR_HEIGHT = 16;
 const ROW_GAP = 10; // 스태미나 막대와 경계 게이지 사이
 const BUTTON_GAP = 12; // 버튼 사이
-const LABEL_WIDTH = 72; // 막대 왼쪽 이름표('스태미나') 자리 (조작 안내에서 막대와 함께 강조한다)
+const LABEL_WIDTH = 72; // 막대 왼쪽 이름표('날기') 자리 (조작 안내에서 막대와 함께 강조한다)
 
 export default class Hud {
   // onNotebook: 수첩 버튼을 눌렀을 때 부를 함수 / onHelp: 조작법 버튼을 눌렀을 때 부를 함수
@@ -27,7 +27,7 @@ export default class Hud {
     // 스태미나 막대: 회색 바탕 위에 남은 만큼 노랗게 채운다.
     this.barX = this.helpButton.x - this.helpButton.width / 2 - 16 - BAR_WIDTH;
     this.barY = TOP - BAR_HEIGHT / 2;
-    scene.add.text(this.barX - 8, TOP, '스태미나', TEXT.small).setOrigin(1, 0.5).setDepth(depth);
+    scene.add.text(this.barX - 8, TOP, '날기', TEXT.small).setOrigin(1, 0.5).setDepth(depth);
     this.bar = scene.add.graphics().setDepth(depth);
 
     this.alertY = this.barY + BAR_HEIGHT + ROW_GAP;
