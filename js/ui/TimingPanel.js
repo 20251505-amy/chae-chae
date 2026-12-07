@@ -22,9 +22,19 @@ export default class TimingPanel {
     this.marker = scene.add.rectangle(0, 15, 6, 40, COLORS.navy);
     this.container.add([this.zone, this.marker]);
 
+    // onOpen: 창이 열릴 때 부를 함수 (처음 쓸 때 조작 안내를 띄운다) / blocked: true를 돌려주면 키 입력을 받지 않는다 (조작 안내가 떠 있을 때)
+    // 둘 다 장면이 넣는다.
+    this.onOpen = null;
+    this.blocked = () => false;
+
     scene.input.keyboard.on('keydown', (event) => {
-      if (this.isOpen && (event.code === 'Enter' || event.code === 'NumpadEnter')) this.press();
+      if (this.isOpen && !this.blocked() && (event.code === 'Enter' || event.code === 'NumpadEnter')) this.press();
     });
+  }
+
+  // 조작 안내에서 강조할 창 자리 { x, y, width, height } (가운데 기준)
+  get area() {
+    return { x: this.container.x, y: this.container.y, width: 460, height: 110 };
   }
 
   // onSuccess: 초록 칸에서 눌렀을 때, onFail: 빗나갔을 때
@@ -37,6 +47,7 @@ export default class TimingPanel {
     this.direction = 1;
     this.isOpen = true;
     this.container.setVisible(true);
+    this.onOpen?.();
   }
 
   close() {

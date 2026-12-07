@@ -24,7 +24,8 @@ const BUILDINGS = [
 
 export default class Stage01Scene extends StageScene {
   constructor() {
-    super('Stage01Scene', { number: '01', name: '정문 & 향학로' });
+    // tutorial: 시작 대사 뒤에 기본 조작 안내(화면 강조)를 처음 한 번 보여 준다.
+    super('Stage01Scene', { number: '01', name: '정문 & 향학로', tutorial: 'basic' });
   }
 
   create() {
@@ -40,6 +41,7 @@ export default class Stage01Scene extends StageScene {
     this.addInspectable(BENCH, STAGE01_CLUES.diary); // 벤치 밑 일기장: 문제 (쪼면 찾기)
     this.addInspectable(TRASH_CAN, STAGE01_CLUES.trash); // 쓰레기통 쪽지: 힌트 (쪼면 찾기)
     this.addInspectable(SIGN, STAGE01_CLUES.sign); // 정문 안내판: 이야기 (쪼면 자세히 보기)
+    this.tutorialTargets.peckables = [BENCH, TRASH_CAN, SIGN]; // 조작 안내 'Enter로 쪼기'에서 강조한다
 
     // 등교하는 학생 5명 (겉모습은 모두 다르다). 각자 단서나 키패드 바로 옆을 지나가며 왔다 갔다 한다.
     const speed = 100;

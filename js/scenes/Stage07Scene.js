@@ -34,6 +34,7 @@ export default class Stage07Scene extends StageScene {
       number: '07',
       name: '에듀웰센터 (학생식당)',
       start: { x: 60, y: 420 },
+      tutorial: 'stage07', // 부스러기 · 배식대 숨기 · 서랍장 안내 (js/data/tutorial.js)
     });
   }
 
@@ -65,6 +66,12 @@ export default class Stage07Scene extends StageScene {
     // 스태미나 막대 아래에 포만감 표시 (이 스테이지는 경계 게이지를 쓰지 않아 그 자리가 비어 있다)
     this.fullText = this.add.text(this.hud.barX, this.hud.alertY, '배불러!', { ...TEXT.small, color: CSS_COLORS.red })
       .setDepth(90).setVisible(false);
+
+    // 조작 안내에서 강조할 물건 (js/data/tutorial.js): 남아 있는 부스러기, 배식대, 서랍장
+    this.tutorialTargets.crumbs = () => this.crumbs.filter((c) => !c.eaten)
+      .map((c) => ({ x: c.sprite.x, y: c.sprite.y, width: 30, height: 30 }));
+    this.tutorialTargets.serving = [SERVING];
+    this.tutorialTargets.drawers = [DRAWERS];
 
     // 조리원: 주방과 배식대 사이를 돈다. 학생처럼 따라 보지만 쫓아내기는 하지 않는다.
     this.npcs.push(new Npc(this, [

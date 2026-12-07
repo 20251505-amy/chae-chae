@@ -33,6 +33,7 @@ export default class Stage08Scene extends StageScene {
       number: '08',
       name: '대학본부 1층 로비',
       start: { x: 60, y: 400 },
+      tutorial: 'stage08', // 스피드게이트 · 가방 타기 · CCTV 안내 (js/data/tutorial.js)
     });
   }
 
@@ -70,8 +71,18 @@ export default class Stage08Scene extends StageScene {
     ], 80, drawGuard));
 
     // 고정형 CCTV 2대: 게이트 앞 로비 바닥, 엘리베이터 키패드 앞쪽
-    this.npcs.push(new Cctv(this, 620, 60, Phaser.Math.DegToRad(120)));
-    this.npcs.push(new Cctv(this, 1260, 700, Phaser.Math.DegToRad(-90)));
+    const cctvs = [
+      new Cctv(this, 620, 60, Phaser.Math.DegToRad(120)),
+      new Cctv(this, 1260, 700, Phaser.Math.DegToRad(-90)),
+    ];
+    this.npcs.push(...cctvs);
+
+    // 조작 안내에서 강조할 물건 (js/data/tutorial.js): 게이트 줄, 직원 2명, CCTV 2대와 시야
+    const lanesTop = LANES[0] - LANE_HEIGHT / 2;
+    const lanesBottom = LANES[LANES.length - 1] + LANE_HEIGHT / 2;
+    this.tutorialTargets.gates = [{ x: GATE_X, y: (lanesTop + lanesBottom) / 2, width: 50, height: lanesBottom - lanesTop }];
+    this.tutorialTargets.workers = () => this.workers.map((w) => ({ x: w.sprite.x, y: w.sprite.y, width: 70, height: 70 }));
+    this.tutorialTargets.cctvs = () => cctvs.map((c) => StageScene.viewArea(c));
 
     // 오른쪽 끝의 엘리베이터 문. 키패드를 풀면 열리고, 닿으면 다음 스테이지로 이동한다.
     // Stage 09로 이동한다.

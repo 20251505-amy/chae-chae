@@ -324,3 +324,18 @@
 - **요청 요약:** 피드백 1번(조작법 · 경계 게이지 안내)을 진행하고, '구구' 울음소리(Q) 기능은 삭제하기
 - **수정한 파일:** js/data/story.js, js/objects/Gugu.js, js/scenes/StageScene.js, js/objects/Npc.js, js/scenes/Stage05Scene.js, js/scenes/Stage07Scene.js, js/scenes/Stage08Scene.js, js/scenes/Stage09Scene.js, spec.md, task.md
 - **판단 근거:** 스테이지 시작 대사는 명세상 2~3마디라 조작법은 Stage 01 바로 앞 이야기 장면 끝에 두 마디로 넣었고, 경계 게이지는 Stage 02 기존 대사 한 줄에 덧붙여 대사 수를 지켰다. Npc.distract는 Stage 04 사서의 정숙 게이지 반응이 쓰므로 남기고 주석만 고쳤다.
+
+## 2026-12-07 (화면 강조형 조작 안내 초안)
+- **요청 요약:** 글로만 된 조작 안내 대신 Stage 01 화면의 물건을 하나씩 강조하며 설명, 새 기능은 그 기능이 처음 나오는 스테이지에서 설명, 키패드 사용법은 처음 쓸 때 한 번만, 특정 키로 조작법 다시 보기
+- **수정한 파일:** 없음 (초안 제안, 확인 대기)
+- **판단 근거:** 새 UI 모듈과 10개 스테이지 모두에 안내를 넣는 큰 수정이라 AGENTS.md에 따라 안내 순서 · 다시 보기 키 · 스테이지별 안내 항목을 먼저 보여 주고 허락을 받기로 했다.
+
+## 2026-12-07 (화면 강조 조작 안내 — Stage 01)
+- **요청 요약:** 초안 확인 — 다시 보기 키는 H, 한 번 본 안내는 처음부터 다시 해도 안 뜸, Stage 01 기본 안내 · 키패드 첫 사용 안내 · H 키를 먼저 만들기
+- **수정한 파일:** js/ui/TutorialOverlay.js(새 파일), js/data/tutorial.js(새 파일), js/systems/tutorialSeen.js(새 파일), js/scenes/StageScene.js, js/scenes/Stage01Scene.js, js/ui/Hud.js, js/ui/KeypadPanel.js, js/data/story.js, spec.md, design.md, task.md
+- **판단 근거:** 어두운 막에서 여러 물건 자리를 한꺼번에 뚫으려고 renderTexture의 erase를 썼고, 안내 대상은 이름으로 적고 StageScene이 화면 속 위치로 바꾸게 해 Stage 02~10 안내도 문구와 대상만 더하면 되게 했다. 헤드리스 Chrome으로 Stage 01을 돌려 안내 9칸 · H 다시 보기 · 키패드 안내(안내를 넘기는 Enter가 숫자를 누르지 않음)를 화면으로 확인했다.
+
+## 2026-12-08 (화면 강조 조작 안내 — Stage 02~10, 키패드 안내 수정)
+- **요청 요약:** 남은 스테이지의 새 기능 안내 만들기 / (작업 중 추가) 키패드 안내에 '이 스테이지의 마지막 문제'와 '맞힌 뒤 출입문까지 가야 다음 스테이지'를 넣고, '입력 중 학생 시야' 설명은 빼기
+- **수정한 파일:** js/data/tutorial.js, js/scenes/StageScene.js, js/scenes/Stage02Scene.js ~ Stage10Scene.js, js/ui/Hud.js, js/ui/DirectionLockPanel.js, js/ui/TimingPanel.js, js/data/story.js, spec.md, task.md
+- **판단 근거:** 창 첫 사용 안내는 watchFirstUse 하나로 키패드 · 방향 자물쇠 · 타이밍 창에 똑같이 붙여 안내를 넘기는 Enter가 창 입력이 되지 않게 했고, 움직이는 NPC는 안내를 열 때의 위치를 강조하도록 대상을 함수로 받게 했다. 시작 대사 속 괄호 조작 설명은 안내로 옮겨 겹치지 않게 했다. 헤드리스 Chrome으로 Stage 02~10 안내, 방향 자물쇠 · 새우깡 창 안내, Stage 02의 H 다시 보기를 화면으로 확인했다.

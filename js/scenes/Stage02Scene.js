@@ -21,6 +21,7 @@ export default class Stage02Scene extends StageScene {
       name: '학생회관 (동아리방)',
       start: { x: 90, y: 360 },
       alertGauge: true, // 미화원 빗자루가 있어 경계 게이지를 쓴다
+      tutorial: 'stage02', // 경계 게이지 · 빗자루 안내 (js/data/tutorial.js)
     });
   }
 
@@ -38,9 +39,10 @@ export default class Stage02Scene extends StageScene {
     this.addInspectable(SOFA, STAGE02_CLUES.sofa);
 
     // 청소 미화원: 책상 둘레 복도를 돌며 3초마다 빗자루를 휘두른다.
-    this.addJanitor([
+    const janitor = this.addJanitor([
       { x: 260, y: 270 }, { x: 1020, y: 270 }, { x: 1020, y: 450 }, { x: 260, y: 450 }, { x: 260, y: 270 },
     ], 80);
+    this.tutorialTargets.janitor = () => [{ x: janitor.sprite.x, y: janitor.sprite.y, width: 200, height: 200 }];
 
     // 동아리방 학생 3명: 게시판 앞, 칠판 앞, 키패드 둘레
     const speed = 100;

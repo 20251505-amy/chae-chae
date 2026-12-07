@@ -27,6 +27,7 @@ export default class Stage09Scene extends StageScene {
       number: '09',
       name: '대학본부 3층 비서실',
       start: { x: 60, y: 400 }, // 엘리베이터에서 내린 자리
+      tutorial: 'stage09', // 회전 CCTV 안내 (js/data/tutorial.js)
     });
   }
 
@@ -50,6 +51,11 @@ export default class Stage09Scene extends StageScene {
 
     // 회전형 CCTV
     this.npcs.push(new Cctv(this, CCTV.x, CCTV.y, Phaser.Math.DegToRad(CCTV.facing), CCTV.sweep));
+
+    // 조작 안내에서 강조할 물건 (js/data/tutorial.js): 카메라와 좌우로 훑는 범위 전체
+    // (시야 거리 250, 아래쪽에서 좌우로 훑는 45도 + 시야 반각 25도 = 70도까지)
+    const reach = 250 + 20;
+    this.tutorialTargets.cctv = [{ x: CCTV.x, y: CCTV.y + reach / 2 - 10, width: reach * 2 * Math.sin(Phaser.Math.DegToRad(70)), height: reach }];
 
     // 오른쪽 끝의 총장실 문. 도어락을 풀면 열리고, 닿으면 Stage 10(천장 환풍구에서 시작)으로 이동한다.
     const door = this.addDoor(1265, 400, 20, 120, 'Stage10Scene');

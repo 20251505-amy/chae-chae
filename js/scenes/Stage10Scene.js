@@ -26,6 +26,7 @@ export default class Stage10Scene extends StageScene {
       start: VENT, // 체크포인트도 환풍구
       startInVent: true,
       alertGauge: true, // 서류 뭉치가 있어 경계 게이지를 쓴다
+      tutorial: 'stage10', // 환풍구 · 총장님 시선 · 새우깡 · 서류 뭉치 · 창문 안내 (js/data/tutorial.js)
     });
   }
 
@@ -45,6 +46,7 @@ export default class Stage10Scene extends StageScene {
     // 책상 위 새우깡 봉지를 Enter로 쪼면 타이밍 미니게임이 열린다.
     this.timingPanel = new TimingPanel(this);
     this.panels.push(this.timingPanel);
+    this.watchFirstUse(this.timingPanel, 'timing'); // 처음 열면 꺼내기 방법 안내
     this.gotSnack = false;
     this.peckables.push({
       ...SNACK_BAG,
@@ -53,6 +55,13 @@ export default class Stage10Scene extends StageScene {
 
     // 책상 위 액자: 쪼면 자세히 볼 수 있다 (비밀번호와는 상관없는 이야기 단서).
     this.addInspectable(PHOTO, STAGE10_CLUES.photo);
+
+    // 조작 안내에서 강조할 물건 (js/data/tutorial.js)
+    this.tutorialTargets.vent = [{ x: VENT.x, y: VENT.y, width: 90, height: 60 }];
+    this.tutorialTargets.president = [{ x: PRESIDENT.x, y: PRESIDENT.y, width: 70, height: 90 }];
+    this.tutorialTargets.snackBag = [DESK];
+    this.tutorialTargets.balcony = [BALCONY_WINDOW];
+    this.tutorialTargets.timingPanel = () => [this.timingPanel.area];
   }
 
   update(time, delta) {

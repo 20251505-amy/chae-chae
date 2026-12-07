@@ -14,6 +14,9 @@ import DialogBox from '../ui/DialogBox.js';
 import { STAGE_INTRO } from '../data/story.js';
 import Hud from '../ui/Hud.js';
 import Popup from '../ui/Popup.js';
+import TutorialOverlay from '../ui/TutorialOverlay.js';
+import { TUTORIALS } from '../data/tutorial.js';
+import { tutorialSeen } from '../systems/tutorialSeen.js';
 import { CSS_COLORS, TEXT } from '../ui/style.js';
 
 const PECK_RANGE = 40; // 구구가 쪼을 수 있는 거리 (픽셀)
@@ -30,7 +33,8 @@ const ALERT_HIT = 40; // 게이지가 덜 찬 상태에서 빗자루 · 서류 �
 export default class StageScene extends Phaser.Scene {
   constructor(key, stage) {
     super(key);
-    // { number: '01', name: '정문 & 향학로', start?: { x, y }, startInVent?: true, alertGauge?: true, alertLabel?: '정숙' }
+    // { number: '01', name: '정문 & 향학로', start?: { x, y }, startInVent?: true, alertGauge?: true, alertLabel?: '정숙', tutorial?: 'basic' }
+    // tutorial이면 시작 대사 뒤에 그 조작 안내(js/data/tutorial.js)를 처음 한 번 보여 준다.
     // start가 없으면 화면 가운데에서 시작한다. startInVent이면 환풍구 안에서 날고 있는 상태로 시작한다.
     // alertGauge이면 경계 게이지를 쓰고 화면에 보여 준다. alertLabel은 게이지 이름표 (없으면 '경계').
     this.stage = stage;
@@ -63,19 +67,96 @@ export default class StageScene extends Phaser.Scene {
     this.notebookPanel = new NotebookPanel(this);
     this.keypadPanel = new KeypadPanel(this);
     this.alert = 0;
-    this.hud = new Hud(this, this.gugu, () => this.notebookPanel.toggle(),
+    this.hud = new Hud(this, this.gugu, () => this.notebookPanel.toggle(), () => this.showHelp(),
       this.stage.alertGauge ? () => this.alert / ALERT_MAX : null, this.stage.alertLabel);
     this.popup = new Popup(this); // 실패 · 클리어 화면
     this.inspectPanel = new InspectPanel(this); // 단서 · 물건 자세히 보기
     this.dialog = new DialogBox(this); // 구구의 대사
+    this.tutorial = new TutorialOverlay(this, (name) => this.tutorialTarget(name)); // 화면 강조 조작 안내
     // 열려 있는 동안 구구가 멈추는 창 목록 (스테이지가 더 넣을 수 있다)
-    this.panels = [this.keypadPanel, this.popup, this.inspectPanel, this.dialog];
+    this.panels = [this.keypadPanel, this.popup, this.inspectPanel, this.dialog, this.tutorial];
     // 열려 있는 동안 게임 전체가 멈추는 창 목록
-    this.pausePanels = [this.popup, this.inspectPanel, this.dialog];
+    this.pausePanels = [this.popup, this.inspectPanel, this.dialog, this.tutorial];
 
-    // 스테이지를 시작할 때 구구가 이야기를 한다.
+    // 조작 안내에서 강조할 물건 (addClue · addDoor · addKeypad가 채운다. 스테이지가 tutorialTargets에 더 넣을 수 있다)
+    this.floorClues = [];
+    this.doors = [];
+    this.keypads = [];
+    this.tutorialTargets = {}; // { 이름: [{ x, y, width, height }] 또는 그 목록을 돌려주는 함수 }
+
+    // 숫자 입력 창을 처음 열면 사용법을 한 번 알려 준다.
+    this.watchFirstUse(this.keypadPanel, 'keypad');
+    // H: 조작법 다시 보기
+    this.input.keyboard.on('keydown-H', () => this.showHelp());
+
+    // 스테이지를 시작할 때 구구가 이야기를 하고, 이 스테이지의 조작 안내가 있으면 이어서 보여 준다.
     const intro = STAGE_INTRO[this.stage.number];
-    if (intro) this.dialog.open(intro);
+    const startTutorial = () => { if (this.stage.tutorial) this.showTutorialOnce(this.stage.tutorial); };
+    if (intro) this.dialog.open(intro, startTutorial);
+    else startTutorial();
+  }
+
+  // 아직 본 적 없는 조작 안내(js/data/tutorial.js의 TUTORIALS[id])를 보여 준다. 한 번 보면 다시 저절로 뜨지 않는다.
+  showTutorialOnce(id) {
+    if (tutorialSeen.has(id)) return;
+    tutorialSeen.add(id);
+    // 시작하자마자 안내가 뜨면 NPC가 아직 한 번도 갱신되지 않아 시야가 안 그려져 있으므로, 0초만큼 갱신해 그려 둔다.
+    this.npcs.forEach((npc) => npc.update(0, null));
+    this.tutorial.open(TUTORIALS[id]);
+  }
+
+  // 창(키패드 · 방향 자물쇠 · 타이밍)을 처음 열면 사용법 안내(TUTORIALS[id])를 한 번 보여 준다.
+  // 안내가 떠 있는 동안에는 그 창이 키 입력을 받지 않는다 (안내를 넘기는 Enter가 창의 입력이 되지 않게).
+  watchFirstUse(panel, id) {
+    panel.onOpen = () => this.showTutorialOnce(id);
+    panel.blocked = () => this.tutorial.blocksInput;
+  }
+
+  // H · 조작법 버튼: 기본 조작 안내와 이 스테이지의 새 기능 안내를 다시 보여 준다. 다른 창이 열려 있으면 열지 않는다.
+  showHelp() {
+    if (this.panels.some((p) => p.isOpen)) return;
+    const stageSteps = this.stage.tutorial && this.stage.tutorial !== 'basic' ? TUTORIALS[this.stage.tutorial] : [];
+    this.tutorial.open([...TUTORIALS.basic, ...stageSteps]);
+  }
+
+  // NPC 시야 부채꼴을 감싸는 사각형 (조작 안내에서 강조할 때 쓴다)
+  static viewArea(npc) {
+    const size = npc.viewDistance + 60;
+    return {
+      x: npc.sprite.x + Math.cos(npc.facing) * npc.viewDistance / 2,
+      y: npc.sprite.y + Math.sin(npc.facing) * npc.viewDistance / 2,
+      width: size,
+      height: size,
+    };
+  }
+
+  // 조작 안내의 target 이름을 지금 화면 속 사각형 목록 { x, y, width, height }(가운데 기준)으로 바꾼다.
+  // 화면에 없는 물건이면 빈 목록을 돌려주고, 그 안내 칸은 건너뛴다.
+  tutorialTarget(name) {
+    const { sprite } = this.gugu;
+    switch (name) {
+      case 'gugu': return [{ x: sprite.x, y: sprite.y, width: 56, height: 56 }];
+      case 'stamina': return [this.hud.staminaArea];
+      case 'notebook': return [Hud.buttonArea(this.hud.notebookButton)];
+      case 'help': return [Hud.buttonArea(this.hud.helpButton)];
+      case 'keypadPanel': return [this.keypadPanel.area];
+      case 'alertGauge': return this.stage.alertGauge ? [this.hud.alertArea] : [];
+      case 'student': { // 학생과 시야 부채꼴
+        const student = this.students[0];
+        return student ? [{ x: student.sprite.x, y: student.sprite.y, width: 300, height: 300 }] : [];
+      }
+      case 'floorClue':
+        return this.floorClues.filter((c) => c.sprite.active)
+          .map((c) => ({ x: c.sprite.x, y: c.sprite.y, width: 40, height: 40 }));
+      case 'doors':
+        return this.doors.map((d) => ({ x: d.sprite.x, y: d.sprite.y, width: d.width, height: d.height }));
+      case 'exit':
+        return [...this.keypads, ...this.tutorialTarget('doors')];
+      default: { // 스테이지가 넣은 물건: 사각형 목록, 또는 (움직이는 물건이면) 그 목록을 돌려주는 함수
+        const target = this.tutorialTargets[name];
+        return (typeof target === 'function' ? target() : target) ?? [];
+      }
+    }
   }
 
   get paused() {
@@ -214,6 +295,7 @@ export default class StageScene extends Phaser.Scene {
       }
     };
     this.npcs.push(janitor);
+    return janitor;
   }
 
   // 사서를 놓는다. 책 카트에 부딪히면 빗자루처럼 게이지에 따라 튕겨 나가거나 발각된다.
@@ -236,6 +318,7 @@ export default class StageScene extends Phaser.Scene {
     this.physics.add.overlap(this.gugu.sprite, door.sprite, () => {
       if (door.isOpen) this.clearStage(nextSceneKey);
     });
+    this.doors.push(door);
     return door;
   }
 
@@ -244,6 +327,7 @@ export default class StageScene extends Phaser.Scene {
   // locked: 아직 쓸 수 없으면 구구가 할 말을 돌려주는 함수 (없거나 빈 값을 돌려주면 입력 화면이 열린다)
   addKeypad(x, y, code, onSuccess, locked = null) {
     drawKeypad(this, x, y);
+    this.keypads.push({ x, y, width: 30, height: 38 });
     this.peckables.push({
       x,
       y,
@@ -270,6 +354,7 @@ export default class StageScene extends Phaser.Scene {
   addClue(x, y, clue) {
     if (notebook.has(clue.id)) return;
     const item = new Clue(this, x, y, clue);
+    this.floorClues.push(item);
     this.physics.add.overlap(this.gugu.sprite, item.sprite, () => {
       item.destroy();
       this.inspect(clue);

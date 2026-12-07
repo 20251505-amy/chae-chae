@@ -40,6 +40,7 @@ export default class Stage04Scene extends StageScene {
       start: { x: 60, y: 400 },
       alertGauge: true, // 날갯짓 소음으로 차는 정숙 게이지와 사서 카트
       alertLabel: '정숙',
+      tutorial: 'stage04', // 정숙 게이지 · 책 카트 · 가구 위 내려앉기 · 책 꽂기 안내 (js/data/tutorial.js)
     });
   }
 
@@ -75,6 +76,10 @@ export default class Stage04Scene extends StageScene {
       { x: 160, y: 260 }, { x: 1120, y: 260 }, { x: 1120, y: 520 }, { x: 160, y: 520 }, { x: 160, y: 260 },
     ], 80);
     this.wasQuietFull = false;
+
+    // 조작 안내에서 강조할 물건 (js/data/tutorial.js)
+    this.tutorialTargets.librarian = () => [{ x: this.librarian.sprite.x, y: this.librarian.sprite.y, width: 140, height: 140 }];
+    this.tutorialTargets.puzzleShelf = [PUZZLE_SHELF];
 
     // 열람실 학생 2명: 열람 책상 사이 통로를 오르내리고, 아래쪽을 좌우로 오간다.
     const speed = 100;

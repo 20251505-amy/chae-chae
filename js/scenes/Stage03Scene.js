@@ -54,6 +54,7 @@ export default class Stage03Scene extends StageScene {
       number: '03',
       name: '인문관 (강의실)',
       start: { x: 60, y: 610 }, // 왼쪽 복도
+      tutorial: 'stage03', // 벽 · 자물쇠 안내 (js/data/tutorial.js)
     });
   }
 
@@ -65,6 +66,12 @@ export default class Stage03Scene extends StageScene {
     this.lockerOpen = false;
     this.lockPanel = new DirectionLockPanel(this, '사물함 자물쇠');
     this.panels.push(this.lockPanel);
+    this.watchFirstUse(this.lockPanel, 'directionLock'); // 처음 열면 방향 자물쇠 사용법 안내
+
+    // 조작 안내에서 강조할 물건 (js/data/tutorial.js)
+    this.tutorialTargets.lockPanel = () => [this.lockPanel.area];
+    this.tutorialTargets.wallDoors = WALL_GAPS.map((g) => ({ x: g.x, y: WALL_Y, width: GAP_WIDTH, height: 50 }));
+    this.tutorialTargets.locks = [LECTERN, LOCKER, { x: KEYPAD.x, y: KEYPAD.y, width: 30, height: 38 }];
 
     // 강의실 · 복도 사이 벽은 구구가 통과하지 못한다.
     const walls = this.physics.add.staticGroup();

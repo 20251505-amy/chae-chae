@@ -49,6 +49,7 @@ export default class Stage06Scene extends StageScene {
       number: '06',
       name: '음악관 & 미술관',
       start: { x: 60, y: 400 },
+      tutorial: 'stage06', // 방음문 · 바닥 건반 안내 (js/data/tutorial.js)
     });
   }
 
@@ -83,6 +84,15 @@ export default class Stage06Scene extends StageScene {
     this.keyGraphics = KEYS.map((k) => drawFloorKey(this, k.x, k.y, KEY_SIZE.width, KEY_SIZE.height));
     this.playedText = this.add.text(PIANO.x, KEY_Y + 45, '', LABEL_STYLE).setOrigin(0.5);
     this.updatePlayedText();
+
+    // 조작 안내에서 강조할 물건 (js/data/tutorial.js): 방음문, 건반 7개와 그 아래 연주 표시
+    this.tutorialTargets.soundDoor = [{ x: WALL_X, y: SOUND_DOOR.y, width: 60, height: SOUND_DOOR.height }];
+    this.tutorialTargets.floorKeys = [{
+      x: (KEYS[0].x + KEYS[KEYS.length - 1].x) / 2,
+      y: KEY_Y + 20,
+      width: KEYS.length * KEY_SIZE.width,
+      height: KEY_SIZE.height + 40,
+    }];
 
     // 미술관 학생 2명: 이젤과 조각상 사이를 좌우로, 방음문 앞쪽을 위아래로 오간다.
     const speed = 100;

@@ -40,9 +40,19 @@ export default class KeypadPanel {
     this.container.add(scene.add.text(0, 225, '방향키로 고르고 Enter로 쪼기', TEXT.small)
       .setColor(CSS_COLORS.cream).setOrigin(0.5));
 
+    // onOpen: 창이 열릴 때 부를 함수 (처음 쓸 때 조작 안내를 띄운다) / blocked: true를 돌려주면 키 입력을 받지 않는다 (조작 안내가 떠 있을 때)
+    // 둘 다 장면이 넣는다.
+    this.onOpen = null;
+    this.blocked = () => false;
+
     scene.input.keyboard.on('keydown', (event) => {
-      if (this.isOpen) this.handleKey(event.code);
+      if (this.isOpen && !this.blocked()) this.handleKey(event.code);
     });
+  }
+
+  // 조작 안내에서 강조할 창 자리 { x, y, width, height } (가운데 기준)
+  get area() {
+    return { x: this.container.x, y: this.container.y, width: 270, height: 400 };
   }
 
   // code: 정답 숫자 문자열 (Stage 03 교탁 서랍 자물쇠는 3자리), onSuccess: 맞혔을 때 실행할 함수
@@ -54,6 +64,7 @@ export default class KeypadPanel {
     this.isOpen = true;
     this.container.setVisible(true);
     this.render();
+    this.onOpen?.();
   }
 
   close() {
