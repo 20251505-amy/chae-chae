@@ -164,6 +164,7 @@ export default class Stage10Scene extends StageScene {
     this.timingPanel.open(
       () => {
         this.gotSnack = true;
+        this.tutorialEvents.add('snack'); // 서류 뭉치 · 탈출 창문 안내
         this.showMessage('새우깡 1개를 꺼냈다!');
       },
       () => this.caught('바스락! 봉지 소리에 들켰다...'),

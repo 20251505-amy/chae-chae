@@ -339,3 +339,8 @@
 - **요청 요약:** 남은 스테이지의 새 기능 안내 만들기 / (작업 중 추가) 키패드 안내에 '이 스테이지의 마지막 문제'와 '맞힌 뒤 출입문까지 가야 다음 스테이지'를 넣고, '입력 중 학생 시야' 설명은 빼기
 - **수정한 파일:** js/data/tutorial.js, js/scenes/StageScene.js, js/scenes/Stage02Scene.js ~ Stage10Scene.js, js/ui/Hud.js, js/ui/DirectionLockPanel.js, js/ui/TimingPanel.js, js/data/story.js, spec.md, task.md
 - **판단 근거:** 창 첫 사용 안내는 watchFirstUse 하나로 키패드 · 방향 자물쇠 · 타이밍 창에 똑같이 붙여 안내를 넘기는 Enter가 창 입력이 되지 않게 했고, 움직이는 NPC는 안내를 열 때의 위치를 강조하도록 대상을 함수로 받게 했다. 시작 대사 속 괄호 조작 설명은 안내로 옮겨 겹치지 않게 했다. 헤드리스 Chrome으로 Stage 02~10 안내, 방향 자물쇠 · 새우깡 창 안내, Stage 02의 H 다시 보기를 화면으로 확인했다.
+
+## 2026-12-08 — 글 줄이기 (1 · 2 · 3번)
+- 요청 요약: 글이 많아 읽기 싫다는 피드백에 대해 제안한 1(시작 대사 한 줄 + Esc 건너뛰기) · 2(안내를 필요한 때 한 칸씩) · 3(안내 문장 한 줄) 진행
+- 수정한 파일: js/data/story.js, js/data/tutorial.js, js/scenes/StageScene.js, js/scenes/Stage01Scene.js, js/scenes/Stage10Scene.js, js/ui/DialogBox.js, js/ui/TutorialOverlay.js, spec.md, design.md, task.md
+- 판단 근거: 안내 문구에 조건(when)만 붙여 기존 화면 강조 장치를 그대로 쓰면, 수정 범위를 작게 유지하면서 한 번에 읽는 글을 1~2칸으로 줄일 수 있다.

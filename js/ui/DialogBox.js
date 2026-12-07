@@ -1,7 +1,7 @@
 import { COLORS, CSS_COLORS, OUTLINE, TEXT } from './style.js';
 
 // 화면 아래 가운데의 대사창 (design.md). 크림색 창에 진남색 외곽선, 말하는 사람 이름은 노란 이름표.
-// Enter나 클릭으로 다음 줄로 넘기고, 마지막 줄을 넘기면 닫히며 onDone을 부른다.
+// Enter나 클릭으로 다음 줄로 넘기고, 마지막 줄을 넘기면 닫히며 onDone을 부른다. Esc는 남은 대사를 모두 건너뛴다.
 // 스테이지에서 열려 있는 동안에는 게임이 멈춘다 (StageScene).
 const BOX_WIDTH = 1000;
 const BOX_HEIGHT = 150;
@@ -33,12 +33,19 @@ export default class DialogBox {
       wordWrap: { width: BOX_WIDTH - PADDING * 2 },
       lineSpacing: 6,
     });
-    const hint = scene.add.text(BOX_WIDTH / 2 - PADDING, BOX_HEIGHT - 14, 'Enter ▶', TEXT.small)
+    const hint = scene.add.text(BOX_WIDTH / 2 - PADDING, BOX_HEIGHT - 14, 'Esc 건너뛰기   Enter ▶', TEXT.small)
       .setOrigin(1, 1);
     this.container.add([box, this.nameTag, this.text, hint]);
 
     scene.input.keyboard.on('keydown-ENTER', () => this.next());
+    scene.input.keyboard.on('keydown-ESC', () => this.skip());
     scene.input.on('pointerdown', () => this.next());
+  }
+
+  skip() {
+    if (!this.isOpen) return;
+    this.close();
+    this.onDone?.();
   }
 
   // lines: [{ speaker, text }]

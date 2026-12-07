@@ -21,6 +21,7 @@ import { CSS_COLORS, TEXT } from '../ui/style.js';
 
 const PECK_RANGE = 40; // 구구가 쪼을 수 있는 거리 (픽셀)
 const CAUGHT_TIME = 1500; // 시야에 이만큼(ms) 계속 보이면 발각된다
+const TUTORIAL_NEAR = 120; // 구구가 물건에서 이만큼(픽셀) 안으로 들어오면 그 물건의 조작 안내를 띄운다
 
 // 경계 게이지: 날갯짓 소음으로 찬다. 빗자루 · 서류 뭉치가 있는 스테이지에서만 쓴다.
 const ALERT_MAX = 100;
@@ -34,7 +35,7 @@ export default class StageScene extends Phaser.Scene {
   constructor(key, stage) {
     super(key);
     // { number: '01', name: '정문 & 향학로', start?: { x, y }, startInVent?: true, alertGauge?: true, alertLabel?: '정숙', tutorial?: 'basic' }
-    // tutorial이면 시작 대사 뒤에 그 조작 안내(js/data/tutorial.js)를 처음 한 번 보여 준다.
+    // tutorial이면 그 조작 안내(js/data/tutorial.js)의 칸을 조건(when)이 맞을 때마다 처음 한 번씩 보여 준다.
     // start가 없으면 화면 가운데에서 시작한다. startInVent이면 환풍구 안에서 날고 있는 상태로 시작한다.
     // alertGauge이면 경계 게이지를 쓰고 화면에 보여 준다. alertLabel은 게이지 이름표 (없으면 '경계').
     this.stage = stage;
@@ -83,26 +84,54 @@ export default class StageScene extends Phaser.Scene {
     this.doors = [];
     this.keypads = [];
     this.tutorialTargets = {}; // { 이름: [{ x, y, width, height }] 또는 그 목록을 돌려주는 함수 }
+    this.tutorialEvents = new Set(); // 일어난 일 ('clue' · 'snack'). 안내 칸의 when 조건으로 쓴다.
 
     // 숫자 입력 창을 처음 열면 사용법을 한 번 알려 준다.
     this.watchFirstUse(this.keypadPanel, 'keypad');
     // H: 조작법 다시 보기
     this.input.keyboard.on('keydown-H', () => this.showHelp());
 
-    // 스테이지를 시작할 때 구구가 이야기를 하고, 이 스테이지의 조작 안내가 있으면 이어서 보여 준다.
+    // 스테이지를 시작할 때 구구가 한마디 한다. 조작 안내는 update에서 조건이 맞을 때 띄운다.
     const intro = STAGE_INTRO[this.stage.number];
-    const startTutorial = () => { if (this.stage.tutorial) this.showTutorialOnce(this.stage.tutorial); };
-    if (intro) this.dialog.open(intro, startTutorial);
-    else startTutorial();
+    if (intro) this.dialog.open(intro);
   }
 
   // 아직 본 적 없는 조작 안내(js/data/tutorial.js의 TUTORIALS[id])를 보여 준다. 한 번 보면 다시 저절로 뜨지 않는다.
   showTutorialOnce(id) {
     if (tutorialSeen.has(id)) return;
     tutorialSeen.add(id);
+    this.openTutorial(TUTORIALS[id]);
+  }
+
+  openTutorial(steps) {
     // 시작하자마자 안내가 뜨면 NPC가 아직 한 번도 갱신되지 않아 시야가 안 그려져 있으므로, 0초만큼 갱신해 그려 둔다.
     this.npcs.forEach((npc) => npc.update(0, null));
-    this.tutorial.open(TUTORIALS[id]);
+    this.tutorial.open(steps);
+  }
+
+  // 이 스테이지 안내(stage.tutorial) 중 아직 안 본 칸에서 지금 조건이 맞는 칸만 모아 띄운다.
+  updateTutorial() {
+    const id = this.stage.tutorial;
+    if (!id) return;
+    const ready = TUTORIALS[id]
+      .map((step, i) => ({ step, seenKey: `${id}:${i}` }))
+      .filter(({ step, seenKey }) => !tutorialSeen.has(seenKey) && this.tutorialReady(step));
+    if (!ready.length) return;
+    ready.forEach(({ seenKey }) => tutorialSeen.add(seenKey));
+    this.openTutorial(ready.map(({ step }) => step));
+  }
+
+  tutorialReady({ when = 'near', target }) {
+    if (when === 'start') return true;
+    if (when === 'fly') return this.gugu.isFlying && !this.gugu.inVent;
+    if (when === 'near') { // 구구와 강조할 사각형 가장자리 사이가 TUTORIAL_NEAR 이하
+      const { x, y } = this.gugu.sprite;
+      return this.tutorialTarget(target).some((r) => Math.hypot(
+        Math.max(Math.abs(x - r.x) - r.width / 2, 0),
+        Math.max(Math.abs(y - r.y) - r.height / 2, 0),
+      ) <= TUTORIAL_NEAR);
+    }
+    return this.tutorialEvents.has(when);
   }
 
   // 창(키패드 · 방향 자물쇠 · 타이밍)을 처음 열면 사용법 안내(TUTORIALS[id])를 한 번 보여 준다.
@@ -193,6 +222,8 @@ export default class StageScene extends Phaser.Scene {
       this.exposure = 0;
       this.caught();
     }
+
+    if (canAct && !this.popup.isOpen) this.updateTutorial();
   }
 
   // 발각되면 실패 화면을 띄우고, "다시 하기"를 누르면 '캠퍼스 밖 방생' → 체크포인트로 돌아간다.
@@ -374,7 +405,10 @@ export default class StageScene extends Phaser.Scene {
     notebook.add(clue);
     this.notebookPanel.refresh();
     this.inspectPanel.open(clue, () => {
-      if (isNew) this.showMessage(`수첩에 저장: ${clue.name}`);
+      if (isNew) {
+        this.showMessage(`수첩에 저장: ${clue.name}`);
+        this.tutorialEvents.add('clue');
+      }
     });
   }
 

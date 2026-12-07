@@ -42,7 +42,15 @@ export default class TutorialOverlay {
     this.bubble.add([this.bubbleBox, this.keyTag, this.body, this.footer]);
 
     scene.input.keyboard.on('keydown-ENTER', () => this.next());
+    scene.input.keyboard.on('keydown-ESC', () => this.skip());
     scene.input.on('pointerdown', () => this.next());
+  }
+
+  // Esc: 남은 칸을 모두 건너뛴다.
+  skip() {
+    if (!this.isOpen) return;
+    this.close();
+    this.onDone?.();
   }
 
   // 같은 프레임에 창을 닫은 Enter가 다른 창(키패드 등)의 입력으로 이어지지 않게 막을 때 쓴다.
@@ -116,7 +124,7 @@ export default class TutorialOverlay {
   renderBubble(step, rects) {
     this.keyTag.setText(step.key);
     this.body.setText(step.text);
-    this.footer.setText(`${this.index + 1}/${this.steps.length}   Enter ▶`);
+    this.footer.setText(`${this.index + 1}/${this.steps.length}   Esc 건너뛰기   Enter ▶`);
     const height = this.body.y + this.body.height + BUBBLE_PADDING + 24;
     this.footer.setPosition(BUBBLE_WIDTH - BUBBLE_PADDING, height - 10);
 

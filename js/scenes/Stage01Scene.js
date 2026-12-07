@@ -24,7 +24,7 @@ const BUILDINGS = [
 
 export default class Stage01Scene extends StageScene {
   constructor() {
-    // tutorial: 시작 대사 뒤에 기본 조작 안내(화면 강조)를 처음 한 번 보여 준다.
+    // tutorial: 기본 조작 안내(화면 강조)를 칸마다 필요한 때 처음 한 번 보여 준다.
     super('Stage01Scene', { number: '01', name: '정문 & 향학로', tutorial: 'basic' });
   }
 
