@@ -4,7 +4,7 @@ import { COLORS } from '../ui/style.js';
 import PixelArt from './pixelArt.js';
 
 const WALK_SPEED = 200;
-const FLY_SCALE = 1.3; // 날고 있을 때 커 보이는 정도
+const FLY_SCALE = 1.3; // 날고 있을 때 커 보이는 정도 (그림만 키운다. 충돌 원까지 키우면 벽에 붙어 날 때 벽 안으로 파고들어 통과해 버린다)
 const SHADOW_OFFSET_Y = 14; // 날고 있을 때 그림자가 떨어져 보이는 거리
 const RADIUS = 16;
 
@@ -106,9 +106,10 @@ export default class Gugu {
     this.onKnockback?.();
   }
 
-  // 그림자와 겉모습을 충돌 원에 맞춰 옮긴다.
+  // 그림자와 겉모습을 충돌 원에 맞춰 옮긴다. 날고 있으면 겉모습만 크게 그린다.
   updateParts() {
-    const { x, y, scale } = this.sprite;
+    const { x, y } = this.sprite;
+    const scale = this.isFlying ? FLY_SCALE : 1;
     this.shadow.setPosition(x, y + SHADOW_OFFSET_Y);
     this.look.setPosition(x, y).setRotation(this.facing).setScale(scale);
   }
@@ -187,7 +188,6 @@ export default class Gugu {
   setFlying(flying) {
     if (this.isFlying === flying) return;
     this.isFlying = flying;
-    this.sprite.setScale(flying ? FLY_SCALE : 1);
     this.shadow.setVisible(flying);
   }
 }

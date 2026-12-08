@@ -49,10 +49,6 @@ export const STAGE_TUTORIALS = {
     { target: 'puzzleShelf', key: '내려앉기', text: '가구 위에서 스페이스를 떼면 올라서서 걸을 수 있어.' },
     { target: 'puzzleShelf', key: '책 꽂기', text: '책 옆에서 Enter! 자물쇠 두 개를 먼저 열어야 해.' },
   ],
-  stage05: [
-    { target: 'beakers', key: '비커', text: '어두울 때 비커를 정해진 차례로 쪼면 문이 열려. 틀리면 처음부터!' },
-    { target: 'assistant', key: '조교', text: '멀리, 넓게 봐. 어두울 땐 시야가 반으로!' },
-  ],
   stage06: [
     { target: 'floorKeys', key: '바닥 건반', text: '날기 버튼을 이용해보자!' },
   ],

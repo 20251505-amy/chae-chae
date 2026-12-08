@@ -499,3 +499,13 @@
 - 요청 요약: Stage 05 시작 대사 · 실험 노트 구구 말 · UV 램프 안내 삭제, 눈송이 파랑 / Stage 06 시작 대사 변경, 방음문 · 건반 안내를 "날기 버튼을 이용해보자!" 하나로, 건반 글씨 · 악보 구구 말 · 악보 아래 설명 삭제 / Stage 07 시작 대사 변경, 안내 모두 삭제, 조리대 위 깨진 열쇠(쪼면 붙고 한 번 더 쪼면 얻기), 게시판 구구 말 · 그릇 줄 삭제와 '— 조리실장' 줄바꿈 / Stage 08 시작 대사 변경, 안내는 가방 타기만, 날아서 게이트를 넘는 문제 수정, 엘리베이터 문 모양과 쪼면 나타나는 도트 버튼판, 내선 번호 하얀 메모지 손글씨 · 커피 얼룩 그림, 근무일지 전화기 아이콘 · ①②③④ 삭제, 학보 구구 말 · 사진 글 변경
 - 수정한 파일: js/data/story.js, js/data/tutorial.js, js/ui/style.js, js/ui/paperStyles.js, js/objects/props.js, js/objects/Door.js, js/scenes/StageScene.js, js/scenes/Stage05Scene.js, js/scenes/Stage06Scene.js, js/scenes/Stage07Scene.js, js/scenes/Stage08Scene.js, spec.md, design.md
 - 판단 근거: 게이트 충돌 코드만으로는 날아서 넘는 원인을 찾지 못해, 가방에 타지 않은 채 반대쪽으로 넘어가면 원래 쪽 게이트 앞으로 되돌리는 방어를 더했다. 문 모양은 Door에 그리기 함수를 넘기게 해 다른 스테이지 문은 그대로 두었다.
+
+## 2026-12-08 23:00 — 날아서 벽 통과 버그 · Stage 05 보고서 · Stage 06 계이름
+- 요청 요약: Stage 03 · 06에서 날면 벽이 통과되는 문제 수정, Stage 05 화이트보드를 실험 보고서 종이로, 비커 · 조교 안내 삭제, Stage 06 건반 계이름 다시 쓰기
+- 수정한 파일: js/objects/Gugu.js, js/ui/paperStyles.js, js/data/story.js, js/data/tutorial.js, js/scenes/Stage05Scene.js, js/scenes/Stage06Scene.js, spec.md, design.md
+- 판단 근거: 날 때 충돌 원까지 1.3배로 키워 벽에 붙은 채 날면 몸체가 벽 안으로 파고들어 물리 엔진이 밀어내지 못했다. 그림만 키우게 바꿔 Stage 03 · 06 벽과 Stage 08 게이트가 함께 고쳐진다.
+
+## 2026-12-08 23:10 — 안내 메시지 겹침 방지
+- 요청 요약: 왼쪽 위 획득 · 안내 글씨가 연속으로 뜰 때 겹치지 않게, 앞 글씨를 바로 지우고 새 글씨 띄우기
+- 수정한 파일: js/scenes/StageScene.js, design.md
+- 판단 근거: 모든 획득 · 안내 글씨가 showMessage 하나로 뜨므로, 거기서 떠 있는 글씨와 그 사라짐 타이머를 함께 지우고 새 글씨를 띄웠다.

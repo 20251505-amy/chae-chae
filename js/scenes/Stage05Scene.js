@@ -35,7 +35,6 @@ export default class Stage05Scene extends StageScene {
       number: '05',
       name: '자연과학관 (실험실)',
       start: { x: 60, y: 480 },
-      tutorial: 'stage05', // 비커 · 조교 시야 안내 (js/data/tutorial.js)
     });
   }
 
@@ -73,9 +72,6 @@ export default class Stage05Scene extends StageScene {
     this.assistant.viewAngle = ASSISTANT_VIEW.angle;
     this.npcs.push(this.assistant);
 
-    // 조작 안내에서 강조할 물건 (js/data/tutorial.js)
-    this.tutorialTargets.assistant = () => [StageScene.viewArea(this.assistant)];
-    this.tutorialTargets.beakers = [{ x: (BEAKER_X[0] + BEAKER_X[3]) / 2, y: BEAKER_BENCH.y, width: BEAKER_X[3] - BEAKER_X[0] + 50, height: 50 }];
 
     // 실험실 학생 2명: 개수대 앞을 좌우로, 시약장 앞을 위아래로 오간다.
     const speed = 100;

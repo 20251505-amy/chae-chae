@@ -6,8 +6,9 @@ import {
   drawEasel, drawFloorKey, drawGrandPiano, drawMusicStand, drawPhotoFrame, drawStatue, drawWall,
 } from '../objects/props.js';
 import { drawDoorMat, drawWoodFloor } from '../objects/floors.js';
+import { TEXT } from '../ui/style.js';
 
-// 가구 그림은 props.js. 물건 · 공간 이름표와 건반 글씨는 붙이지 않는다 (design.md).
+// 가구 그림은 props.js. 물건 · 공간 이름표는 붙이지 않고, 건반 계이름만 작은 글씨로 쓴다 (design.md).
 
 // 가운데 세로 벽: 왼쪽 미술관 / 오른쪽 음악관 연습실. 방음문 자리로만 지나갈 수 있다 (날아도 벽은 막힌다).
 const WALL_X = 640;
@@ -156,6 +157,7 @@ export default class Stage06Scene extends StageScene {
 
     const pi = PIANO;
     drawGrandPiano(this, pi.x, pi.y, pi.width, pi.height);
+    KEYS.forEach((k) => this.add.text(k.x, k.y, k.note, TEXT.small).setOrigin(0.5).setDepth(-2));
 
     const m = MUSIC_STAND;
     drawMusicStand(this, m.x, m.y, m.width, m.height);

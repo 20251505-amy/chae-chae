@@ -8,6 +8,7 @@
 //   sign:      heading, lines[], postit?                      — 회색 안내판 (postit이 있으면 오른쪽 아래 노란 포스트잇)
 //   loanCard:  book, rows[[대출일, 대출자, 비고]...]            — 누런 도서 대출 카드 (칸이 그어진 표)
 //   screen:    heading, rows[[제목, 청구기호]...], postit?      — 컴퓨터 모니터 속 검색 결과 창 (postit은 모니터 모서리에)
+//   report:    heading, date, rows[[항목, 내용]...], figure      — 하얀 실험 보고서 (스테이플러 침, 항목 표, 오른쪽에 비둘기 그림과 그림 설명)
 //   phoneMemo: heading, rows[[부서, 번호]...]                 — 스프링 달린 하얀 메모지에 삐뚤빼뚤한 손글씨 (번호의 ?는 커피 얼룩에 덮인 자리)
 //   chalk:     lines[], arrowTo?, postit?                     — 진남색 칠판 (arrowTo가 있으면 그 이름표를 단 소파 그림과 화살표,
 //                                                               postit이 있으면 오른쪽 아래에 붙인 노란 포스트잇과 그 위 손글씨)
@@ -44,6 +45,7 @@ const STYLES = {
   loanCard: drawLoanCard,
   screen: drawScreen,
   phoneMemo: drawPhoneMemo,
+  report: drawReport,
   chalk: drawChalk,
   poster: drawPoster,
   photo: drawPhoto,
@@ -199,6 +201,44 @@ function drawLoanCard(scene, clue) {
     ...clue.rows.flatMap((row, r) => row.map((cell, i) => scene.add.text(
       cols[i], headerY + 46 + r * rowGap, cell, i === 2 ? { ...TEXT.memo, fontSize: '18px' } : TEXT.normal,
     ))),
+  ];
+}
+
+// 실험 보고서: 하얀 종이 왼쪽 위에 스테이플러 침, 제목과 날짜 아래 굵은 줄, 왼쪽에 항목 · 내용 표(항목 칸은 보도블록색),
+// 오른쪽에 테두리 친 비둘기 그림과 그 아래 그림 설명
+function drawReport(scene, clue) {
+  const w = 720;
+  const h = 330;
+  const left = -w / 2 + 30;
+  const top = -h / 2;
+  const labelW = 120;
+  const valueW = 350;
+  const rowH = 50;
+  const tableTop = top + 78;
+  const fig = { x: w / 2 - 110, y: 10, size: 150 };
+  const g = scene.add.graphics();
+  g.fillStyle(COLORS.navy); // 스테이플러 침
+  g.fillRect(-w / 2 + 14, top + 14, 22, 4);
+  g.lineStyle(OUTLINE, COLORS.navy); // 제목 아래 굵은 줄
+  g.lineBetween(left, top + 58, w / 2 - 30, top + 58);
+  g.fillStyle(COLORS.stone); // 항목 칸
+  g.fillRect(left, tableTop, labelW, rowH * clue.rows.length);
+  g.lineStyle(2, COLORS.gray);
+  g.strokeRect(left, tableTop, labelW + valueW, rowH * clue.rows.length);
+  g.lineBetween(left + labelW, tableTop, left + labelW, tableTop + rowH * clue.rows.length);
+  clue.rows.forEach((_, i) => { if (i) g.lineBetween(left, tableTop + rowH * i, left + labelW + valueW, tableTop + rowH * i); });
+  g.strokeRect(fig.x - fig.size / 2, fig.y - fig.size / 2, fig.size, fig.size); // 그림 테두리
+  return [
+    sheet(scene, 0, 0, w, h, COLORS.paper),
+    g,
+    scene.add.text(left, top + 18, clue.heading, TEXT.normal),
+    scene.add.text(w / 2 - 30, top + 24, clue.date, TEXT.small).setOrigin(1, 0),
+    ...clue.rows.flatMap(([label, value], i) => [
+      scene.add.text(left + labelW / 2, tableTop + rowH * i + rowH / 2, label, { ...TEXT.normal, color: CSS_COLORS.red }).setOrigin(0.5),
+      scene.add.text(left + labelW + 14, tableTop + rowH * i + rowH / 2, value, { ...TEXT.memo, fontSize: '20px' }).setOrigin(0, 0.5),
+    ]),
+    pigeon(scene, fig.x, fig.y, 1.8),
+    scene.add.text(fig.x, fig.y + fig.size / 2 + 8, clue.figure, TEXT.small).setOrigin(0.5, 0),
   ];
 }
 

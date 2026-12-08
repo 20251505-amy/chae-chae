@@ -597,7 +597,14 @@ export default class StageScene extends Phaser.Scene {
   }
 
   showMessage(text) {
+    // 앞의 글씨가 아직 떠 있으면 겹치지 않게 바로 지우고 새 글씨를 띄운다.
+    this.messageTimer?.remove();
+    this.message?.destroy();
     const message = this.add.text(20, BANNER_BOTTOM + 14, text, TEXT.normal).setDepth(100);
-    this.time.delayedCall(1500, () => message.destroy());
+    this.message = message;
+    this.messageTimer = this.time.delayedCall(1500, () => {
+      message.destroy();
+      this.message = null;
+    });
   }
 }
