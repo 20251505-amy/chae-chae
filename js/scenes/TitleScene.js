@@ -1,164 +1,94 @@
-import Gugu from '../objects/Gugu.js';
-import { COLORS, CSS_COLORS, OUTLINE, TEXT } from '../ui/style.js';
+import { COLORS, OUTLINE, TEXT } from '../ui/style.js';
 
-// 시작 화면: 아무 키나 누르거나 클릭하면 Stage 01을 시작한다.
-// design.md '시작 화면'에 따라 5가지 색 안에서 움직임과 그림으로 꾸민다.
-const TITLE = '총장님의 새우깡을 훔쳐라!';
-const SUBTITLE = '방탈출 게임';
-const TITLE_STYLE = {
-  ...TEXT.large,
-  fontSize: '72px',
-  color: CSS_COLORS.yellow,
-  stroke: CSS_COLORS.navy,
-  strokeThickness: 10,
-};
-const SHADOW = 'rgba(43, 45, 66, 0.35)'; // 진남색 35%
-
-const BAG = { x: 640, y: 480 }; // 새우깡 봉지
-const FLIGHT = { rx: 330, ry: 110, speed: 0.0012 }; // 구구가 봉지 둘레를 나는 타원 (반지름, 1ms당 각도)
-const GUGU_SCALE = 1.6;
-const CRACKER_INTERVAL = 350; // 떨어지는 새우깡이 나오는 간격 (ms)
+// 시작 화면: 일러스트(밤의 총장실) 위에 움직임을 얹는다. 아무 키나 누르거나 클릭하면 이야기 장면으로 간다.
+//   - 배경: assets/title/title_bg.png (워터마크를 지운 그림)
+//   - 왼쪽 아래: 잠입 비둘기 구구가 발을 축으로 앞뒤로 흔들린다
+//   - 위: 제목 그림이 통통 튀며 나타난 뒤 위아래로 흔들린다
+//   - 가운데: 새우깡 봉지 둘레가 빛나고 별이 반짝인다
+//   - 아래: "아무 키나 누르거나 클릭하면 시작" 판이 커졌다 작아지고, 양쪽 화살표가 콕콕 가리킨다
+const ART = 'assets/title/';
+const ART_SCALE = 0.975; // 원본 그림(1313×736)을 1280×720 화면에 맞춘 비율
+const GUGU = { x: 320, y: 668 }; // 구구 발 위치
+const LOGO = { x: 640, y: 195, scale: 0.5 };
+const BAG = { x: 634, y: 495 }; // 받침대 위 새우깡 봉지
 
 export default class TitleScene extends Phaser.Scene {
   constructor() {
     super('TitleScene');
   }
 
+  preload() {
+    this.load.image('title_bg', `${ART}title_bg.png`);
+    this.load.image('title_gugu', `${ART}title_gugu.png`);
+    this.load.image('title_logo', `${ART}title_logo.png`);
+  }
+
   create() {
     const { width, height } = this.scale;
-
-    this.drawFootprints();
-    this.time.addEvent({ delay: CRACKER_INTERVAL, loop: true, callback: () => this.dropCracker() });
-
-    // 제목: 통통 튀며 나타난 뒤 위아래로 천천히 흔들린다.
-    const title = this.add.text(width / 2, 200, TITLE, TITLE_STYLE)
-      .setOrigin(0.5).setShadow(0, 6, SHADOW, 0, true, true).setScale(0).setDepth(10);
-    this.tweens.add({
-      targets: title,
-      scale: 1,
-      duration: 700,
-      ease: 'Back.easeOut',
-      onComplete: () => this.tweens.add({
-        targets: title, y: title.y - 10, duration: 1200, ease: 'Sine.easeInOut', yoyo: true, repeat: -1,
-      }),
-    });
-
-    // 부제: 제목 아래에서 천천히 나타난다.
-    const subtitle = this.add.text(width / 2, 290, SUBTITLE, TEXT.normal).setOrigin(0.5).setAlpha(0).setDepth(10);
-    this.tweens.add({ targets: subtitle, alpha: 1, duration: 500, delay: 500 });
-
-    this.drawSnackBag();
-    this.createFlyingGugu();
-
-    const prompt = this.add.text(width / 2, height - 60, '아무 키나 누르거나 클릭하면 시작', TEXT.normal)
-      .setOrigin(0.5).setDepth(10);
-    this.tweens.add({ targets: prompt, alpha: 0.2, duration: 800, yoyo: true, repeat: -1 });
+    this.add.image(0, 0, 'title_bg').setOrigin(0).setDisplaySize(width, height);
+    this.drawBagShine();
+    this.drawGugu();
+    this.drawLogo();
+    this.drawStartPrompt();
 
     this.input.keyboard.once('keydown', this.startGame, this);
     this.input.once('pointerdown', this.startGame, this);
   }
 
-  update(time) {
-    // 구구가 봉지 둘레 타원을 따라 날고, 나는 쪽을 바라본다.
-    const a = time * FLIGHT.speed;
-    const x = BAG.x + Math.cos(a) * FLIGHT.rx;
-    const y = BAG.y + Math.sin(a) * FLIGHT.ry;
-    this.gugu.setPosition(x, y).setRotation(Math.atan2(Math.cos(a) * FLIGHT.ry, -Math.sin(a) * FLIGHT.rx));
-    this.guguShadow.setPosition(x, y + 24);
-  }
+  // 새우깡 봉지: 노란 빛이 숨 쉬듯 커졌다 작아지고, 둘레에 별이 반짝인다.
+  drawBagShine() {
+    const glow = this.add.circle(BAG.x, BAG.y, 110, COLORS.yellow, 0.22).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: glow, scale: { from: 0.85, to: 1.1 }, alpha: { from: 0.6, to: 1 }, duration: 900, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
 
-  createFlyingGugu() {
-    this.guguShadow = this.add.ellipse(0, 0, 44, 20, COLORS.navy, 0.35).setDepth(4);
-    const g = this.add.graphics();
-    Gugu.drawLook(g, COLORS.gray);
-    this.gugu = this.add.container(0, 0, [g]).setScale(GUGU_SCALE).setDepth(6);
-    this.update(0);
-  }
-
-  // 가운데 아래의 새우깡 봉지. 살짝 좌우로 흔들린다.
-  drawSnackBag() {
-    const g = this.add.graphics();
-    g.lineStyle(OUTLINE, COLORS.navy);
-    g.fillStyle(COLORS.yellow);
-    g.fillRoundedRect(-60, -70, 120, 140, 14);
-    g.strokeRoundedRect(-60, -70, 120, 140, 14);
-
-    // 위아래 톱니 모양 접합부
-    [-70, 70].forEach((edge) => {
-      g.beginPath();
-      g.moveTo(-60, edge);
-      for (let i = 0; i < 8; i += 1) {
-        g.lineTo(-60 + 15 * i + 7.5, edge + (edge < 0 ? -6 : 6));
-        g.lineTo(-60 + 15 * (i + 1), edge);
-      }
-      g.strokePath();
+    [[-100, -60], [95, -80], [-90, 50], [100, 30], [0, -115]].forEach(([dx, dy], i) => {
+      const sparkle = this.add.star(BAG.x + dx, BAG.y + dy, 4, 4, 14, COLORS.yellow).setScale(0);
+      this.tweens.add({
+        targets: sparkle, scale: 1, angle: 45, duration: 500, delay: i * 260, ease: 'Sine.easeInOut', yoyo: true, repeat: -1, repeatDelay: 400,
+      });
     });
+  }
 
-    // 가운데 크림색 이름표와 새우깡 그림
-    g.fillStyle(COLORS.cream);
-    g.fillRoundedRect(-46, -20, 92, 40, 10);
-    g.strokeRoundedRect(-46, -20, 92, 40, 10);
-    this.drawCrackerShape(g, 0, 42, 1.4);
+  // 잠입 비둘기 구구: 발을 축으로 앞뒤로 흔들리며 살금살금 다가간다.
+  drawGugu() {
+    const gugu = this.add.image(GUGU.x, GUGU.y, 'title_gugu').setOrigin(0.5, 0.95).setScale(ART_SCALE);
+    this.tweens.add({ targets: gugu, angle: { from: -8, to: 8 }, duration: 650, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+  }
 
-    const label = this.add.text(0, 0, '새우깡', TEXT.normal).setOrigin(0.5);
-    const bag = this.add.container(BAG.x, BAG.y, [g, label]).setDepth(5);
+  // 제목 그림: 통통 튀며 나타난 뒤 위아래로 흔들린다.
+  drawLogo() {
+    const logo = this.add.image(LOGO.x, LOGO.y, 'title_logo').setScale(0);
     this.tweens.add({
-      targets: bag, angle: { from: -4, to: 4 }, duration: 900, ease: 'Sine.easeInOut', yoyo: true, repeat: -1,
+      targets: logo,
+      scale: LOGO.scale,
+      duration: 700,
+      ease: 'Back.easeOut',
+      onComplete: () => this.tweens.add({
+        targets: logo, y: logo.y + 14, duration: 900, ease: 'Sine.easeInOut', yoyo: true, repeat: -1,
+      }),
     });
   }
 
-  // 새우깡 한 개: 진남색 외곽선을 두른 노랑 활 모양
-  drawCrackerShape(g, x, y, scale = 1) {
-    const r = 10 * scale;
-    g.lineStyle(9 * scale, COLORS.navy);
-    g.beginPath();
-    g.arc(x, y, r, Math.PI * 1.1, Math.PI * 1.9);
-    g.strokePath();
-    g.lineStyle(5 * scale, COLORS.yellow);
-    g.beginPath();
-    g.arc(x, y, r, Math.PI * 1.1, Math.PI * 1.9);
-    g.strokePath();
-  }
+  // "아무 키나 누르거나 클릭하면 시작" 판: 숨 쉬듯 커졌다 작아지고, 양쪽 화살표가 판을 콕콕 가리킨다.
+  drawStartPrompt() {
+    const { width, height } = this.scale;
+    const text = this.add.text(0, 0, '아무 키나 누르거나 클릭하면 시작', TEXT.normal).setOrigin(0.5);
+    const w = text.width + 60;
+    const plate = this.add.graphics();
+    plate.fillStyle(COLORS.navy, 0.35);
+    plate.fillRoundedRect(-w / 2 + 5, -26 + 5, w, 52, 12);
+    plate.fillStyle(COLORS.cream);
+    plate.fillRoundedRect(-w / 2, -26, w, 52, 12);
+    plate.lineStyle(OUTLINE, COLORS.navy);
+    plate.strokeRoundedRect(-w / 2, -26, w, 52, 12);
+    const box = this.add.container(width / 2, height - 52, [plate, text]);
+    this.tweens.add({ targets: box, scale: { from: 1, to: 1.07 }, duration: 600, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
 
-  // 위에서 새우깡 하나가 빙글빙글 돌며 천천히 떨어진다.
-  dropCracker() {
-    const g = this.add.graphics();
-    this.drawCrackerShape(g, 0, 0, Phaser.Math.FloatBetween(0.8, 1.3));
-    g.setPosition(Phaser.Math.Between(20, this.scale.width - 20), -20).setDepth(1);
-    this.tweens.add({
-      targets: g,
-      y: this.scale.height + 20,
-      angle: Phaser.Math.Between(-360, 360),
-      duration: Phaser.Math.Between(4000, 7000),
-      onComplete: () => g.destroy(),
+    [-1, 1].forEach((side) => {
+      const arrow = this.add.triangle(width / 2 + side * (w / 2 + 34), height - 52, 0, -12, 0, 12, -side * 18, 0, COLORS.yellow)
+        .setStrokeStyle(OUTLINE, COLORS.navy);
+      if (side > 0) arrow.setOrigin(0, 0.5);
+      this.tweens.add({ targets: arrow, x: arrow.x - side * 12, duration: 400, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
     });
-  }
-
-  // 바탕에 옅게 지나가는 비둘기 발자국 두 줄
-  drawFootprints() {
-    const g = this.add.graphics().setDepth(0);
-    g.lineStyle(OUTLINE, COLORS.navy, 0.15);
-    const trails = [
-      { x: 40, y: 660, dx: 70, dy: -38 },
-      { x: 860, y: 700, dx: 60, dy: -45 },
-    ];
-    trails.forEach(({ x, y, dx, dy }) => {
-      const angle = Math.atan2(dy, dx);
-      for (let i = 0; i < 9; i += 1) {
-        const side = i % 2 === 0 ? -1 : 1; // 왼발 · 오른발을 엇갈려 찍는다
-        const px = x + dx * i + Math.cos(angle + Math.PI / 2) * side * 8;
-        const py = y + dy * i + Math.sin(angle + Math.PI / 2) * side * 8;
-        this.drawFootprint(g, px, py, angle);
-      }
-    });
-  }
-
-  // 발자국 하나: 앞으로 벌어진 발가락 세 개와 뒤로 하나
-  drawFootprint(g, x, y, angle) {
-    [-0.5, 0, 0.5].forEach((spread) => {
-      g.lineBetween(x, y, x + Math.cos(angle + spread) * 12, y + Math.sin(angle + spread) * 12);
-    });
-    g.lineBetween(x, y, x - Math.cos(angle) * 6, y - Math.sin(angle) * 6);
   }
 
   startGame() {

@@ -374,3 +374,8 @@
 - 요청 요약: 칠판 글씨는 Poor Story, 메모(칠판 포스트잇)는 Gaegu로
 - 수정한 파일: index.html, js/main.js, js/ui/style.js, js/ui/paperStyles.js, design.md
 - 판단 근거: 칠판 모양(chalk) 단서 창 전부(Stage 02 · 03 · 06 칠판)의 글씨와 Stage 03 포스트잇만 바꾸고, 캔버스 글씨가 기본 글꼴로 남지 않게 세 글꼴을 모두 미리 불러온 뒤 시작한다.
+
+## 2026-12-08 — 시작 화면을 일러스트로
+- 요청 요약: 보내 준 일러스트를 시작 화면으로 쓰고 구구는 앞뒤로, 제목은 위아래로 흔들고 시작 문구도 움직이게, 제미나이 워터마크는 지우기. 일러스트를 게임 어디에서나 쓸 수 있게 하기
+- 수정한 파일: js/scenes/TitleScene.js, assets/title/title_bg.png · title_gugu.png · title_logo.png (새 파일), design.md, spec.md, task.md
+- 판단 근거: 배경 · 구구 · 제목을 따로 떼어 내야 각각 움직일 수 있어 세 장으로 나눴고, 워터마크는 투명도를 되돌려 지웠으며, design.md에 '일러스트 그림' 규칙(어디서나 사용 가능, 코드로 그린 요소는 기존 규칙 유지)을 새로 넣었다.
