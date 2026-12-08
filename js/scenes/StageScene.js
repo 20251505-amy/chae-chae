@@ -468,7 +468,7 @@ export default class StageScene extends Phaser.Scene {
     this.popup.open({
       title: `Stage ${this.stage.number} 클리어!`,
       titleColor: CSS_COLORS.yellow,
-      text: items ? `획득: ${items}` : '획득한 아이템 없음',
+      text: items ? `획득: ${items}` : '', // 얻은 아이템이 없으면 (Stage 01) 설명 줄을 비운다
       buttonLabel: '다음 스테이지',
       onConfirm: () => this.scene.start(nextSceneKey),
     });

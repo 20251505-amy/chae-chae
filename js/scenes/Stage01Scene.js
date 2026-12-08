@@ -69,9 +69,8 @@ export default class Stage01Scene extends StageScene {
     // 오른쪽 끝의 출입문. 키패드를 풀면 열리고, 닿으면 Stage 02로 이동한다.
     const door = this.addDoor(DOOR.x, DOOR.y, 20, 120, 'Stage02Scene');
 
-    // 키패드. 맞히면 Stage 01 보상(날기 기초 강화, 이름만 있고 효과는 없다)을 얻고 출입문이 열린다.
+    // 키패드. 맞히면 출입문이 열린다 (Stage 01은 얻는 아이템이 없다).
     this.addKeypad(KEYPAD.x, KEYPAD.y, '3829', () => {
-      this.giveItem({ id: 'stamina-upgrade-1', name: '날기 기초 강화' });
       door.open();
     });
   }

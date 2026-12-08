@@ -2,7 +2,7 @@
 // design.md의 색 · 짙은 갈색 외곽선 3px을 쓰고, 종이 테두리는 모서리를 계단으로 깎은 도트 모양이다. 모든 좌표는 종이 칸 가운데(0, 0) 기준이다.
 //
 // 단서의 style과 쓰는 값:
-//   newspaper: masthead, date, headline(줄바꿈 \n), article   — 신문 조각 (비둘기 사진 포함)
+//   newspaper: masthead, date, headline(줄바꿈 \n), article, photoCaption?(사진 아래 글, 없으면 '▲ 정문의 비둘기') — 신문 조각 (비둘기 사진 포함)
 //   diary:     date, lines[], heading?(기본 '나의 일기')       — 줄 쳐진 일기장 · 필기 노트 (한 줄에 한 문장)
 //   note:      text                                           — 테이프 붙은 쪽지
 //   sign:      heading, lines[]                               — 회색 안내판
@@ -84,7 +84,7 @@ function drawNewspaper(scene, clue) {
     scene.add.text(left, top + 54, clue.headline, { ...TEXT.large, lineSpacing: -4 }),
     sheet(scene, photo.x, photo.y, photo.w, photo.h, COLORS.cream),
     pigeon(scene, photo.x, photo.y, 2.2),
-    scene.add.text(photo.x, photo.y + photo.h / 2 + 4, '▲ 정문의 비둘기', TEXT.small).setOrigin(0.5, 0),
+    scene.add.text(photo.x, photo.y + photo.h / 2 + 4, clue.photoCaption ?? '▲ 정문의 비둘기', TEXT.small).setOrigin(0.5, 0),
     scene.add.text(left + photo.w + 20, photo.y - photo.h / 2, clue.article, {
       ...TEXT.normal,
       wordWrap: { width: W - photo.w - 68 },
