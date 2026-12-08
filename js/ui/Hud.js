@@ -66,10 +66,6 @@ export default class Hud {
     return { ...this.staminaArea, y: this.alertY + BAR_HEIGHT / 2 };
   }
 
-  static buttonArea(button) {
-    return { x: button.x, y: button.y, width: button.width, height: button.height, screen: true };
-  }
-
   update() {
     const ratio = this.gugu.stamina / this.gugu.maxStamina;
     this.bar.clear();

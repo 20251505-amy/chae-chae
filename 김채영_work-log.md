@@ -559,3 +559,13 @@
 - 요청 요약: 소리가 먹혀서 이상한 것만 고치기
 - 수정한 파일: js/systems/bgm.js
 - 판단 근거: 낮은 소리(튜바 · 쿵 · 마림바)가 같은 박에 몰려 서로 덮고, 멜로디는 높은 소리를 너무 깎아 그 아래에 묻혔다. 멜로디는 덜 깎고 조금 키웠고, 쿵은 작고 짧게, 튜바 · 마림바는 조금 줄였다. 음 높이 · 박자 · 악기 구성은 그대로 두었다.
+
+## 2026-12-09 01:10 — Stage 06 · 09 · 10 대사 정리, 총장님 대화 · 회상 장면 · 엔딩
+- 요청 요약: Stage 06 그림 코멘트 수정, Stage 09 시작 대사 · 단서 코멘트 · 안내 삭제, Stage 10 전체 화면 · 두 줄 시작 대사 · 안내 정리, 창문 탈출 뒤 배경음악 끄고 총장님과 말풍선 대화 → 회상 장면 4개 → "미션 성공!" 엔딩, 시작 화면에서 배경음악 다시 시작
+- 수정한 파일: js/data/story.js, js/data/tutorial.js, js/scenes/StageScene.js, js/scenes/Stage09Scene.js, js/scenes/Stage10Scene.js, js/scenes/FlashbackScene.js(새 파일), js/scenes/EndingScene.js, js/main.js, js/systems/bgm.js, js/ui/SpeechBubble.js, spec.md, design.md
+- 판단 근거: 사용자가 고른 B안(새우깡을 먹고 창문에 닿으면 성공)대로 탈출 순간을 대화의 시작점으로 삼고, 회상은 대사창 없이 말풍선만 쓰는 별도 장면으로 나눠 스테이지 코드와 섞이지 않게 했다.
+
+## 2026-12-09 01:20 — Stage 01 조작법 · 수첩 안내 빼기
+- 요청 요약: Stage 01 기본 안내에서 조작법(H) · 수첩(N) 설명 칸 삭제
+- 수정한 파일: js/data/tutorial.js, js/scenes/StageScene.js, js/ui/Hud.js, spec.md
+- 판단 근거: 두 칸만 지우고, 그 칸들만 쓰던 버튼 강조 코드(help · notebook 대상, Hud.buttonArea)도 함께 정리했다. H 키와 버튼 자체는 그대로 둔다.

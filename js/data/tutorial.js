@@ -6,15 +6,13 @@
 
 // 기본 조작 안내: Stage 01 시작 대사 뒤에 모든 칸을 한 번에 이어서 보여 준다 (모두 when: 'start'). H를 누르면 전부 다시 보여 준다.
 // 칸의 when (기본 안내와 스테이지 안내 공통): 'start'(시작 대사 뒤 바로) · 'fly'(처음 날았을 때) · 'near'(구구가 target 가까이 갔을 때, 기본값)
-//         · 그 밖의 이름(장면이 tutorialEvents에 넣는 일: 'clue' 처음 단서를 주운 뒤, 'dash' Stage 09 문이 열린 뒤, 'snack' 새우깡을 꺼낸 뒤)
+//         · 그 밖의 이름(장면이 tutorialEvents에 넣는 일: 'clue' 처음 단서를 주운 뒤)
 export const BASIC_TUTORIAL = [
   { target: 'exit', when: 'start', key: '키패드 · 출입문', text: '다음 스테이지로 넘어가려면 키패드 입력 후 문으로 가면 돼!' },
   { target: 'gugu', when: 'start', key: '방향키 · 스페이스', text: '방향키로 걷고, 스페이스를 누르는 동안 날아!' },
-  { target: 'help', when: 'start', key: 'H', text: '안내를 다시 보려면 H!' },
   { target: 'stamina', when: 'start', key: '날기', text: '2초면 바닥나! 다 쓰면 1초 동안 못 날아. 땅에서 다시 차올라.' },
   { target: 'student', when: 'start', key: '노란 부채꼴', text: '사람 눈이야. 땅에서 1.5초 보이면 들켜! 날면 안 보여.' },
   { target: 'floorClue', when: 'start', key: '단서', text: '노란 종이는 닿으면 주워.' },
-  { target: 'notebook', when: 'start', key: 'N', text: '주운 단서는 수첩에! N으로 열어. 게임은 안 멈춰.' },
   { target: 'peckables', when: 'start', key: 'Enter', text: '가까이에서 Enter로 쪼면 숨은 단서가 나와.' },
 ];
 
@@ -26,12 +24,6 @@ export const KEYPAD_TUTORIAL = [
 // 방향 자물쇠 창(Stage 03 사물함)을 처음 열었을 때 한 번만 보여 준다.
 export const DIRECTION_LOCK_TUTORIAL = [
   { target: 'lockPanel', key: '방향키', text: '방향키로 네 번 밀어서 열어.' },
-];
-
-// 새우깡 꺼내기 창(Stage 10)을 처음 열었을 때 한 번만 보여 준다.
-export const TIMING_TUTORIAL = [
-  { target: 'timingPanel', key: 'Enter', text: '표시가 노란 칸에 들어오면 Enter!' },
-  { target: 'timingPanel', key: '조심', text: '빗나가면 들켜. 총장님도 계속 고개를 돌려!' },
 ];
 
 // 새 기능이 처음 나오는 스테이지의 안내. 기본 안내처럼 칸마다 조건(when)이 맞을 때 뜬다.
@@ -55,16 +47,9 @@ export const STAGE_TUTORIALS = {
   stage08: [
     { target: 'workers', key: '가방 타기', text: '직원 위에서 스페이스를 떼면 가방에 타. 내릴 땐 스페이스!' },
   ],
-  stage09: [
-    { target: 'cctv', key: '회전 CCTV', text: '좌우로 훑어. 부채꼴이 지나갈 때를 피해!' },
-    { target: 'doors', when: 'dash', key: '서둘러!', text: '문은 6초만 열려. 닫히기 전에 문에 닿아!' },
-  ],
   stage10: [
     { target: 'vent', when: 'start', key: '스페이스', text: '스페이스를 눌렀다 떼면 내려가.' },
     { target: 'president', when: 'start', key: '총장님', text: '방 안을 볼 땐 아주 멀리 봐. 창밖 볼 때 움직여!' },
-    { target: 'snackBag', key: '새우깡', text: '책상에 내려앉아 Enter로 쪼아. 딱 1개만!' },
-    { target: 'alertGauge', when: 'snack', key: '서류 뭉치', text: '이제 들키면 서류가 날아와. 게이지가 꽉 찬 채 맞으면 환풍구로!' },
-    { target: 'balcony', when: 'snack', key: '탈출', text: '이 창문에 닿으면 탈출!' },
   ],
 };
 
@@ -73,6 +58,5 @@ export const TUTORIALS = {
   basic: BASIC_TUTORIAL,
   keypad: KEYPAD_TUTORIAL,
   directionLock: DIRECTION_LOCK_TUTORIAL,
-  timing: TIMING_TUTORIAL,
   ...STAGE_TUTORIALS,
 };

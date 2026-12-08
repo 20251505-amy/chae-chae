@@ -59,6 +59,7 @@ function tuba(ctx, time, midi) {
 }
 
 let started = false;
+let timer = null; // 예약 반복 (setInterval)
 let bus = null; // 배경음악 전체 음량
 let noise = null;
 let step = 0;
@@ -167,7 +168,7 @@ function schedule() {
   }
 }
 
-// 배경음악을 튼다. 이미 나오고 있으면 그대로 둔다.
+// 배경음악을 처음부터 튼다. 이미 나오고 있으면 그대로 둔다.
 // 시작 화면이 열릴 때 부른다. 브라우저가 첫 입력 전까지 소리를 막으면, 첫 키 · 클릭 때부터 들린다 (audio.js).
 export function startBgm() {
   if (started) return;
@@ -179,6 +180,15 @@ export function startBgm() {
   noise = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
   const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
+  step = 0;
   nextTime = ctx.currentTime + 0.1;
-  setInterval(schedule, TICK_MS);
+  timer = setInterval(schedule, TICK_MS);
+}
+
+// 배경음악을 끈다 (Stage 10 성공 뒤). 이미 예약된 소리도 바로 멈추도록 음량 줄을 끊는다. startBgm으로 다시 틀 수 있다.
+export function stopBgm() {
+  if (!started) return;
+  started = false;
+  clearInterval(timer);
+  bus.disconnect();
 }

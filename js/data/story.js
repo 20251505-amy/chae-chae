@@ -29,8 +29,11 @@ export const STAGE_INTRO = {
   '06': [{ speaker: GUGU, text: '음악관이랑 미술관..? 건반은 어떻게 연주하는 거지?' }],
   '07': [{ speaker: GUGU, text: '킁킁..이 냄새는.. 학생 식당인가?' }],
   '08': [{ speaker: GUGU, text: '대학본부 로비. 안내 데스크랑 경비 데스크부터 확인해보자.' }],
-  '09': [{ speaker: GUGU, text: '비서실 끝 문 너머가 총장실! 파쇄기랑 달력에 비밀번호 단서가 있을 거야.' }],
-  '10': [{ speaker: GUGU, text: '총장실 천장이다… 저 아래 전설의 새우깡! 할머니 말씀대로 딱 한 개만.' }],
+  // Stage 09는 시작 대사가 없다.
+  '10': [
+    { speaker: GUGU, text: '총장실 천장이다... 저 책상 위 전설의 새우깡! 보스가 그토록 찾던 비밀이 여기에..' },
+    { speaker: GUGU, text: '새우깡 봉지까지 날아서 쪼는 거야.. 한번만!' },
+  ],
 };
 
 // 구구 머리 위 말풍선 (게임을 멈추지 않고 2초 떴다 사라진다). 상황마다 하나를 무작위로 고른다.
@@ -41,14 +44,51 @@ export const GUGU_BUBBLES = {
   idle: ['배고파…', '새우깡 냄새가 나는 것 같아…', '구구구…', '할머니 보고 싶다…', '여기 바닥 따뜻하다구구.', '어디부터 쪼아 볼까?'],
 };
 
-// 엔딩: 발코니로 탈출한 뒤
-export const ENDING = [
-  { speaker: GUGU, text: '해냈다구구! 전설의 새우깡… 짭짤하고 고소해! 할머니, 전설은 진짜였어요!' },
-  { speaker: '총장님', text: '(열린 창문 너머로, 작은 목소리로) …목에 하얀 점. 구순이를 꼭 닮았구나.' },
-  { speaker: '총장님', text: '꼭 돌아오겠다고 약속하고 이 학교에 돌아왔는데, 이제야 너희를 만났네.' },
-  { speaker: '총장님', text: '내일도 창문 열어 둘게. 딱 하나씩만이다. 많이 먹으면 몸에 안 좋으니까.' },
-  { speaker: GUGU, text: '꾸르륵? 사람 말은 하나도 모르겠다.' },
-  { speaker: GUGU, text: '그래도 이상하지… 무서운 목소리가 아니었어. 할머니가 해 주던 옛날이야기 같은 목소리였어.' },
+// Stage 10 탈출 뒤 대화: 게임 화면에서 구구와 총장님이 마주 보고 말풍선으로 주고받는다 (who: gugu · president).
+export const STAGE10_TALK = [
+  { who: 'gugu', text: '해냈다구구! 전설의 새우깡... 보스의 말은 진짜였어!' },
+  { who: 'gugu', text: '그런데.. 비밀이 뭐지?' },
+  { who: 'president', text: '...목에 하얀 점. 구순이를 꼭 닮았구나.' },
+  { who: 'gugu', text: '구순이면.. 보스??' },
+  { who: 'president', text: '뭐..? 보스....?' },
+];
+
+// 대화 뒤 회상 장면 (FlashbackScene). 장면마다 그림 하나(art)와 짧은 나레이션(caption, 없으면 생략),
+// 그 장면의 말풍선(lines: who는 그림 속 인물)을 Enter로 하나씩 넘긴다. 마지막 장면이 끝나면 엔딩.
+// 알고 보니 보스는 구구의 할머니 구순. 살날이 얼마 안 남은 구순은 구구를 강하게 키우려고 스파이 보스인 척했고,
+// 옛 친구인 총장님에게 구구를 보내려고 새우깡 임무를 준 것이다.
+export const FLASHBACK = [
+  {
+    art: 'nest', // 정문 벤치 아래, 늙은 구순 혼자
+    caption: '몇 달 전, 정문 벤치 아래',
+    lines: [
+      { who: 'gusun', text: '콜록… 이제 시간이 얼마 없어. 그 아이를 그 친구에게 보내야 해.' },
+    ],
+  },
+  {
+    art: 'mission', // 그림자 망토를 쓴 보스와 어린 구구 (망토 아래로 목의 하얀 점이 살짝 보인다)
+    lines: [
+      { who: 'boss', text: '신입 스파이 구구. 첫 임무다. 총장실의 전설의 새우깡을 쪼아 와라.' },
+      { who: 'boss', text: '단, 딱 하나만.' },
+      { who: 'gugu', text: '충성! 구구!' },
+    ],
+  },
+  {
+    art: 'bench', // 벤치에서 새우깡을 나눠 먹는 젊은 학생(지금의 총장님)과 젊은 구순
+    caption: '아주 오래전',
+    lines: [
+      { who: 'student', text: '꼭 돌아올게. 그때도 새우깡 하나 줄게.' },
+      { who: 'gusun', text: '구구구!' },
+    ],
+  },
+  {
+    art: 'office', // 다시 총장실 창가, 구구와 총장님
+    lines: [
+      { who: 'president', text: '구순이가… 너를 나한테 보냈구나.' },
+      { who: 'gugu', text: '보스가… 할머니였어?!' },
+      { who: 'president', text: '이제 내일도, 모레도 창문 열어 둘게. 딱 하나씩만이다.' },
+    ],
+  },
 ];
 
 // Stage 01 정문 & 향학로 → 3829
@@ -349,7 +389,7 @@ export const STAGE06_CLUES = {
     title: '벽에 걸린 그림',
     style: 'photo',
     back: '작품 설명: 「약속의 벤치」\n1996년 미술 동아리\n\n"정문 벤치의 친구에게. 언젠가 꼭 돌아와 새우깡 하나를 건넬게."',
-    comment: '그림 속 비둘기 목에 하얀 점! 또 증조할머니다구구. 할머니는 유명한 비둘기였나 봐.',
+    comment: '그림 속 비둘기 목에 하얀 점! 확실히 보스다.',
   },
 };
 
@@ -450,7 +490,7 @@ export const STAGE09_CLUES = {
     title: '파쇄기 안에서 메모 조각을 찾았다!',
     style: 'strips',
     strips: ['의 월 · 일 네 자리', '총장실 도어락은', "'약속의 날'"],
-    comment: '종이가 국수처럼 길쭉길쭉! 둥지 만들기에 딱 좋겠다구구.',
+    comment: '', // 구구는 아무 말도 하지 않는다,
   },
   calendar: {
     id: 'stage09-calendar',
@@ -463,7 +503,7 @@ export const STAGE09_CLUES = {
       { date: '3월 2일', sticker: 'crown' },
       { date: '6월 14일', sticker: 'paper' },
     ],
-    comment: '비둘기 그림 스티커다! 목에 하얀 점까지 있어. 이 날은 비둘기의 날인가 봐구구.',
+    comment: '', // 구구는 아무 말도 하지 않는다,
   },
   memo: {
     id: 'stage09-memo',
@@ -475,7 +515,7 @@ export const STAGE09_CLUES = {
       [{ icon: 'pigeon' }, 'arrow', { icon: 'doorlock' }],
     ],
     caption: '— 비서',
-    comment: '졸업 모자 쓴 사람이랑 비둘기가 나란히! 비둘기 스티커가 붙은 날이 도어락 번호라는 거구구?',
+    comment: '', // 구구는 아무 말도 하지 않는다,
   },
 };
 

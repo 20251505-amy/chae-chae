@@ -42,7 +42,8 @@ const ALERT_HIT = 40; // 게이지가 덜 찬 상태에서 빗자루 · 서류 �
 export default class StageScene extends Phaser.Scene {
   constructor(key, stage) {
     super(key);
-    // { number: '01', name: '정문', start?: { x, y }, startInVent?: true, alertGauge?: true, alertLabel?: '정숙', alertRise?: 70, tutorial?: 'basic' }
+    // { number: '01', name: '정문', start?: { x, y }, startInVent?: true, alertGauge?: true, alertLabel?: '정숙', alertRise?: 70, tutorial?: 'basic', fitView?: true }
+    // fitView이면 확대하지 않고 맵 전체를 배너 아래 칸에 맞춰 보여 준다 (Stage 10).
     // tutorial이면 그 조작 안내(js/data/tutorial.js)의 칸을 조건(when)이 맞을 때마다 처음 한 번씩 보여 준다.
     // start가 없으면 화면 가운데에서 시작한다. startInVent이면 환풍구 안에서 날고 있는 상태로 시작한다.
     // alertGauge이면 경계 게이지를 쓰고 화면에 보여 준다. alertLabel은 게이지 이름표 (없으면 '경계').
@@ -104,7 +105,7 @@ export default class StageScene extends Phaser.Scene {
     this.doors = [];
     this.keypads = [];
     this.tutorialTargets = {}; // { 이름: [{ x, y, width, height }] 또는 그 목록을 돌려주는 함수 }
-    this.tutorialEvents = new Set(); // 일어난 일 ('clue' · 'snack'). 안내 칸의 when 조건으로 쓴다.
+    this.tutorialEvents = new Set(); // 일어난 일 ('clue'). 안내 칸의 when 조건으로 쓴다.
     // 걸을 수 있는 바닥 (Stage 01의 길). 스테이지가 넣으면 땅에서는 이 안에서만 걷고, 밖에는 내려앉지 못한다.
     // [{ x, y, width, height }(가운데 기준) 또는 { x, y, radius }]. 비어 있으면 어디든 걸을 수 있다.
     this.walkAreas = [];
@@ -224,9 +225,15 @@ export default class StageScene extends Phaser.Scene {
   setupCameras() {
     const { width, height } = this.scale;
     const cam = this.cameras.main;
-    cam.setViewport(0, BANNER_BOTTOM, width, height - BANNER_BOTTOM).setZoom(ZOOM).setBounds(0, 0, width, height);
-    cam.centerOn(this.gugu.sprite.x, this.gugu.sprite.y);
-    cam.startFollow(this.gugu.sprite, true, CAMERA_LERP, CAMERA_LERP);
+    cam.setViewport(0, BANNER_BOTTOM, width, height - BANNER_BOTTOM);
+    if (this.stage.fitView) {
+      // 맵 전체가 배너 아래 칸에 다 들어오게 줄여 가운데에 둔다 (구구를 따라가지 않는다).
+      cam.setZoom(Math.min(1, (height - BANNER_BOTTOM) / height)).centerOn(width / 2, height / 2);
+    } else {
+      cam.setZoom(ZOOM).setBounds(0, 0, width, height);
+      cam.centerOn(this.gugu.sprite.x, this.gugu.sprite.y);
+      cam.startFollow(this.gugu.sprite, true, CAMERA_LERP, CAMERA_LERP);
+    }
     this.cameraFocused = false; // 조작 안내가 카메라를 물건 쪽으로 옮겨 둔 동안 true
     this.uiCamera = this.cameras.add(0, 0, width, height);
 
@@ -236,7 +243,7 @@ export default class StageScene extends Phaser.Scene {
         obj.cameraFilter = obj.depth >= BANNER_DEPTH ? cam.id : this.uiCamera.id;
       });
       // 조작 안내가 닫히면 다시 구구를 따라간다.
-      if (this.cameraFocused && !this.tutorial.isOpen) {
+      if (this.cameraFocused && !this.tutorial.isOpen && !this.stage.fitView) {
         this.cameraFocused = false;
         cam.startFollow(this.gugu.sprite, true, CAMERA_LERP, CAMERA_LERP);
       }
@@ -252,6 +259,15 @@ export default class StageScene extends Phaser.Scene {
     const rects = this.tutorialTarget(name);
     if (!rects.length || rects.every((r) => r.screen)) return rects;
     const cam = this.cameras.main;
+    if (this.stage.fitView) { // 카메라를 옮기지 않고 지금 화면 위치로만 바꾼다
+      const view = cam.worldView;
+      return rects.map((r) => (r.screen ? r : {
+        x: cam.x + (r.x - view.x) * cam.zoom,
+        y: cam.y + (r.y - view.y) * cam.zoom,
+        width: r.width * cam.zoom,
+        height: r.height * cam.zoom,
+      }));
+    }
     const viewW = cam.width / ZOOM;
     const viewH = cam.height / ZOOM;
     const cx = (Math.min(...rects.map((r) => r.x - r.width / 2)) + Math.max(...rects.map((r) => r.x + r.width / 2))) / 2;
@@ -276,8 +292,6 @@ export default class StageScene extends Phaser.Scene {
     switch (name) {
       case 'gugu': return [{ x: sprite.x, y: sprite.y, width: 56, height: 56 }];
       case 'stamina': return [this.hud.staminaArea];
-      case 'notebook': return [Hud.buttonArea(this.hud.notebookButton)];
-      case 'help': return [Hud.buttonArea(this.hud.helpButton)];
       case 'keypadPanel': return [this.keypadPanel.area];
       case 'alertGauge': return this.stage.alertGauge ? [this.hud.alertArea] : [];
       case 'student': { // 학생과 시야 부채꼴

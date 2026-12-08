@@ -1,10 +1,13 @@
 import StageScene from './StageScene.js';
 import President from '../objects/President.js';
 import TimingPanel from '../ui/TimingPanel.js';
-import { STAGE10_CLUES } from '../data/story.js';
+import SpeechBubble from '../ui/SpeechBubble.js';
+import { STAGE10_CLUES, STAGE10_TALK } from '../data/story.js';
+import { stopBgm } from '../systems/bgm.js';
+import { playClick } from '../systems/sfx.js';
 import { drawDesk, drawPhotoFrame, drawSnackBag, drawVent, drawWindow } from '../objects/props.js';
 import { drawRug, drawWoodFloor } from '../objects/floors.js';
-import { COLORS, OUTLINE } from '../ui/style.js';
+import { COLORS, OUTLINE, TEXT } from '../ui/style.js';
 
 // design.md에 따라 도트 도형과 짙은 갈색 외곽선으로 그린다. 물건 이름표는 붙이지 않는다.
 const VENT = { x: 640, y: 90 };
@@ -16,6 +19,10 @@ const BALCONY_WINDOW = { x: 1265, y: 400, width: 20, height: 220 };
 const PRESIDENT = { x: 1120, y: 400 };
 const PAPER_INTERVAL = 1000; // 서류 뭉치를 던지는 간격 (ms)
 const PAPER_SPEED = 300; // 서류 뭉치가 1초에 날아가는 픽셀
+// 탈출 뒤 대화: 구구가 총장님 앞(창 쪽)으로 걸어가고, 카메라가 둘 가운데로 이만큼 확대한다
+const TALK_SPOT = { x: PRESIDENT.x + 70, y: PRESIDENT.y };
+const TALK_ZOOM = 2.2;
+const WALK_MS = 900;
 
 export default class Stage10Scene extends StageScene {
   constructor() {
@@ -25,7 +32,8 @@ export default class Stage10Scene extends StageScene {
       start: VENT, // 체크포인트도 환풍구
       startInVent: true,
       alertGauge: true, // 서류 뭉치가 있어 경계 게이지를 쓴다
-      tutorial: 'stage10', // 환풍구 · 총장님 시선 · 새우깡 · 서류 뭉치 · 창문 안내 (js/data/tutorial.js)
+      tutorial: 'stage10', // 환풍구 · 총장님 시선 안내 (js/data/tutorial.js)
+      fitView: true, // 확대하지 않고 방 전체를 보여 준다
     });
   }
 
@@ -45,7 +53,6 @@ export default class Stage10Scene extends StageScene {
     // 책상 위 새우깡 봉지를 Enter로 쪼면 타이밍 미니게임이 열린다.
     this.timingPanel = new TimingPanel(this);
     this.panels.push(this.timingPanel);
-    this.watchFirstUse(this.timingPanel, 'timing'); // 처음 열면 꺼내기 방법 안내
     this.gotSnack = false;
     this.peckables.push({
       ...SNACK_BAG,
@@ -58,9 +65,6 @@ export default class Stage10Scene extends StageScene {
     // 조작 안내에서 강조할 물건 (js/data/tutorial.js)
     this.tutorialTargets.vent = [{ x: VENT.x, y: VENT.y, width: 90, height: 60 }];
     this.tutorialTargets.president = [{ x: PRESIDENT.x, y: PRESIDENT.y, width: 70, height: 90 }];
-    this.tutorialTargets.snackBag = [DESK];
-    this.tutorialTargets.balcony = [BALCONY_WINDOW];
-    this.tutorialTargets.timingPanel = () => [this.timingPanel.area];
   }
 
   update(time, delta) {
@@ -68,7 +72,7 @@ export default class Stage10Scene extends StageScene {
     super.update(time, delta);
     if (this.paused) return;
 
-    // 새우깡을 꺼낸 뒤 발코니 창문에 닿으면 탈출 → 최종 성공
+    // 새우깡을 꺼낸 뒤 발코니 창문에 닿으면 탈출 → 최종 성공 (총장님과의 대화로 이어진다)
     if (this.gotSnack && this.touchesWindow()) {
       this.escape();
       return;
@@ -147,11 +151,62 @@ export default class Stage10Scene extends StageScene {
       new Phaser.Geom.Circle(this.gugu.sprite.x, this.gugu.sprite.y, this.gugu.sprite.radius), area);
   }
 
-  // 최종 성공 → 엔딩 화면으로 간다.
+  // 최종 성공: 배경음악이 꺼지고, 게임 화면에서 바로 총장님과의 대화가 이어진다 → 회상 장면 → 엔딩.
   escape() {
     this.escaped = true;
     this.stopAttack();
-    this.scene.start('EndingScene');
+    this.panels.forEach((p) => { if (p.isOpen) p.close(); });
+    stopBgm();
+    this.startTalk();
+  }
+
+  // 구구가 총장님 앞으로 걸어가 서로 마주 보고, 카메라가 둘 가운데로 확대된 뒤 말풍선으로 대화한다 (Enter · 클릭으로 넘긴다).
+  startTalk() {
+    const { gugu } = this;
+    const president = this.npcs.find((n) => n instanceof President);
+    this.bubble.hide();
+    gugu.sprite.body.stop();
+    gugu.sprite.body.enable = false;
+    gugu.setFlying(false);
+    gugu.setHidden(false);
+    gugu.facing = Math.PI; // 총장님(왼쪽)을 본다
+    president.view.clear();
+    president.look.setRotation(0); // 창 쪽(구구)을 본다
+
+    this.tweens.add({
+      targets: gugu.sprite,
+      x: TALK_SPOT.x,
+      y: TALK_SPOT.y,
+      duration: WALK_MS,
+      onUpdate: () => gugu.updateParts(),
+    });
+    const cam = this.cameras.main;
+    cam.setBounds(0, 0, this.scale.width, this.scale.height); // 확대해도 방 밖이 보이지 않게
+    cam.pan((PRESIDENT.x + TALK_SPOT.x) / 2, PRESIDENT.y - 20, WALK_MS);
+    cam.zoomTo(TALK_ZOOM, WALK_MS);
+
+    const bubbles = {
+      gugu: new SpeechBubble(this, gugu.sprite),
+      president: new SpeechBubble(this, president.sprite, 34),
+    };
+    this.add.text(this.scale.width - 20, this.scale.height - 16, 'Enter ▶', TEXT.small).setOrigin(1, 1).setDepth(100);
+    let index = -1;
+    const next = () => {
+      if (index >= 0) playClick();
+      index += 1;
+      Object.values(bubbles).forEach((b) => b.hide());
+      if (index >= STAGE10_TALK.length) {
+        this.scene.start('FlashbackScene');
+        return;
+      }
+      const { who, text } = STAGE10_TALK[index];
+      bubbles[who].say(text, true);
+    };
+    this.time.delayedCall(WALK_MS, () => {
+      next();
+      this.input.keyboard.on('keydown-ENTER', next);
+      this.input.on('pointerdown', next);
+    });
   }
 
   // 이미 1개를 꺼냈는데 또 쪼면 2개째를 집은 것이라 즉시 발각된다.
@@ -163,7 +218,6 @@ export default class Stage10Scene extends StageScene {
     this.timingPanel.open(
       () => {
         this.gotSnack = true;
-        this.tutorialEvents.add('snack'); // 서류 뭉치 · 탈출 창문 안내
         this.showMessage('새우깡 1개를 꺼냈다!');
       },
       () => this.caught('바스락! 봉지 소리에 들켰다...'),
