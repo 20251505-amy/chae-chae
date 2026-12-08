@@ -1,8 +1,9 @@
 // 화면 강조 조작 안내. 화면을 진남색 35%로 어둡게 하고, 설명하는 물건 자리만 밝게 뚫어 노란 테두리로 감싼다.
 // 그 옆에 설명 창(노란 이름표 + 구구의 설명 + "1/9  Enter ▶")을 띄운다. Enter나 클릭으로 다음 칸으로 넘긴다.
 // 열려 있는 동안에는 게임이 멈춘다 (StageScene의 pausePanels).
-// design.md의 크림 창 · 진남색 외곽선 3px · 노랑 강조 · 22px / 16px 글씨를 따른다.
-import { COLORS, CSS_COLORS, OUTLINE, TEXT } from './style.js';
+// design.md의 나무 창 · 노랑 강조 · 22px / 16px 글씨를 따른다.
+import { COLORS, CSS_COLORS, TEXT } from './style.js';
+import { drawWoodFrame, fillPixelRect } from './frame.js';
 
 const DEPTH = 200; // 자세히 보기 창 · 대사창 · 키패드 창보다 위
 const DIM_ALPHA = 0.35;
@@ -12,7 +13,6 @@ const BUBBLE_WIDTH = 440;
 const BUBBLE_PADDING = 18;
 const BUBBLE_GAP = 16; // 강조 사각형과 설명 창 사이
 const SCREEN_MARGIN = 12;
-const CORNER = 12;
 
 export default class TutorialOverlay {
   // resolveTarget(name): 강조할 사각형 목록 [{ x, y, width, height }] (가운데 기준). 화면에 없으면 빈 목록.
@@ -110,13 +110,12 @@ export default class TutorialOverlay {
     this.dim.clear();
     this.dim.fill(COLORS.navy, DIM_ALPHA);
     this.eraser.clear();
-    this.eraser.fillStyle(0xffffff);
-    rects.forEach((r) => this.eraser.fillRoundedRect(r.x, r.y, r.width, r.height, CORNER));
+    rects.forEach((r) => fillPixelRect(this.eraser, r.x, r.y, r.width, r.height, 0xffffff));
     this.dim.erase(this.eraser);
 
     this.highlight.clear();
     this.highlight.lineStyle(HIGHLIGHT_WIDTH, COLORS.yellow);
-    rects.forEach((r) => this.highlight.strokeRoundedRect(r.x, r.y, r.width, r.height, CORNER));
+    rects.forEach((r) => this.highlight.strokeRect(r.x, r.y, r.width, r.height));
 
     this.renderBubble(step, rects);
   }
@@ -129,10 +128,7 @@ export default class TutorialOverlay {
     this.footer.setPosition(BUBBLE_WIDTH - BUBBLE_PADDING, height - 10);
 
     this.bubbleBox.clear();
-    this.bubbleBox.fillStyle(COLORS.cream);
-    this.bubbleBox.fillRoundedRect(0, 0, BUBBLE_WIDTH, height, CORNER);
-    this.bubbleBox.lineStyle(OUTLINE, COLORS.navy);
-    this.bubbleBox.strokeRoundedRect(0, 0, BUBBLE_WIDTH, height, CORNER);
+    drawWoodFrame(this.bubbleBox, 0, 0, BUBBLE_WIDTH, height);
 
     const { x, y } = this.placeBubble(rects, height);
     this.bubble.setPosition(x, y);

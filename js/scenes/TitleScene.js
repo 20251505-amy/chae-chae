@@ -1,4 +1,5 @@
 import { COLORS, OUTLINE, TEXT } from '../ui/style.js';
+import { drawWoodFrame } from '../ui/frame.js';
 
 // 시작 화면: 일러스트(밤의 총장실) 위에 움직임을 얹는다. 아무 키나 누르거나 클릭하면 이야기 장면으로 간다.
 //   - 배경: assets/title/title_bg.png (워터마크를 지운 그림)
@@ -74,12 +75,7 @@ export default class TitleScene extends Phaser.Scene {
     const text = this.add.text(0, 0, '아무 키나 누르거나 클릭하면 시작', TEXT.normal).setOrigin(0.5);
     const w = text.width + 60;
     const plate = this.add.graphics();
-    plate.fillStyle(COLORS.navy, 0.35);
-    plate.fillRoundedRect(-w / 2 + 5, -26 + 5, w, 52, 12);
-    plate.fillStyle(COLORS.cream);
-    plate.fillRoundedRect(-w / 2, -26, w, 52, 12);
-    plate.lineStyle(OUTLINE, COLORS.navy);
-    plate.strokeRoundedRect(-w / 2, -26, w, 52, 12);
+    drawWoodFrame(plate, -w / 2, -26, w, 52);
     const box = this.add.container(width / 2, height - 52, [plate, text]);
     this.tweens.add({ targets: box, scale: { from: 1, to: 1.07 }, duration: 600, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
 

@@ -1,6 +1,7 @@
 // 플레이어 비둘기 '구구'. design.md의 캐릭터 디자인(위에서 본 회색 비둘기)을 코드로 그린다.
 // 충돌 판정은 보이지 않는 원(sprite)이 맡고, 겉모습(look)은 그 위치를 따라가며 바라보는 쪽으로 돈다.
-import { COLORS, OUTLINE } from '../ui/style.js';
+import { COLORS } from '../ui/style.js';
+import PixelArt from './pixelArt.js';
 
 const WALK_SPEED = 200;
 const FLY_SCALE = 1.3; // 날고 있을 때 커 보이는 정도
@@ -29,14 +30,14 @@ export default class Gugu {
     // 그림자를 먼저 만들어 구구 아래에 그려지게 한다.
     this.shadow = scene.add.ellipse(x, y, 30, 14, COLORS.navy, 0.35).setVisible(false);
 
-    this.sprite = scene.add.circle(x, y, RADIUS, COLORS.gray).setVisible(false);
+    this.sprite = scene.add.circle(x, y, RADIUS, COLORS.pigeon).setVisible(false);
     scene.physics.add.existing(this.sprite);
     this.sprite.body.setCollideWorldBounds(true);
 
     this.facing = 0;
     this.graphic = scene.add.graphics();
     this.look = scene.add.container(x, y, [this.graphic]);
-    this.drawBody(COLORS.gray);
+    this.drawBody(COLORS.pigeon);
 
     this.isFlying = false;
     this.stamina = this.maxStamina;
@@ -117,47 +118,26 @@ export default class Gugu {
     Gugu.drawLook(this.graphic, bodyColor);
   }
 
-  // 위에서 본 비둘기. 오른쪽(0도)을 바라보는 모습으로 그리고, look을 돌려 방향을 바꾼다.
-  // 꼬리 끝 줄무늬 · 날개의 짙은 줄 두 개 · 작은 진남색 부리는 캐릭터 그림을 따른 것이다.
+  // 위에서 본 비둘기를 도트로 그린다 (pixelArt.js). 오른쪽(0도)을 바라보는 모습으로 그리고, look을 돌려 방향을 바꾼다.
+  // 꼬리 끝 줄무늬 · 날개의 짙은 줄 두 개 · 작은 짙은 갈색 부리는 캐릭터 그림을 따른 것이다.
   // 시작 화면에서도 같은 모습을 그리려고 따로 부를 수 있게 했다.
   static drawLook(g, bodyColor) {
-    g.lineStyle(OUTLINE, COLORS.navy);
-
-    // 꼬리 (끝에 진남색 줄무늬)
-    g.fillStyle(bodyColor);
-    g.fillRoundedRect(-27, -7, 16, 14, 4);
-    g.strokeRoundedRect(-27, -7, 16, 14, 4);
-    g.fillStyle(COLORS.navy);
-    g.fillRect(-27, -7, 4, 14);
-
-    // 몸통
-    g.fillStyle(bodyColor);
-    g.fillEllipse(0, 0, 34, 28);
-    g.strokeEllipse(0, 0, 34, 28);
-
-    // 접힌 날개 두 쪽과 날개의 짙은 줄
-    g.lineStyle(2, COLORS.navy);
+    const N = COLORS.navy;
+    const art = new PixelArt();
+    art.rect(-27, -7, 16, 14, bodyColor); // 꼬리
+    art.rect(-27, -7, 4, 14, N); // 꼬리 끝 줄무늬
+    art.ellipse(0, 0, 34, 28, bodyColor); // 몸통
     [-1, 1].forEach((side) => {
-      g.fillStyle(bodyColor);
-      g.fillEllipse(-4, side * 8, 24, 10);
-      g.strokeEllipse(-4, side * 8, 24, 10);
-      g.lineBetween(-10, side * 8, -5, side * 8);
-      g.lineBetween(-3, side * 8, 2, side * 8);
+      art.ellipse(-4, side * 8, 24, 10, bodyColor); // 접힌 날개
+      art.line(-10, side * 8, -5, side * 8, N); // 날개의 짙은 줄 두 개
+      art.line(-1, side * 8, 2, side * 8, N);
     });
-
-    // 머리
-    g.lineStyle(OUTLINE, COLORS.navy);
-    g.fillStyle(bodyColor);
-    g.fillCircle(14, 0, 9);
-    g.strokeCircle(14, 0, 9);
-
-    // 눈과 부리
-    g.fillStyle(COLORS.navy);
-    g.fillCircle(17, -4, 1.8);
-    g.fillCircle(17, 4, 1.8);
-    g.fillTriangle(22, -3, 22, 3, 29, 0);
-    g.fillStyle(COLORS.cream);
-    g.fillCircle(22.5, 0, 1.5);
+    art.circle(14, 0, 9, bodyColor, N); // 머리
+    art.rect(16, -5, 2, 2, N); // 눈
+    art.rect(16, 3, 2, 2, N);
+    art.triangle(22, -3, 22, 3, 29, 0, N); // 부리
+    art.rect(22, -1, 2, 2, COLORS.cream); // 부리의 하얀 점
+    art.draw(g);
   }
 
   // 숨으면 반투명하게 보인다.
@@ -185,7 +165,7 @@ export default class Gugu {
 
   peck() {
     this.drawBody(COLORS.yellow);
-    this.scene.time.delayedCall(PECK_FLASH_MS, () => this.drawBody(COLORS.gray));
+    this.scene.time.delayedCall(PECK_FLASH_MS, () => this.drawBody(COLORS.pigeon));
     this.onPeck(this.sprite.x, this.sprite.y);
   }
 

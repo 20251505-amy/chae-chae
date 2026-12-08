@@ -1,6 +1,7 @@
 // 실내 스테이지의 바닥: 나무 마루, 러그, 출입문 매트. 충돌 판정은 없고 맨 아래에 그림만 그린다.
-// design.md: 5가지 색만 쓴다. 마루는 크림 바탕에 회색 반투명 판자 줄, 러그 · 매트는 회색 바탕에 진남색 외곽선.
+// design.md: 마루는 크림 바탕에 나무색 반투명 판자 줄, 러그는 산호 분홍 · 매트는 청록 바탕에 짙은 갈색 외곽선과 계단 모서리(도트 느낌).
 import { COLORS, OUTLINE } from '../ui/style.js';
+import { dotRect } from './pixelArt.js';
 
 const { navy, gray, cream } = COLORS;
 const FLOOR_DEPTH = -7;
@@ -24,7 +25,7 @@ export function drawWoodFloor(scene, { plank = 36, length = 160 } = {}) {
   return g;
 }
 
-// 직사각형 러그: 회색 바탕, 진남색 외곽선, 안쪽 크림색 테두리 두 줄, 가운데 마름모, 짧은 쪽 술
+// 직사각형 러그: 산호 분홍 바탕, 짙은 갈색 외곽선, 안쪽 크림색 테두리 두 줄, 가운데 마름모, 짧은 쪽 술
 // rect: { x, y, width, height } (가운데 기준)
 export function drawRug(scene, rect) {
   const g = scene.add.graphics().setDepth(RUG_DEPTH);
@@ -35,10 +36,8 @@ export function drawRug(scene, rect) {
     g.lineBetween(left - 8, y, left, y);
     g.lineBetween(left + rect.width, y, left + rect.width + 8, y);
   }
-  g.fillStyle(gray);
-  g.fillRoundedRect(left, top, rect.width, rect.height, 6);
-  g.lineStyle(OUTLINE, navy);
-  g.strokeRoundedRect(left, top, rect.width, rect.height, 6);
+  dotRect(g, left - OUTLINE / 2, top - OUTLINE / 2, rect.width + OUTLINE, rect.height + OUTLINE, 3, navy);
+  dotRect(g, left + OUTLINE / 2, top + OUTLINE / 2, rect.width - OUTLINE, rect.height - OUTLINE, 3, COLORS.coral);
   g.lineStyle(3, cream);
   g.strokeRect(left + 12, top + 12, rect.width - 24, rect.height - 24);
   g.lineStyle(2, cream, 0.6);
@@ -52,15 +51,13 @@ export function drawRug(scene, rect) {
   return g;
 }
 
-// 출입문 매트: 회색 바탕에 크림색 가로줄
+// 출입문 매트: 청록 바탕에 크림색 가로줄
 export function drawDoorMat(scene, rect) {
   const g = scene.add.graphics().setDepth(RUG_DEPTH);
   const left = rect.x - rect.width / 2;
   const top = rect.y - rect.height / 2;
-  g.fillStyle(gray);
-  g.fillRoundedRect(left, top, rect.width, rect.height, 4);
-  g.lineStyle(OUTLINE, navy);
-  g.strokeRoundedRect(left, top, rect.width, rect.height, 4);
+  dotRect(g, left - OUTLINE / 2, top - OUTLINE / 2, rect.width + OUTLINE, rect.height + OUTLINE, 2, navy);
+  dotRect(g, left + OUTLINE / 2, top + OUTLINE / 2, rect.width - OUTLINE, rect.height - OUTLINE, 2, COLORS.teal);
   g.lineStyle(2, cream);
   for (let y = top + 10; y < top + rect.height - 6; y += 10) g.lineBetween(left + 8, y, left + rect.width - 8, y);
   return g;

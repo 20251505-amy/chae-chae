@@ -1,7 +1,8 @@
 // 비밀번호 키패드 (자릿수는 정답 길이를 따른다, 보통 4자리). 키패드를 Enter로 쪼면 열린다.
 // 방향키 / WASD로 숫자를 고르고 Enter로 쪼아 누른다. 게임은 멈추지 않는다.
-// design.md에 따라 크림색 창, 회색 칸, 진남색 외곽선 · 글자, 노란 선택 테두리로 그린다.
-import { COLORS, CSS_COLORS, OUTLINE, TEXT } from './style.js';
+// design.md에 따라 나무 창, 크림 도트 칸, 짙은 갈색 글자, 노란 선택 테두리로 그린다.
+import { COLORS, CSS_COLORS, TEXT } from './style.js';
+import { drawWoodFrame, drawPixelBox } from './frame.js';
 
 const LABELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '닫기', '0', ''];
 const COLS = 3;
@@ -15,10 +16,11 @@ export default class KeypadPanel {
 
     const { width, height } = scene.scale;
     this.container = scene.add.container(width / 2, height / 2).setDepth(110).setVisible(false);
-    // 팝업 뒤를 진남색 35%로 어둡게 한다.
+    // 팝업 뒤를 짙은 갈색 35%로 어둡게 한다.
     this.container.add(scene.add.rectangle(0, 0, width, height, COLORS.navy, 0.35));
-    this.container.add(scene.add.rectangle(0, 0, 270, 400, COLORS.cream)
-      .setStrokeStyle(OUTLINE, COLORS.navy));
+    const box = scene.add.graphics();
+    drawWoodFrame(box, -135, -200, 270, 400);
+    this.container.add(box);
 
     this.display = scene.add.text(0, -155, '', TEXT.large).setOrigin(0.5);
     this.container.add(this.display);
@@ -27,8 +29,7 @@ export default class KeypadPanel {
       const x = (i % COLS - 1) * STEP;
       const y = -85 + Math.floor(i / COLS) * STEP;
       if (label) {
-        this.container.add(scene.add.rectangle(x, y, CELL, CELL, COLORS.gray)
-          .setStrokeStyle(OUTLINE, COLORS.navy));
+        drawPixelBox(box, x - CELL / 2, y - CELL / 2, CELL, CELL, COLORS.cream);
         this.container.add(scene.add.text(x, y, label, TEXT.normal).setOrigin(0.5));
       }
       return { x, y, label };

@@ -1,28 +1,27 @@
-// 스테이지에 놓는 물건들의 그림. 위에서 내려다본 귀여운 카툰 모양으로 그린다.
-// design.md: 5가지 색만 쓰고, 모든 물건에 진남색 외곽선 3px. 가구 · 벽 같은 배경 사물은 회색이 바탕이다.
+// 스테이지에 놓는 물건들의 그림. 위에서 내려다본 귀여운 카툰 모양을 도트 느낌으로 그린다.
+// design.md: 모든 물건에 짙은 갈색 외곽선 3px, 모서리는 계단 모양, 원은 도트 원(pixelArt.js). 가구 · 벽 같은 배경 사물은 나무색이 바탕이다.
 // 함수마다 (x, y)를 가운데로 하는 Graphics 하나를 돌려준다. 충돌 · 쪼기 판정은 장면이 따로 맡는다.
 import { COLORS, OUTLINE } from '../ui/style.js';
+import { dotRect, dotEllipse, dotRing } from './pixelArt.js';
 
 const { navy, gray, cream, yellow, red } = COLORS;
+const SPINES = [cream, COLORS.coral, yellow, COLORS.teal, COLORS.plum, COLORS.leaf]; // 책장 · 카트의 여러 색 책등
 
 function create(scene, x, y, depth = -2) {
   return scene.add.graphics({ x, y }).setDepth(depth);
 }
 
+// 짙은 갈색 외곽선(line)을 두른 칸. 둥근 모서리(radius) 대신 모서리를 계단으로 깎는다.
 function box(g, x, y, w, h, fill, radius = 4, line = OUTLINE) {
-  g.fillStyle(fill);
-  g.fillRoundedRect(x, y, w, h, radius);
-  g.lineStyle(line, navy);
-  g.strokeRoundedRect(x, y, w, h, radius);
+  const step = Math.min(Math.round(radius / 2), Math.floor(Math.min(w, h) / 6));
+  dotRect(g, x - line / 2, y - line / 2, w + line, h + line, step, navy);
+  dotRect(g, x + line / 2, y + line / 2, w - line, h - line, step, fill);
 }
 
+// 도트 원. line이 있으면 짙은 갈색 테두리를 두른다.
 function dot(g, x, y, r, fill, line = 0) {
-  g.fillStyle(fill);
-  g.fillCircle(x, y, r);
-  if (line) {
-    g.lineStyle(line, navy);
-    g.strokeCircle(x, y, r);
-  }
+  if (line) dotEllipse(g, x, y, r * 2 + line, r * 2 + line, navy);
+  dotEllipse(g, x, y, r * 2 - line, r * 2 - line, fill);
 }
 
 // 공원 벤치: 나무 판자 세 줄과 양 끝의 진남색 팔걸이
@@ -42,8 +41,7 @@ export function drawTrashCan(scene, x, y, size) {
   const r = size / 2;
   [-1, 1].forEach((side) => box(g, side * (r + 1) - 4, -5, 8, 10, gray, 2, 2));
   dot(g, 0, 0, r, gray, OUTLINE);
-  g.fillStyle(navy, 0.35);
-  g.fillCircle(0, 0, r - 6);
+  dotEllipse(g, 0, 0, (r - 6) * 2, (r - 6) * 2, navy, 0.35);
   dot(g, -4, -3, 6, cream, 2);
   dot(g, 5, 4, 5, cream, 2);
   return g;
@@ -105,7 +103,7 @@ export function drawDesk(scene, x, y, width, height, { papers = true } = {}) {
   const g = create(scene, x, y);
   box(g, -width / 2, -height / 2, width, height, gray, 8);
   g.lineStyle(2, navy, 0.35);
-  g.strokeRoundedRect(-width / 2 + 8, -height / 2 + 8, width - 16, height - 16, 4);
+  g.strokeRect(-width / 2 + 8, -height / 2 + 8, width - 16, height - 16);
   if (papers) {
     box(g, width / 2 - 70, -height / 2 + 14, 40, 30, cream, 2, 2);
     box(g, width / 2 - 62, -height / 2 + 20, 40, 30, cream, 2, 2);
@@ -116,15 +114,15 @@ export function drawDesk(scene, x, y, width, height, { papers = true } = {}) {
   return g;
 }
 
-// 소파: 위쪽 등받이, 양옆 팔걸이, 방석 두 개와 크림색 쿠션
+// 소파: 산호 분홍 등받이, 양옆 팔걸이, 방석 두 개와 크림색 쿠션
 export function drawSofa(scene, x, y, width, height) {
   const g = create(scene, x, y);
   const back = height * 0.32;
   const arm = 22;
-  box(g, -width / 2, -height / 2, width, back + 6, gray, 8);
-  [-1, 1].forEach((side) => box(g, side > 0 ? width / 2 - arm : -width / 2, -height / 2 + 4, arm, height - 4, gray, 8));
+  box(g, -width / 2, -height / 2, width, back + 6, COLORS.coral, 8);
+  [-1, 1].forEach((side) => box(g, side > 0 ? width / 2 - arm : -width / 2, -height / 2 + 4, arm, height - 4, COLORS.coral, 8));
   const seatW = (width - arm * 2) / 2;
-  [0, 1].forEach((i) => box(g, -width / 2 + arm + i * seatW, -height / 2 + back, seatW, height - back, gray, 6, 2));
+  [0, 1].forEach((i) => box(g, -width / 2 + arm + i * seatW, -height / 2 + back, seatW, height - back, COLORS.coral, 6, 2));
   box(g, -width / 2 + arm + 8, -height / 2 + back + 4, 26, 18, cream, 6, 2);
   return g;
 }
@@ -153,7 +151,7 @@ export function drawChalkboard(scene, x, y, width, height) {
   g.lineStyle(2, cream);
   g.lineBetween(-width / 2 + 16, -8, -width / 2 + 90, -8);
   g.lineBetween(-width / 2 + 16, 2, -width / 2 + 130, 2);
-  g.strokeCircle(width / 2 - 40, -3, 7);
+  dotRing(g, width / 2 - 40, -3, 14, 14, 2, cream);
   g.lineBetween(width / 2 - 70, -3, width / 2 - 52, -3);
   box(g, -width / 2 + 30, height / 2 - 8, 16, 5, cream, 2, 1);
   return g;
@@ -184,10 +182,9 @@ export function drawSnackBag(scene, x, y, width, height) {
   g.fillPoints(points, true);
   g.lineStyle(OUTLINE, navy);
   g.strokePoints(points, true);
-  g.fillStyle(cream);
-  g.fillEllipse(0, 1, width * 0.6, height * 0.5);
+  dotEllipse(g, 0, 1, width * 0.6, height * 0.5, cream);
+  dotRing(g, 0, 1, width * 0.6, height * 0.5, 2, navy);
   g.lineStyle(2, navy);
-  g.strokeEllipse(0, 1, width * 0.6, height * 0.5);
   [-4, 4].forEach((dx) => {
     g.beginPath();
     g.arc(dx, 3, 3.5, Math.PI, 0);
@@ -225,7 +222,7 @@ export function drawLectern(scene, x, y, width, height) {
   const g = create(scene, x, y);
   box(g, -width / 2, -height / 2, width, height, gray, 6);
   g.lineStyle(2, navy, 0.35);
-  g.strokeRoundedRect(-width / 2 + 6, -height / 2 + 6, width - 12, height - 12, 3);
+  g.strokeRect(-width / 2 + 6, -height / 2 + 6, width - 12, height - 12);
   box(g, -width / 2 + 14, -height / 2 + 10, 34, height - 20, cream, 2, 2);
   g.lineStyle(2, navy);
   g.lineBetween(-width / 2 + 31, -height / 2 + 12, -width / 2 + 31, height / 2 - 12);
@@ -260,7 +257,7 @@ export function drawWall(scene, rect) {
 // 책 표지 그림 (진남색): circle · triangle · square · star
 function mark(g, shape, cx, cy, r) {
   g.fillStyle(navy);
-  if (shape === 'circle') g.fillCircle(cx, cy, r);
+  if (shape === 'circle') dotEllipse(g, cx, cy, r * 2, r * 2, navy);
   if (shape === 'square') g.fillRect(cx - r, cy - r, r * 2, r * 2);
   if (shape === 'triangle') g.fillTriangle(cx, cy - r, cx - r, cy + r * 0.8, cx + r, cy + r * 0.8);
   if (shape === 'star') {
@@ -274,7 +271,7 @@ function mark(g, shape, cx, cy, r) {
   }
 }
 
-// 높은 책장: 회색 틀과 안쪽 테두리 줄. books이면 위 · 아래 두 줄로 꽂힌 책등(크림 · 노랑)을 그린다.
+// 높은 책장: 나무색 틀과 안쪽 테두리 줄. books이면 위 · 아래 두 줄로 꽂힌 여러 색 책등(SPINES)을 그린다.
 // slots: 빈 칸 가운데 좌표 [{ x, y }] (책장 가운데 기준). 진남색 35% 칸으로 그린다.
 export function drawBookshelf(scene, x, y, width, height, { books = true, slots = [] } = {}) {
   const g = create(scene, x, y);
@@ -285,7 +282,7 @@ export function drawBookshelf(scene, x, y, width, height, { books = true, slots 
     const spineH = height / 2 - 10;
     [-height / 2 + 7, 3].forEach((top, row) => {
       for (let i = 0, bx = -width / 2 + 10; bx < width / 2 - 20; i += 1, bx += 14) {
-        box(g, bx, top, 10, (i + row) % 3 === 0 ? spineH - 4 : spineH, (i + row) % 4 === 1 ? yellow : cream, 1, 2);
+        box(g, bx, top, 10, (i + row) % 3 === 0 ? spineH - 4 : spineH, SPINES[(i * 2 + row) % SPINES.length], 1, 2);
       }
     });
   }
@@ -321,7 +318,7 @@ export function drawCart(scene, x, y) {
   g.lineBetween(-24, -10, -20, -10);
   g.lineBetween(-24, 10, -20, 10);
   box(g, -20, -15, 40, 30, gray, 4);
-  [-14, -6, 2, 10].forEach((bx, i) => box(g, bx, -11, 6, 22, i % 2 ? yellow : cream, 1, 2));
+  [-14, -6, 2, 10].forEach((bx, i) => box(g, bx, -11, 6, 22, SPINES[i + 1], 1, 2));
   return g;
 }
 
@@ -342,7 +339,7 @@ export function drawLabBench(scene, x, y, width, height) {
   const g = create(scene, x, y);
   box(g, -width / 2, -height / 2, width, height, gray, 6);
   g.lineStyle(2, navy, 0.35);
-  g.strokeRoundedRect(-width / 2 + 6, -height / 2 + 6, width - 12, height - 12, 3);
+  g.strokeRect(-width / 2 + 6, -height / 2 + 6, width - 12, height - 12);
   g.lineStyle(2, cream, 0.6);
   for (let tx = -width / 2 + 40; tx < width / 2 - 10; tx += 40) g.lineBetween(tx, -height / 2 + 8, tx, height / 2 - 8);
   g.lineBetween(-width / 2 + 8, 0, width / 2 - 8, 0);
@@ -358,8 +355,7 @@ export function drawBeaker(scene, x, y, glow) {
   dot(g, 0, 0, 13, cream, 2);
   dot(g, 0, 0, 8, glow ? yellow : gray);
   if (glow) {
-    g.lineStyle(2, yellow, 0.6);
-    g.strokeCircle(0, 0, 18);
+    dotRing(g, 0, 0, 36, 36, 2, yellow, 0.6);
   }
   return g;
 }
@@ -397,7 +393,7 @@ export function drawWhiteboard(scene, x, y, width, height) {
   g.lineStyle(2, navy);
   g.lineBetween(-width / 2 + 16, -8, -width / 2 + 100, -8);
   g.lineBetween(-width / 2 + 16, 2, -width / 2 + 140, 2);
-  g.strokeCircle(width / 2 - 40, -3, 7);
+  dotRing(g, width / 2 - 40, -3, 14, 14, 2, navy);
   box(g, -width / 2 + 30, height / 2 - 8, 16, 5, red, 2, 1);
   box(g, -width / 2 + 50, height / 2 - 8, 16, 5, navy, 2, 1);
   return g;
@@ -415,12 +411,11 @@ export function drawUvSwitch(scene, x, y) {
 // 그랜드 피아노: 위에서 본 회색 몸통(오른쪽이 둥근 날개 모양), 열린 뚜껑 줄, 아래쪽 진남색 건반 띠와 크림색 흰건반
 export function drawGrandPiano(scene, x, y, width, height) {
   const g = create(scene, x, y);
-  g.fillStyle(gray);
-  g.fillRoundedRect(-width / 2, -height / 2, width * 0.7, height, 8);
-  g.fillEllipse(width * 0.15, 0, width * 0.7, height);
-  g.lineStyle(OUTLINE, navy);
-  g.strokeRoundedRect(-width / 2, -height / 2, width * 0.7, height, 8);
-  g.strokeEllipse(width * 0.15, 0, width * 0.7, height);
+  const half = OUTLINE / 2;
+  dotRect(g, -width / 2 - half, -height / 2 - half, width * 0.7 + OUTLINE, height + OUTLINE, 4, navy);
+  dotEllipse(g, width * 0.15, 0, width * 0.7 + OUTLINE, height + OUTLINE, navy);
+  dotRect(g, -width / 2 + half, -height / 2 + half, width * 0.7 - OUTLINE, height - OUTLINE, 4, gray);
+  dotEllipse(g, width * 0.15, 0, width * 0.7 - OUTLINE, height - OUTLINE, gray);
   g.fillStyle(gray);
   g.fillRect(-width / 2 + 2, -height / 2 + 2, width * 0.66, height - 4);
   g.lineStyle(2, navy, 0.35);
@@ -479,7 +474,7 @@ export function drawKitchenCounter(scene, x, y, width, height) {
   const g = create(scene, x, y);
   box(g, -width / 2, -height / 2, width, height, gray, 6);
   g.lineStyle(2, navy, 0.35);
-  g.strokeRoundedRect(-width / 2 + 6, -height / 2 + 6, width - 12, height - 12, 3);
+  g.strokeRect(-width / 2 + 6, -height / 2 + 6, width - 12, height - 12);
   box(g, -width / 2 + 16, -12, 60, 24, cream, 3, 2);
   [width / 2 - 70, width / 2 - 30].forEach((cx) => {
     dot(g, cx, 0, 14, navy);
@@ -520,7 +515,7 @@ export function drawServingCounter(scene, x, y, width, height) {
   g.fillStyle(navy, 0.35);
   g.fillRect(-width / 2 + 4, -height / 2 + 4, width - 8, height - 8);
   g.lineStyle(OUTLINE, navy);
-  g.strokeRoundedRect(-width / 2, -height / 2, width, height, 6);
+  g.strokeRect(-width / 2, -height / 2, width, height);
   for (let ty = -height / 2 + 30; ty < height / 2 - 10; ty += 50) {
     box(g, -width / 2 + 6, ty - 16, width - 12, 32, gray, 4, 2);
     box(g, -width / 2 + 14, ty - 10, width - 28, 20, cream, 3, 2);

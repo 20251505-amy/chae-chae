@@ -379,3 +379,23 @@
 - 요청 요약: 보내 준 일러스트를 시작 화면으로 쓰고 구구는 앞뒤로, 제목은 위아래로 흔들고 시작 문구도 움직이게, 제미나이 워터마크는 지우기. 일러스트를 게임 어디에서나 쓸 수 있게 하기
 - 수정한 파일: js/scenes/TitleScene.js, assets/title/title_bg.png · title_gugu.png · title_logo.png (새 파일), design.md, spec.md, task.md
 - 판단 근거: 배경 · 구구 · 제목을 따로 떼어 내야 각각 움직일 수 있어 세 장으로 나눴고, 워터마크는 투명도를 되돌려 지웠으며, design.md에 '일러스트 그림' 규칙(어디서나 사용 가능, 코드로 그린 요소는 기존 규칙 유지)을 새로 넣었다.
+
+## 2026-12-08 16:27 — 디자인 통일 1단계: 색 · 글꼴
+- 요청 요약: 모든 디자인을 시작 화면 일러스트 느낌으로 통일, 제목 그림 같은 글꼴 적용, 그래픽도 제목 글씨에 어울리게 (단계별 진행 중 1단계: design.md · 색 · 글꼴)
+- 수정한 파일: design.md, js/ui/style.js, index.html, css/style.css, js/main.js, js/objects/Gugu.js, js/scenes/StoryScene.js
+- 판단 근거: 제목 그림의 11자만으로는 한글 글꼴을 만들 수 없어 사용자가 고른 A안(닮은 무료 도트 글꼴 DNF Bit Bit, 작은 글씨는 Galmuri11)으로 하고, 코드 235곳이 색 이름을 쓰므로 이름은 두고 style.js 값만 일러스트 팔레트로 바꿨다 (구구만 비둘기 회색을 따로 둠).
+
+## 2026-12-08 16:45 — 디자인 통일 2단계: UI 틀
+- 요청 요약: 창 · 버튼 · 대사창 · 수첩 같은 UI를 시작 화면 일러스트 · 제목 글씨 느낌(나무 테 · 도트)으로
+- 수정한 파일: js/ui/frame.js (새 파일), js/ui/style.js, js/ui/button.js, js/ui/Popup.js, js/ui/DialogBox.js, js/ui/InspectPanel.js, js/ui/NotebookPanel.js, js/ui/KeypadPanel.js, js/ui/DirectionLockPanel.js, js/ui/TimingPanel.js, js/ui/Hud.js, js/ui/SpeechBubble.js, js/ui/TutorialOverlay.js, js/scenes/TitleScene.js, js/scenes/EndingScene.js, js/scenes/StageScene.js, design.md
+- 판단 근거: 창마다 따로 그리던 둥근 사각형을 frame.js의 나무 창 · 도트 칸 · 도트 막대 세 가지로 모아 모든 UI가 같은 모양이 되게 했고, 나무색 칸 위 짙은 갈색 글씨는 잘 안 읽혀 키패드 · 자물쇠 칸은 크림으로 바꿨다.
+
+## 2026-12-08 17:05 — 디자인 통일 3단계(앞부분): 캐릭터 도트 · 칠판 글꼴
+- 요청 요약: 구구 · NPC를 제목 글씨에 어울리는 도트 느낌으로, 칠판 · 메모 글씨도 도트 글꼴로
+- 수정한 파일: js/objects/pixelArt.js (새 파일), js/objects/Gugu.js, js/objects/studentLooks.js, js/objects/staffLooks.js, js/objects/President.js, js/objects/Npc.js, js/ui/style.js, js/main.js, index.html, design.md
+- 판단 근거: 캐릭터마다 픽셀 지도를 새로 그리지 않고 기존 도형 좌표를 2px 칸에 맞춰 칠하는 도우미를 만들어 모양은 그대로 두고 도트로만 바꿨으며, 모든 NPC가 같은 겉모습 경로를 쓰게 해 쓰지 않게 된 눈(eye) 원을 없앴다. 칠판 · 메모는 Galmuri11로 바꾸고 Google Fonts 불러오기를 뺐다.
+
+## 2026-12-08 17:30 — 디자인 통일 3단계(뒷부분): 가구 · 바닥 · 단서 종이 도트, 색 제한 규칙 삭제
+- 요청 요약: 가구 · 바닥을 도트 느낌으로, 단서 종이는 테두리 · 모서리만 도트로, "5가지 색만 쓴다" 명세 삭제
+- 수정한 파일: js/objects/pixelArt.js, js/objects/props.js, js/objects/floors.js, js/objects/campus.js, js/ui/paperStyles.js, design.md
+- 판단 근거: 물건 그림 대부분이 box · dot 두 도우미를 거치므로 그 둘을 계단 모서리 · 도트 원으로 바꾸고 남은 곡선 몇 곳만 고쳐 40여 개 물건 함수를 다시 쓰지 않았다. 색 제한은 design.md의 '6가지' 표기와 '하지 않을 것'의 색 항목만 지우고 기본 색 표는 남겼다. 단서 종이의 비둘기 사진이 나무색으로 바뀌던 것도 비둘기 회색으로 고쳤다.

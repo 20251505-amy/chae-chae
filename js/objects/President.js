@@ -1,5 +1,6 @@
 import Npc from './Npc.js';
-import { COLORS, OUTLINE } from '../ui/style.js';
+import { COLORS } from '../ui/style.js';
+import PixelArt from './pixelArt.js';
 
 // 총장님. 제자리에 서서 창밖(오른쪽)과 방 안(왼쪽)을 불규칙하게 번갈아 본다.
 // 창밖을 보는 동안에는 구구를 보지 못하고, 방 안을 볼 때는 크고 넓은 시야로 감지한다.
@@ -13,16 +14,11 @@ const ROOM_VIEW_ANGLE = 90;
 export default class President extends Npc {
   constructor(scene, x, y) {
     // 움직이지 않으므로 같은 지점 두 개를 길로 준다.
-    super(scene, [{ x, y }, { x, y }], 0);
+    super(scene, [{ x, y }, { x, y }], 0, President.drawBody);
     this.scene = scene;
-    this.sprite.setRadius(RADIUS).setVisible(false); // 위치 기준으로만 쓴다
-    this.eye.setVisible(false);
+    this.sprite.setRadius(RADIUS); // 위치 기준으로만 쓴다
     this.viewDistance = ROOM_VIEW_DISTANCE;
     this.viewAngle = ROOM_VIEW_ANGLE;
-
-    const graphic = scene.add.graphics();
-    this.drawBody(graphic);
-    this.look = scene.add.container(x, y, [graphic]);
 
     this.lookAtWindow();
   }
@@ -34,45 +30,22 @@ export default class President extends Npc {
     this.look.setRotation(this.facing);
   }
 
-  // 위에서 본 정장 차림. 오른쪽(0도)을 보는 모습으로 그리고, look을 돌려 고개 방향을 바꾼다.
-  drawBody(g) {
-    g.lineStyle(OUTLINE, COLORS.navy);
-
-    // 양손 (어깨 앞쪽)
-    g.fillStyle(COLORS.cream);
-    [-1, 1].forEach((side) => {
-      g.fillCircle(12, side * 19, 5);
-      g.strokeCircle(12, side * 19, 5);
-    });
-
-    // 어깨와 정장 상의, 팔
-    g.fillStyle(COLORS.navy);
-    g.fillEllipse(0, 0, 26, 50);
-    [-1, 1].forEach((side) => g.fillEllipse(5, side * 20, 16, 10));
-
-    // 셔츠 깃과 넥타이 (가슴 앞쪽)
-    g.fillStyle(COLORS.cream);
-    g.fillTriangle(6, -6, 6, 6, 13, 0);
-    g.fillStyle(COLORS.yellow);
-    g.fillTriangle(7, -2, 7, 2, 13, 0);
-
-    // 머리: 얼굴(크림)을 그리고 뒤쪽을 회색 머리카락으로 덮어 앞쪽만 얼굴이 보이게 한다
-    g.lineStyle(OUTLINE, COLORS.navy);
-    g.fillStyle(COLORS.cream);
-    g.fillCircle(1, 0, 11);
-    g.fillStyle(COLORS.gray);
-    g.fillEllipse(-2, 0, 18, 22);
-    g.strokeCircle(1, 0, 11);
-
-    // 안경 (얼굴 앞쪽)
-    g.lineStyle(1.5, COLORS.navy);
-    g.strokeCircle(9, -4, 2.5);
-    g.strokeCircle(9, 4, 2.5);
-
-    // 코
-    g.fillStyle(COLORS.cream);
-    g.fillCircle(13, 0, 2.5);
-    g.strokeCircle(13, 0, 2.5);
+  // 위에서 본 정장 차림을 도트로 그린다 (pixelArt.js). 오른쪽(0도)을 보는 모습으로 그리고, look을 돌려 고개 방향을 바꾼다.
+  static drawBody(g) {
+    const N = COLORS.navy;
+    const art = new PixelArt();
+    [-1, 1].forEach((side) => art.circle(12, side * 19, 5, COLORS.cream)); // 양손 (어깨 앞쪽)
+    art.ellipse(0, 0, 26, 50, N); // 어깨와 정장 상의
+    [-1, 1].forEach((side) => art.ellipse(5, side * 20, 16, 10, N)); // 팔
+    art.triangle(6, -7, 6, 7, 14, 0, COLORS.cream); // 셔츠 깃
+    art.triangle(7, -3, 7, 3, 14, 0, COLORS.yellow); // 넥타이
+    // 머리: 얼굴(크림)을 그리고 뒤쪽을 나무색 머리카락으로 덮어 앞쪽만 얼굴이 보이게 한다
+    art.circle(1, 0, 11, COLORS.cream, N);
+    art.ellipse(-4, 0, 14, 20, COLORS.gray);
+    art.rect(8, -6, 4, 4, N); // 안경
+    art.rect(8, 2, 4, 4, N);
+    art.rect(12, -1, 2, 2, N); // 코
+    art.draw(g);
   }
 
   lookAtWindow() {

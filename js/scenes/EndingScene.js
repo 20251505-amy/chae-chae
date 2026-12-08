@@ -19,7 +19,7 @@ export default class EndingScene extends Phaser.Scene {
   showResult() {
     const { width, height } = this.scale;
 
-    this.add.text(width / 2, height / 2 - 70, '탈출 성공!', TEXT.large).setOrigin(0.5);
+    this.add.text(width / 2, height / 2 - 70, '탈출 성공!', TEXT.headline).setOrigin(0.5);
     this.add.text(width / 2, height / 2, '구구는 전설의 새우깡 1개를 맛보았다', TEXT.normal).setOrigin(0.5);
     createButton(this, width / 2, height / 2 + 80, '처음으로 (Enter)', () => this.restart());
 

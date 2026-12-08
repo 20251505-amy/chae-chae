@@ -1,6 +1,7 @@
 // 정밀 타이밍 미니게임. 막대 위를 왕복하는 표시가 노란 칸에 들어왔을 때 Enter를 누르면 성공, 빗나가면 실패.
-// 게임은 멈추지 않는다. design.md에 따라 크림색 창, 회색 막대, 노란 칸, 진남색 표시로 그린다.
+// 게임은 멈추지 않는다. design.md에 따라 나무 창, 나무색 막대, 노란 칸, 짙은 갈색 표시로 그린다.
 import { COLORS, OUTLINE, TEXT } from './style.js';
+import { drawWoodFrame } from './frame.js';
 
 const BAR_WIDTH = 400;
 const ZONE_WIDTH = 40; // 노란 칸 너비 (좁을수록 어렵다)
@@ -12,8 +13,9 @@ export default class TimingPanel {
 
     const { width, height } = scene.scale;
     this.container = scene.add.container(width / 2, height - 110).setDepth(110).setVisible(false);
-    this.container.add(scene.add.rectangle(0, 0, 460, 110, COLORS.cream)
-      .setStrokeStyle(OUTLINE, COLORS.navy));
+    const box = scene.add.graphics();
+    drawWoodFrame(box, -230, -55, 460, 110);
+    this.container.add(box);
     this.container.add(scene.add.text(0, -30, '노란 칸에서 Enter로 새우깡 1개 꺼내기', TEXT.normal)
       .setOrigin(0.5));
     this.container.add(scene.add.rectangle(0, 15, BAR_WIDTH, 24, COLORS.gray)

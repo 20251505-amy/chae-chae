@@ -1,6 +1,7 @@
-// 정해진 길을 왔다 갔다 하는 NPC. design.md에 따라 진남색 원 몸에 앞쪽을 보는 크림색 눈을 그린다.
+// 정해진 길을 왔다 갔다 하는 NPC. 겉모습은 도트 그림이고, 따로 없으면 짙은 갈색 원 몸에 앞쪽을 보는 크림색 눈을 그린다 (staffLooks.js).
 // 앞쪽으로 부채꼴 시야를 보여 주고, 시야 안의 구구를 감지한다.
 import { COLORS, OUTLINE } from '../ui/style.js';
+import { drawPlain } from './staffLooks.js';
 
 const DEFAULT_SPEED = 80; // 1초에 움직이는 픽셀
 
@@ -18,8 +19,8 @@ const DISTRACT_TIME = 2000; // 소리를 들으면 이 시간(ms) 동안 멈춰�
 
 export default class Npc {
   // path: [{ x, y }, ...] 지나갈 지점들. 끝에 닿으면 반대로 되돌아간다.
-  // drawLook(graphics): 겉모습을 그리는 함수 (없으면 진남색 원 + 눈으로 그린다)
-  constructor(scene, path, speed = DEFAULT_SPEED, drawLook = null) {
+  // drawLook(graphics): 겉모습을 그리는 함수 (없으면 짙은 갈색 원 + 눈으로 그린다)
+  constructor(scene, path, speed = DEFAULT_SPEED, drawLook = drawPlain) {
     this.scene = scene;
     this.path = path;
     this.onShoo = null; // 쫓아내기를 썼을 때 부를 함수 (장면이 넣는다. 없으면 쫓아내기를 쓰지 않는다)
@@ -36,17 +37,11 @@ export default class Npc {
 
     // 시야를 먼저 만들어 NPC 아래에 그려지게 한다.
     this.view = scene.add.graphics();
-    this.sprite = scene.add.circle(path[0].x, path[0].y, 14, COLORS.navy);
-    this.eye = scene.add.circle(path[0].x, path[0].y, 4, COLORS.cream);
-
-    // 겉모습이 따로 있으면 원과 눈은 숨기고(위치 기준으로만 쓴다), 겉모습이 바라보는 쪽으로 돈다.
-    if (drawLook) {
-      this.sprite.setVisible(false);
-      this.eye.setVisible(false);
-      const graphic = scene.add.graphics();
-      drawLook(graphic);
-      this.look = scene.add.container(path[0].x, path[0].y, [graphic]);
-    }
+    // 원은 위치 기준으로만 쓰고 숨긴다. 겉모습(look)이 원을 따라다니며 바라보는 쪽으로 돈다.
+    this.sprite = scene.add.circle(path[0].x, path[0].y, 14, COLORS.navy).setVisible(false);
+    const graphic = scene.add.graphics();
+    drawLook(graphic);
+    this.look = scene.add.container(path[0].x, path[0].y, [graphic]);
   }
 
   // gugu: 감지할 위치 { x, y }. 날고 있어서 들키지 않을 때는 null.
@@ -90,17 +85,9 @@ export default class Npc {
     this.onShoo(this);
   }
 
-  // 눈(또는 겉모습)을 바라보는 쪽으로 옮긴다.
+  // 겉모습을 원 자리로 옮기고 바라보는 쪽으로 돌린다.
   updateEye() {
-    if (this.look) {
-      this.look.setPosition(this.sprite.x, this.sprite.y).setRotation(this.facing);
-      return;
-    }
-    const reach = this.sprite.radius * 0.6;
-    this.eye.setPosition(
-      this.sprite.x + Math.cos(this.facing) * reach,
-      this.sprite.y + Math.sin(this.facing) * reach,
-    );
+    this.look.setPosition(this.sprite.x, this.sprite.y).setRotation(this.facing);
   }
 
   move(delta) {

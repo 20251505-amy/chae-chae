@@ -1,12 +1,12 @@
-import { COLORS, CSS_COLORS, OUTLINE, TEXT } from './style.js';
+import { CSS_COLORS, TEXT } from './style.js';
+import { drawWoodFrame } from './frame.js';
 
-// 화면 아래 가운데의 대사창 (design.md). 크림색 창에 진남색 외곽선, 말하는 사람 이름은 노란 이름표.
+// 화면 아래 가운데의 대사창 (design.md). 나무 창, 말하는 사람 이름은 노란 이름표.
 // Enter나 클릭으로 다음 줄로 넘기고, 마지막 줄을 넘기면 닫히며 onDone을 부른다. Esc는 남은 대사를 모두 건너뛴다.
 // 스테이지에서 열려 있는 동안에는 게임이 멈춘다 (StageScene).
 const BOX_WIDTH = 1000;
 const BOX_HEIGHT = 150;
 const PADDING = 24;
-const CORNER = 12;
 
 export default class DialogBox {
   constructor(scene) {
@@ -18,10 +18,7 @@ export default class DialogBox {
     this.container = scene.add.container(width / 2, top).setDepth(140).setVisible(false);
 
     const box = scene.add.graphics();
-    box.fillStyle(COLORS.cream);
-    box.fillRoundedRect(-BOX_WIDTH / 2, 0, BOX_WIDTH, BOX_HEIGHT, CORNER);
-    box.lineStyle(OUTLINE, COLORS.navy);
-    box.strokeRoundedRect(-BOX_WIDTH / 2, 0, BOX_WIDTH, BOX_HEIGHT, CORNER);
+    drawWoodFrame(box, -BOX_WIDTH / 2, 0, BOX_WIDTH, BOX_HEIGHT);
 
     this.nameTag = scene.add.text(-BOX_WIDTH / 2 + PADDING, 0, '', {
       ...TEXT.normal,

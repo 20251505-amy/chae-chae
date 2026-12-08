@@ -42,10 +42,9 @@ const config = {
   scene: scenes,
 };
 
-// 글꼴(style.js의 FONT_FAMILIES: 기본 · 칠판 · 메모)을 먼저 불러온 뒤 게임을 시작한다. 불러오지 못해도 기본 글꼴로 시작한다.
-// Google Fonts는 한글 글꼴을 글자 범위별로 여러 조각(약 90개)으로 나눠 보내고, 쓰는 글자의 조각만 그때그때 받는다.
-// 캔버스 글씨는 한 번 그리면 다시 그리지 않으므로, 조각이 늦게 오면 그 글자만 기본 글꼴로 남아 글씨체가 뒤섞인다.
-// 그래서 모든 조각을 미리 받은 뒤에 시작한다.
+// 글꼴(style.js의 FONT_FAMILIES: 기본 · 작은 글씨)을 먼저 불러온 뒤 게임을 시작한다. 불러오지 못해도 기본 글꼴로 시작한다.
+// 캔버스 글씨는 한 번 그리면 다시 그리지 않으므로, 글꼴 파일이 늦게 오면 그 글씨만 기본 글꼴로 남아 글씨체가 뒤섞인다.
+// 그래서 글꼴 파일을 모두 받은 뒤에 시작한다.
 const fontFaces = [...document.fonts].filter((face) => FONT_FAMILIES.includes(face.family.replace(/["']/g, '')));
 const fontLoads = fontFaces.length
   ? fontFaces.map((face) => face.load())

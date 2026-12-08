@@ -13,6 +13,7 @@ import InspectPanel from '../ui/InspectPanel.js';
 import DialogBox from '../ui/DialogBox.js';
 import { STAGE_INTRO, GUGU_BUBBLES } from '../data/story.js';
 import Hud from '../ui/Hud.js';
+import { drawTopBanner, BANNER_BOTTOM } from '../ui/topBanner.js';
 import Popup from '../ui/Popup.js';
 import TutorialOverlay from '../ui/TutorialOverlay.js';
 import SpeechBubble from '../ui/SpeechBubble.js';
@@ -47,7 +48,7 @@ export default class StageScene extends Phaser.Scene {
   }
 
   create() {
-    this.add.text(20, 20, `Stage ${this.stage.number}  ${this.stage.name}`, TEXT.normal);
+    drawTopBanner(this, this.stage.number, this.stage.name);
 
     // 쪼을 수 있는 물건(스위치 · 키패드 등) 목록. 각 스테이지가 { x, y, onPeck() } 형태로 넣는다.
     this.peckables = [];
@@ -407,7 +408,7 @@ export default class StageScene extends Phaser.Scene {
     const items = this.stageItems.map((i) => i.name).join(', ');
     this.popup.open({
       title: `Stage ${this.stage.number} 클리어!`,
-      titleColor: CSS_COLORS.navy,
+      titleColor: CSS_COLORS.yellow,
       text: items ? `획득: ${items}` : '획득한 아이템 없음',
       buttonLabel: '다음 스테이지',
       onConfirm: () => this.scene.start(nextSceneKey),
@@ -537,7 +538,7 @@ export default class StageScene extends Phaser.Scene {
   }
 
   showMessage(text) {
-    const message = this.add.text(20, 56, text, TEXT.normal).setDepth(100);
+    const message = this.add.text(20, BANNER_BOTTOM + 14, text, TEXT.normal).setDepth(100);
     this.time.delayedCall(1500, () => message.destroy());
   }
 }

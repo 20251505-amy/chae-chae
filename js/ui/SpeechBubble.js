@@ -1,6 +1,7 @@
 // 구구 머리 위에 잠깐 떴다 사라지는 말풍선. 게임을 멈추지 않는다.
-// design.md: 크림 바탕 · 진남색 외곽선 3px · 모서리 12px, 작은 글씨 16px, 아래 꼬리
+// design.md: 크림 도트 칸 · 짙은 갈색 외곽선 3px, 작은 글씨 16px, 아래 꼬리
 import { COLORS, OUTLINE, TEXT } from './style.js';
+import { drawPixelBox } from './frame.js';
 
 const SHOW_TIME = 2000; // 떠 있는 시간 (ms)
 const FADE_TIME = 300;
@@ -30,10 +31,9 @@ export default class SpeechBubble {
     const height = this.text.height + PADDING_Y * 2;
     this.text.setPosition(0, -TAIL - PADDING_Y);
     this.box.clear();
+    drawPixelBox(this.box, -width / 2, -TAIL - height, width, height, COLORS.cream);
     this.box.fillStyle(COLORS.cream);
     this.box.lineStyle(OUTLINE, COLORS.navy);
-    this.box.fillRoundedRect(-width / 2, -TAIL - height, width, height, 12);
-    this.box.strokeRoundedRect(-width / 2, -TAIL - height, width, height, 12);
     this.box.fillTriangle(-7, -TAIL - 1, 7, -TAIL - 1, 0, 0);
     this.box.lineBetween(-7, -TAIL, 0, 0);
     this.box.lineBetween(7, -TAIL, 0, 0);

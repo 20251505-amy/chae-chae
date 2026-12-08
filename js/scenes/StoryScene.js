@@ -15,7 +15,7 @@ export default class StoryScene extends Phaser.Scene {
     // 가운데에 그림자를 단 구구가 천천히 위아래로 떠 있다.
     const shadow = this.add.ellipse(width / 2, 340, 60, 24, COLORS.navy, 0.35);
     const g = this.add.graphics();
-    Gugu.drawLook(g, COLORS.gray);
+    Gugu.drawLook(g, COLORS.pigeon);
     const gugu = this.add.container(width / 2, 280, [g]).setScale(3).setRotation(-Math.PI / 2);
     this.tweens.add({ targets: gugu, y: 260, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.tweens.add({ targets: shadow, scaleX: 0.85, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

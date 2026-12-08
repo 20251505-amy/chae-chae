@@ -1,4 +1,5 @@
-import { COLORS, OUTLINE, TEXT } from './style.js';
+import { COLORS, TEXT } from './style.js';
+import { drawWoodFrame } from './frame.js';
 import { drawPaper, PAPER_WIDTH, PAPER_HEIGHT } from './paperStyles.js';
 
 // 자세히 보기 창 (design.md: 가운데). 단서를 찾거나 물건을 쪼아 살펴볼 때 연다.
@@ -15,10 +16,11 @@ export default class InspectPanel {
 
     const { width, height } = scene.scale;
     this.container = scene.add.container(width / 2, height / 2).setDepth(120).setVisible(false);
-    // 창 뒤를 진남색 35%로 어둡게 한다.
+    // 창 뒤를 짙은 갈색 35%로 어둡게 한다.
     this.container.add(scene.add.rectangle(0, 0, width, height, COLORS.navy, 0.35));
-    this.container.add(scene.add.rectangle(0, 0, BOX_WIDTH, BOX_HEIGHT, COLORS.cream)
-      .setStrokeStyle(OUTLINE, COLORS.navy));
+    const box = scene.add.graphics();
+    drawWoodFrame(box, -BOX_WIDTH / 2, -BOX_HEIGHT / 2, BOX_WIDTH, BOX_HEIGHT);
+    this.container.add(box);
 
     const left = -BOX_WIDTH / 2 + PADDING;
     const top = -BOX_HEIGHT / 2 + PADDING;

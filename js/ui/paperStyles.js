@@ -1,5 +1,5 @@
 // 자세히 보기 창 안의 종이를 단서 종류(style)마다 다르게 그린다.
-// design.md의 5가지 색 · 진남색 외곽선 3px만 쓰고, 모든 좌표는 종이 칸 가운데(0, 0) 기준이다.
+// design.md의 색 · 짙은 갈색 외곽선 3px을 쓰고, 종이 테두리는 모서리를 계단으로 깎은 도트 모양이다. 모든 좌표는 종이 칸 가운데(0, 0) 기준이다.
 //
 // 단서의 style과 쓰는 값:
 //   newspaper: masthead, date, headline(줄바꿈 \n), article   — 신문 조각 (비둘기 사진 포함)
@@ -20,6 +20,7 @@
 //   trail:     heading, map{ area, rects[{ x, y, width, height, fill?, label? }], path[{ x, y }] } — 배치도 위 비둘기 발자국 길 (좌표는 방 기준, 종이에 맞게 줄인다)
 import Gugu from '../objects/Gugu.js';
 import { COLORS, CSS_COLORS, OUTLINE, TEXT } from './style.js';
+import { dotRect } from '../objects/pixelArt.js';
 
 export const PAPER_WIDTH = 804;
 export const PAPER_HEIGHT = 340;
@@ -48,14 +49,19 @@ const STYLES = {
   picture: drawPicture,
 };
 
+// (x, y)를 가운데로 하는 종이 한 장: 짙은 갈색 외곽선 3px, 모서리는 계단 모양
 function sheet(scene, x, y, w, h, color) {
-  return scene.add.rectangle(x, y, w, h, color).setStrokeStyle(OUTLINE, COLORS.navy);
+  const g = scene.add.graphics({ x, y });
+  const step = Math.min(3, Math.floor(Math.min(w, h) / 8));
+  dotRect(g, -w / 2 - OUTLINE / 2, -h / 2 - OUTLINE / 2, w + OUTLINE, h + OUTLINE, step, COLORS.navy);
+  dotRect(g, -w / 2 + OUTLINE / 2, -h / 2 + OUTLINE / 2, w - OUTLINE, h - OUTLINE, step, color);
+  return g;
 }
 
 // 목에 하얀 점이 있는 비둘기 (구구와 같은 그림)
 function pigeon(scene, x, y, scale) {
   const g = scene.add.graphics();
-  Gugu.drawLook(g, COLORS.gray);
+  Gugu.drawLook(g, COLORS.pigeon);
   g.fillStyle(COLORS.cream);
   g.fillCircle(7, 0, 3.5);
   return scene.add.container(x, y, [g]).setScale(scale).setRotation(-Math.PI / 2);
