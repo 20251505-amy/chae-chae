@@ -6,10 +6,76 @@
   <title>총장님의 새우깡을 훔쳐라!</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
   <link rel="stylesheet" href="css/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 </head>
 <body>
   <div id="game"></div>
-  <script type="module" src="js/main.js"></script>
+  <script type="module">
+    import { createSDK } from 'https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js';
+
+    const sdk = createSDK();
+    let gameModule;
+    let gamePausedBeforeStart = false;
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function loadGameModule() {
+      if (!gameModule) {
+        await loadScript('https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js');
+        gameModule = await import('./js/main.js');
+      }
+      await gameModule.whenAssetsReady();
+      return gameModule;
+    }
+
+    function pauseGame() {
+      if (gameModule?.pauseGame) gameModule.pauseGame();
+      else gamePausedBeforeStart = true;
+    }
+
+    function resumeGame(event) {
+      gamePausedBeforeStart = false;
+      if (gameModule?.resumeGame) gameModule.resumeGame(event?.ringerSilent);
+    }
+
+    sdk.on('pause', pauseGame);
+    sdk.on('resume', resumeGame);
+
+    async function startWithoutSdk() {
+      const module = await loadGameModule();
+      module.createGame();
+      if (gamePausedBeforeStart) module.pauseGame();
+    }
+
+    async function boot() {
+      const info = await sdk.initializeAsync();
+      if (info.err) {
+        await startWithoutSdk();
+        return;
+      }
+
+      sdk.setLoadingProgress(0);
+      await loadScript('https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js');
+      sdk.setLoadingProgress(50);
+      gameModule = await import('./js/main.js');
+      await gameModule.whenAssetsReady();
+      sdk.setLoadingProgress(100);
+      await sdk.startGameAsync();
+      gameModule.createGame();
+      if (gamePausedBeforeStart) gameModule.pauseGame();
+    }
+
+    boot().catch(async (error) => {
+      console.warn('ONE store SDK unavailable:', error?.reason || error);
+      await startWithoutSdk();
+    });
+  </script>
 </body>
 </html>

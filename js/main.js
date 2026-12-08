@@ -51,5 +51,32 @@ const fontLoads = fontFaces.length
   ? fontFaces.map((face) => face.load())
   : FONT_FAMILIES.map((family) => document.fonts.load(`22px '${family}'`, '가나다')); // 글꼴 목록을 아직 못 읽었을 때
 Promise.all(fontLoads)
-  .catch(() => {})
-  .finally(() => new Phaser.Game(config));
+  .catch(() => {});
+
+export const whenAssetsReady = () => Promise.all(fontLoads).catch(() => {});
+
+let game;
+let paused = false;
+let pausedScenes = [];
+
+export function createGame() {
+  if (!game) game = new Phaser.Game(config);
+  return game;
+}
+
+export function pauseGame() {
+  if (!game || paused) return;
+  paused = true;
+  pausedScenes = game.scene.getScenes(true);
+  pausedScenes.forEach((scene) => scene.scene.pause());
+  game.sound.pauseAll();
+}
+
+export function resumeGame(ringerSilent) {
+  if (!game || !paused) return;
+  paused = false;
+  pausedScenes.forEach((scene) => scene.scene.resume());
+  pausedScenes = [];
+  game.sound.resumeAll();
+  if (typeof ringerSilent === 'boolean') game.sound.setMute(ringerSilent);
+}
