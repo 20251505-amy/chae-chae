@@ -9,7 +9,7 @@ import { notebook } from '../systems/notebook.js';
 import { inventory } from '../systems/inventory.js';
 import NotebookPanel from '../ui/NotebookPanel.js';
 import KeypadPanel from '../ui/KeypadPanel.js';
-import InspectPanel from '../ui/InspectPanel.js';
+import InspectPanel, { GUGU_ART } from '../ui/InspectPanel.js';
 import DialogBox from '../ui/DialogBox.js';
 import { STAGE_INTRO, GUGU_BUBBLES } from '../data/story.js';
 import Hud from '../ui/Hud.js';
@@ -47,6 +47,11 @@ export default class StageScene extends Phaser.Scene {
     // alertGauge이면 경계 게이지를 쓰고 화면에 보여 준다. alertLabel은 게이지 이름표 (없으면 '경계').
     // alertRise는 날 때 1초에 차는 양 (없으면 ALERT_RISE).
     this.stage = stage;
+  }
+
+  // 구구 배너(자세히 보기 창)의 구구 일러스트. 시작 화면에서 이미 불러왔으면 다시 불러오지 않는다.
+  preload() {
+    if (!this.textures.exists(GUGU_ART)) this.load.image(GUGU_ART, 'assets/title/title_gugu.png');
   }
 
   create() {
