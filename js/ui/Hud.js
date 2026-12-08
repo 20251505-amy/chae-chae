@@ -2,8 +2,10 @@ import { COLORS, TEXT } from './style.js';
 import { createButton } from './button.js';
 import { drawPixelBar } from './frame.js';
 import { BANNER_MIDDLE } from './topBanner.js';
+import { isMuted, setMuted } from '../systems/audio.js';
+import { playClick } from '../systems/sfx.js';
 
-// 플레이 화면 UI (design.md 배치: 위쪽 배너(topBanner.js) 오른쪽에 날기 막대, 그 옆에 조작법 · 수첩 버튼)
+// 플레이 화면 UI (design.md 배치: 위쪽 배너(topBanner.js) 오른쪽에 날기 막대, 그 옆에 소리 · 조작법 · 수첩 버튼)
 const MARGIN = 28; // 화면 오른쪽 끝에서 수첩 버튼까지 (배너 나무 테 안쪽)
 const TOP = BANNER_MIDDLE; // 위에서부터 UI 가운데까지
 const BAR_WIDTH = 160;
@@ -25,9 +27,17 @@ export default class Hud {
     this.notebookButton.x = scene.scale.width - MARGIN - this.notebookButton.width / 2;
     this.helpButton = createButton(scene, 0, TOP, '조작법 (H)', onHelp).setDepth(depth);
     this.helpButton.x = this.notebookButton.x - this.notebookButton.width / 2 - BUTTON_GAP - this.helpButton.width / 2;
+    // 소리 버튼: 배경음악 · 효과음을 함께 끄고 켠다. 글자는 지금 상태 ('소리 켬' / '소리 끔')
+    const soundLabel = () => (isMuted() ? '소리 끔' : '소리 켬');
+    this.soundButton = createButton(scene, 0, TOP, soundLabel(), () => {
+      setMuted(!isMuted());
+      this.soundButton.list[1].setText(soundLabel());
+      playClick();
+    }).setDepth(depth);
+    this.soundButton.x = this.helpButton.x - this.helpButton.width / 2 - BUTTON_GAP - this.soundButton.width / 2;
 
     // 날기 막대: 나무색 도트 칸 막대 위에 남은 만큼 노랗게 채운다.
-    this.barX = this.helpButton.x - this.helpButton.width / 2 - 16 - BAR_WIDTH;
+    this.barX = this.soundButton.x - this.soundButton.width / 2 - 16 - BAR_WIDTH;
     // 경계 게이지가 있으면 두 막대를 배너 가운데에 위아래로 나란히 둔다.
     this.barY = getAlert ? TOP - BAR_HEIGHT - ROW_GAP / 2 : TOP - BAR_HEIGHT / 2;
     scene.add.text(this.barX - 8, this.barY + BAR_HEIGHT / 2, '날기', TEXT.small).setOrigin(1, 0.5).setDepth(depth);

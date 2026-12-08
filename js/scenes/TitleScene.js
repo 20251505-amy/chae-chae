@@ -1,6 +1,7 @@
 import { COLORS, OUTLINE, TEXT } from '../ui/style.js';
 import { drawWoodFrame } from '../ui/frame.js';
 import { playClick } from '../systems/sfx.js';
+import { startBgm } from '../systems/bgm.js';
 
 // 시작 화면: 일러스트(밤의 총장실) 위에 움직임을 얹는다. 아무 키나 누르거나 클릭하면 이야기 장면으로 간다.
 //   - 배경: assets/title/title_bg.png (워터마크를 지운 그림)
@@ -32,6 +33,9 @@ export default class TitleScene extends Phaser.Scene {
     this.drawGugu();
     this.drawLogo();
     this.drawStartPrompt();
+    // 시작 화면부터 배경음악을 튼다. 브라우저가 첫 입력 전까지 소리를 막으면 첫 키 · 클릭 때부터 들린다.
+    // 한 번 틀면 이야기 · 스테이지 · 엔딩을 지나 처음으로 돌아와도 끊기지 않는다.
+    startBgm();
 
     this.input.keyboard.once('keydown', this.startGame, this);
     this.input.once('pointerdown', this.startGame, this);
