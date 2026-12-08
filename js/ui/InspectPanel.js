@@ -23,10 +23,12 @@ export default class InspectPanel {
 
     const { width, height } = scene.scale;
     const bannerTop = height - MARGIN - BANNER_HEIGHT;
-    const boxY = bannerTop / 2; // 종이 창은 구구 배너 위 남은 칸의 가운데
-    this.container = scene.add.container(width / 2, boxY).setDepth(120).setVisible(false);
-    // 창 뒤를 짙은 갈색 35%로 어둡게 한다.
-    this.container.add(scene.add.rectangle(0, height / 2 - boxY, width, height, COLORS.navy, 0.35));
+    // 종이 창은 구구 배너가 있으면 배너 위 남은 칸의 가운데, 없으면 화면 가운데
+    this.boxY = { withBanner: bannerTop / 2, alone: height / 2 };
+    this.container = scene.add.container(width / 2, this.boxY.withBanner).setDepth(120).setVisible(false);
+    // 창 뒤를 짙은 갈색 35%로 어둡게 한다. (창 위치가 바뀌어도 화면 전체를 덮도록 open에서 맞춘다)
+    this.backdrop = scene.add.rectangle(0, 0, width, height, COLORS.navy, 0.35);
+    this.container.add(this.backdrop);
     const box = scene.add.graphics();
     drawWoodFrame(box, -BOX_WIDTH / 2, -BOX_HEIGHT / 2, BOX_WIDTH, BOX_HEIGHT);
     this.container.add(box);
@@ -73,7 +75,10 @@ export default class InspectPanel {
     this.comment.setText(`"${clue.comment}"`);
     this.isOpen = true;
     this.container.setVisible(true);
-    this.speech.setVisible(true);
+    this.speech.setVisible(Boolean(clue.comment)); // 한마디가 없는 단서는 구구 배너를 띄우지 않는다
+    const boxY = clue.comment ? this.boxY.withBanner : this.boxY.alone;
+    this.container.setY(boxY);
+    this.backdrop.setY(this.scene.scale.height / 2 - boxY);
   }
 
   close() {

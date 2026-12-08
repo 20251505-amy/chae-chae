@@ -34,7 +34,7 @@ export default class Stage04Scene extends StageScene {
   constructor() {
     super('Stage04Scene', {
       number: '04',
-      name: '학술정보관 (도서관)',
+      name: '도서관',
       start: { x: 60, y: 400 },
       alertGauge: true, // 날갯짓 소음으로 차는 정숙 게이지와 사서 카트
       alertLabel: '정숙',

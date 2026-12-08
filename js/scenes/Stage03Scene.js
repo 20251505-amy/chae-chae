@@ -70,7 +70,6 @@ export default class Stage03Scene extends StageScene {
     // 조작 안내에서 강조할 물건 (js/data/tutorial.js)
     this.tutorialTargets.lockPanel = () => [this.lockPanel.area];
     this.tutorialTargets.wallDoors = WALL_GAPS.map((g) => ({ x: g.x, y: WALL_Y, width: GAP_WIDTH, height: 50 }));
-    this.tutorialTargets.locks = [LECTERN, LOCKER, { x: KEYPAD.x, y: KEYPAD.y, width: 30, height: 38 }];
 
     // 강의실 · 복도 사이 벽은 구구가 통과하지 못한다.
     const walls = this.physics.add.staticGroup();
@@ -111,9 +110,9 @@ export default class Stage03Scene extends StageScene {
     // 오른쪽 끝의 출입문. 키패드를 풀면 열리고, 닿으면 Stage 04로 이동한다.
     const door = this.addDoor(1265, 610, 20, 120, 'Stage04Scene');
 
-    // 강의실 키패드. 잠금장치를 모두 열어야 입력할 수 있고, 맞히면 학술정보관 열람실 패스를 얻고 출입문이 열린다.
+    // 강의실 키패드. 잠금장치를 모두 열어야 입력할 수 있고, 맞히면 도서관 열람실 패스를 얻고 출입문이 열린다.
     this.addKeypad(KEYPAD.x, KEYPAD.y, '5486', () => {
-      this.giveItem({ id: 'library-pass', name: '학술정보관 열람실 패스' });
+      this.giveItem({ id: 'library-pass', name: '도서관 열람실 패스' });
       door.open();
     }, () => {
       const left = [this.drawerOpen, this.lockerOpen].filter((open) => !open).length;

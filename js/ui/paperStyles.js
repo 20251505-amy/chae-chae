@@ -3,9 +3,11 @@
 //
 // 단서의 style과 쓰는 값:
 //   newspaper: masthead, date, headline(줄바꿈 \n), article, photoCaption?(사진 아래 글, 없으면 '▲ 정문의 비둘기') — 신문 조각 (비둘기 사진 포함)
-//   diary:     date, lines[], heading?(기본 '나의 일기')       — 줄 쳐진 일기장 · 필기 노트 (한 줄에 한 문장)
-//   note:      text                                           — 테이프 붙은 쪽지
-//   sign:      heading, lines[]                               — 회색 안내판
+//   diary:     date?, lines[], heading?(기본 '나의 일기'), postit? — 줄 쳐진 일기장 · 필기 노트 (한 줄에 한 문장, postit은 분홍 포스트잇)
+//   note:      text, postit?                                  — 테이프 붙은 쪽지 (postit이 있으면 오른쪽 아래 노란 포스트잇)
+//   sign:      heading, lines[], postit?                      — 회색 안내판 (postit이 있으면 오른쪽 아래 노란 포스트잇)
+//   loanCard:  book, rows[[대출일, 대출자, 비고]...]            — 누런 도서 대출 카드 (칸이 그어진 표)
+//   screen:    heading, rows[[제목, 청구기호]...], postit?      — 컴퓨터 모니터 속 검색 결과 창 (postit은 모니터 모서리에)
 //   chalk:     lines[], arrowTo?, postit?                     — 진남색 칠판 (arrowTo가 있으면 그 이름표를 단 소파 그림과 화살표,
 //                                                               postit이 있으면 오른쪽 아래에 붙인 노란 포스트잇과 그 위 손글씨)
 //   poster:    sheetLines[], heading, clocks[[시, 분]...], clockLabels[], footer — 코르크 게시판
@@ -38,6 +40,8 @@ const STYLES = {
   diary: drawDiary,
   note: drawNote,
   sign: drawSign,
+  loanCard: drawLoanCard,
+  screen: drawScreen,
   chalk: drawChalk,
   poster: drawPoster,
   photo: drawPhoto,
@@ -108,39 +112,136 @@ function drawDiary(scene, clue) {
   }
   lines.lineStyle(2, COLORS.red);
   lines.lineBetween(marginX, top + 6, marginX, H / 2 - 6);
-  return [
+  const page = [
     sheet(scene, 0, 0, W, H, COLORS.yellow),
     lines,
-    scene.add.text(W / 2 - 24, top + 20, clue.date, TEXT.normal).setOrigin(1, 0),
     scene.add.text(marginX + 16, top + 20, clue.heading ?? '나의 일기', TEXT.normal),
     ...clue.lines.map((line, i) => scene.add.text(marginX + 16, firstLine + i * gap, line, TEXT.normal)),
   ];
+  if (clue.date) page.push(scene.add.text(W / 2 - 24, top + 20, clue.date, TEXT.normal).setOrigin(1, 0));
+  // 노란 종이 위에서 눈에 띄게 분홍 포스트잇
+  if (clue.postit) page.push(...postit(scene, clue.postit, { color: COLORS.coral }));
+  return page;
 }
 
-// 쪽지: 가운데 작은 크림색 메모지, 위에 노란 테이프 두 장
+// 포스트잇: 종이 오른쪽 아래에 살짝 기울여 붙인 메모지와 그 위 손글씨 (위치 · 크기 · 색은 종이마다 고른다)
+function postit(scene, text, { x = W / 2 - 150, y = H / 2 - 48, w = 260, h = 100, color = COLORS.yellow, tilt = -0.05 } = {}) {
+  return [
+    sheet(scene, x, y, w, h, color).setRotation(tilt),
+    scene.add.text(x, y, text, {
+      ...TEXT.memo,
+      align: 'center',
+      lineSpacing: 6,
+      wordWrap: { width: w - 24 },
+    }).setOrigin(0.5).setRotation(tilt),
+  ];
+}
+
+// 쪽지: 가운데 작은 크림색 메모지, 위에 노란 테이프 두 장. postit이 있으면 쪽지를 왼쪽 위로 비키고 오른쪽 아래에 포스트잇
 function drawNote(scene, clue) {
   const w = 520;
   const h = 200;
-  return [
-    sheet(scene, 0, 10, w, h, COLORS.cream),
-    sheet(scene, -w / 2 + 40, 10 - h / 2, 80, 24, COLORS.yellow).setRotation(-0.3),
-    sheet(scene, w / 2 - 40, 10 - h / 2, 80, 24, COLORS.yellow).setRotation(0.3),
-    scene.add.text(0, 10, clue.text, {
+  const x = clue.postit ? -110 : 0;
+  const y = clue.postit ? -20 : 10;
+  const page = [
+    sheet(scene, x, y, w, h, COLORS.cream),
+    sheet(scene, x - w / 2 + 40, y - h / 2, 80, 24, COLORS.yellow).setRotation(-0.3),
+    sheet(scene, x + w / 2 - 40, y - h / 2, 80, 24, COLORS.yellow).setRotation(0.3),
+    scene.add.text(x, y, clue.text, {
       ...TEXT.normal,
       align: 'center',
       wordWrap: { width: w - 60 },
       lineSpacing: 8,
     }).setOrigin(0.5),
   ];
+  if (clue.postit) page.push(...postit(scene, clue.postit, { x: W / 2 - 160, y: H / 2 - 70, w: 300, h: 140 }));
+  return page;
 }
 
-// 안내판: 회색 판에 제목과 항목
+// 안내판: 회색 판에 제목과 항목 (postit이 있으면 오른쪽 아래에 노란 포스트잇)
 function drawSign(scene, clue) {
-  return [
+  const page = [
     sheet(scene, 0, 0, W - 80, H - 40, COLORS.gray),
     scene.add.text(0, -H / 2 + 50, clue.heading, TEXT.large).setOrigin(0.5),
     scene.add.text(-W / 2 + 90, -H / 2 + 110, clue.lines.join('\n'), { ...TEXT.normal, lineSpacing: 14 }),
   ];
+  if (clue.postit) page.push(...postit(scene, clue.postit));
+  return page;
+}
+
+// 도서 대출 카드: 누런 마분지 카드, 위에 '도서 대출 카드'와 책 제목, 아래 대출일 · 대출자 · 비고 칸이 그어진 표
+function drawLoanCard(scene, clue) {
+  const w = W - 140;
+  const h = H - 10;
+  const left = -w / 2;
+  const top = -h / 2;
+  const cols = [left + 24, left + 184, left + 344]; // 대출일 · 대출자 · 비고 글자 자리
+  const headerY = top + 64;
+  const rowGap = 46;
+  const grid = scene.add.graphics();
+  grid.lineStyle(OUTLINE, COLORS.navy);
+  grid.lineBetween(left + 12, top + 52, -left - 12, top + 52); // 제목 아래 굵은 줄
+  grid.lineStyle(2, COLORS.gray);
+  for (let i = 0; i <= clue.rows.length; i += 1) {
+    const y = headerY + 36 + i * rowGap;
+    grid.lineBetween(left + 12, y, -left - 12, y);
+  }
+  [cols[1], cols[2]].forEach((x) => grid.lineBetween(x - 12, top + 52, x - 12, h / 2 - 8));
+  const header = { ...TEXT.normal, color: CSS_COLORS.red };
+  return [
+    sheet(scene, 0, 0, w, h, COLORS.stone),
+    grid,
+    scene.add.text(cols[0], top + 14, '도서 대출 카드', TEXT.normal),
+    scene.add.text(-left - 24, top + 14, clue.book, TEXT.normal).setOrigin(1, 0),
+    ...['대출일', '대출자', '비고'].map((label, i) => scene.add.text(cols[i], headerY, label, header)),
+    ...clue.rows.flatMap((row, r) => row.map((cell, i) => scene.add.text(
+      cols[i], headerY + 46 + r * rowGap, cell, i === 2 ? { ...TEXT.memo, fontSize: '18px' } : TEXT.normal,
+    ))),
+  ];
+}
+
+// 컴퓨터 화면: 짙은 갈색 모니터 테두리와 받침, 안에 청록 제목줄 창과 제목 · 청구기호 검색 결과 표 (postit이 있으면 테두리 모서리에 노란 포스트잇)
+function drawScreen(scene, clue) {
+  const bezel = { w: W - 120, h: 290, y: -20 };
+  const inner = { w: bezel.w - 32, h: bezel.h - 32 };
+  const left = -inner.w / 2;
+  const top = bezel.y - inner.h / 2;
+  const cols = [left + 24, left + 330]; // 제목 · 청구기호
+  const titleBar = 34;
+  const tableTop = top + titleBar + 40;
+  const rowH = 36;
+  const g = scene.add.graphics();
+  g.fillStyle(COLORS.navy); // 받침
+  g.fillRect(-40, bezel.y + bezel.h / 2, 80, 18);
+  g.fillRect(-110, bezel.y + bezel.h / 2 + 18, 220, 10);
+  g.fillStyle(COLORS.teal); // 창 제목줄과 창 단추 셋
+  g.fillRect(left, top, inner.w, titleBar);
+  g.fillStyle(COLORS.cream);
+  [0, 1, 2].forEach((i) => g.fillRect(-left - 30 - i * 24, top + 9, 16, 16));
+  g.fillStyle(COLORS.stone); // 표 머리줄
+  g.fillRect(left + 12, tableTop, inner.w - 24, rowH);
+  clue.rows.forEach((_, i) => { // 줄마다 번갈아 옅은 칸
+    if (i % 2 === 1) g.fillRect(left + 12, tableTop + rowH * (i + 1), inner.w - 24, rowH);
+  });
+  g.lineStyle(2, COLORS.gray);
+  g.strokeRect(left + 12, tableTop, inner.w - 24, rowH * (clue.rows.length + 1));
+  g.lineBetween(cols[1] - 12, tableTop, cols[1] - 12, tableTop + rowH * (clue.rows.length + 1));
+  const cell = (x, y, text, style = TEXT.normal) => scene.add.text(x, y + rowH / 2, text, style).setOrigin(0, 0.5);
+  const page = [
+    sheet(scene, 0, bezel.y, bezel.w, bezel.h, COLORS.navy),
+    sheet(scene, 0, bezel.y, inner.w, inner.h, COLORS.cream),
+    g,
+    scene.add.text(left + 12, top + titleBar / 2, clue.heading, { ...TEXT.normal, color: CSS_COLORS.cream }).setOrigin(0, 0.5),
+    scene.add.text(-left - 12, top + titleBar + 8, `검색 결과 ${clue.rows.length}건`, TEXT.small).setOrigin(1, 0),
+    cell(cols[0], tableTop, '제목', { ...TEXT.normal, color: CSS_COLORS.red }),
+    cell(cols[1], tableTop, '청구기호', { ...TEXT.normal, color: CSS_COLORS.red }),
+    ...clue.rows.flatMap(([title, number], i) => [
+      cell(cols[0], tableTop + rowH * (i + 1), title),
+      cell(cols[1], tableTop + rowH * (i + 1), number),
+    ]),
+  ];
+  if (clue.postit) page.push(...postit(scene, clue.postit, { x: W / 2 - 150, y: H / 2 - 46, w: 300, h: 100, tilt: 0.06 }));
+  return page;
 }
 
 // 칠판: 진남색 판에 크림색 글씨. arrowTo가 있으면 오른쪽 아래에 소파 그림과 그쪽을 가리키는 화살표
