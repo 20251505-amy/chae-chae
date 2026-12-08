@@ -139,7 +139,7 @@ function drawSign(scene, clue) {
 
 // 칠판: 진남색 판에 크림색 글씨. arrowTo가 있으면 오른쪽 아래에 소파 그림과 그쪽을 가리키는 화살표
 function drawChalk(scene, clue) {
-  const chalk = { ...TEXT.normal, color: CSS_COLORS.cream, lineSpacing: 10, wordWrap: { width: W - 120 } };
+  const chalk = { ...TEXT.chalk, lineSpacing: 10, wordWrap: { width: W - 120 } };
   const board = [
     sheet(scene, 0, 0, W, H, COLORS.navy),
     scene.add.text(-W / 2 + 40, -H / 2 + 30, clue.lines.join('\n'), chalk),
@@ -151,7 +151,7 @@ function drawChalk(scene, clue) {
     board.push(
       sheet(scene, note.x, note.y, note.size, note.size - 40, COLORS.yellow).setRotation(tilt),
       scene.add.text(note.x, note.y + 4, clue.postit, {
-        ...TEXT.normal,
+        ...TEXT.memo,
         align: 'center',
         lineSpacing: 6,
         wordWrap: { width: note.size - 24 },
@@ -169,7 +169,7 @@ function drawChalk(scene, clue) {
   return [
     ...board,
     doodle,
-    scene.add.text(sofa.x, sofa.y + 26, clue.arrowTo, { ...TEXT.small, color: CSS_COLORS.cream }).setOrigin(0.5, 0),
+    scene.add.text(sofa.x, sofa.y + 26, clue.arrowTo, { ...TEXT.chalk, fontSize: '16px' }).setOrigin(0.5, 0),
   ];
 }
 

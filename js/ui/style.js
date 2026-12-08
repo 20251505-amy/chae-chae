@@ -16,12 +16,18 @@ export const CSS_COLORS = {
 
 export const OUTLINE = 3; // 외곽선 두께
 
-// Jua(주아체): 둥글고 귀여우면서 작은 글씨도 또렷하게 읽힌다. 굵기가 하나뿐이라 따로 굵게 하지 않는다.
-export const FONT_FAMILY = 'Jua';
+// Do Hyeon(도현체): 각지고 굵은 글씨라 작은 글씨도 또렷하게 읽힌다. 굵기가 하나뿐이라 따로 굵게 하지 않는다.
+export const FONT_FAMILY = 'Do Hyeon';
+// 칠판 글씨(단서 창의 칠판)는 분필 느낌의 Poor Story, 포스트잇 메모는 손글씨 느낌의 Gaegu
+export const CHALK_FONT_FAMILY = 'Poor Story';
+export const MEMO_FONT_FAMILY = 'Gaegu';
+export const FONT_FAMILIES = [FONT_FAMILY, CHALK_FONT_FAMILY, MEMO_FONT_FAMILY]; // 게임을 시작하기 전에 모두 불러온다
 const FONT = `${FONT_FAMILY}, sans-serif`;
 const FONT_STYLE = 'normal';
 export const TEXT = {
   large: { fontFamily: FONT, fontStyle: FONT_STYLE, fontSize: '40px', color: CSS_COLORS.navy },
   normal: { fontFamily: FONT, fontStyle: FONT_STYLE, fontSize: '22px', color: CSS_COLORS.navy },
   small: { fontFamily: FONT, fontStyle: FONT_STYLE, fontSize: '16px', color: CSS_COLORS.navy },
+  chalk: { fontFamily: `'${CHALK_FONT_FAMILY}', sans-serif`, fontStyle: FONT_STYLE, fontSize: '22px', color: CSS_COLORS.cream },
+  memo: { fontFamily: `'${MEMO_FONT_FAMILY}', sans-serif`, fontStyle: FONT_STYLE, fontSize: '22px', color: CSS_COLORS.navy },
 };

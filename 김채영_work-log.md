@@ -364,3 +364,13 @@
 - 요청 요약: Stage 03 칠판 메모를 포스트잇에 따로 쓴 것처럼, Stage 04 정숙 게이지가 날기(2초)보다 빨리 차게 (난이도 상승)
 - 수정한 파일: js/data/story.js, js/ui/paperStyles.js, js/scenes/StageScene.js, js/scenes/Stage04Scene.js, spec.md, design.md, task.md
 - 판단 근거: 날기가 2초로 줄어 1초에 25로는 게이지가 가득 찰 수 없어서, 스테이지마다 차는 속도(alertRise)를 정할 수 있게 하고 Stage 04만 1초에 70(약 1.4초)으로 올렸다.
+
+## 2026-12-08 — 글꼴을 Do Hyeon으로
+- 요청 요약: 게임 전체 글꼴을 Jua에서 Do Hyeon으로 바꾸기
+- 수정한 파일: index.html, js/ui/style.js, design.md
+- 판단 근거: 글꼴은 index.html의 Google Fonts 링크와 style.js의 FONT_FAMILY 두 곳에서만 정하므로 그 두 곳과 design.md만 바꿨다.
+
+## 2026-12-08 — 칠판 글씨 Poor Story · 메모 Gaegu
+- 요청 요약: 칠판 글씨는 Poor Story, 메모(칠판 포스트잇)는 Gaegu로
+- 수정한 파일: index.html, js/main.js, js/ui/style.js, js/ui/paperStyles.js, design.md
+- 판단 근거: 칠판 모양(chalk) 단서 창 전부(Stage 02 · 03 · 06 칠판)의 글씨와 Stage 03 포스트잇만 바꾸고, 캔버스 글씨가 기본 글꼴로 남지 않게 세 글꼴을 모두 미리 불러온 뒤 시작한다.
