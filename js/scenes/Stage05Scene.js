@@ -8,8 +8,7 @@ import { drawBeaker, drawCabinet, drawLabBench, drawSink, drawUvSwitch, drawWhit
 import { drawDoorMat, drawWoodFloor } from '../objects/floors.js';
 import { COLORS, CSS_COLORS, TEXT } from '../ui/style.js';
 
-// 가구 그림은 props.js, 이름표는 design.md의 작은 글씨로 그린다.
-const LABEL_STYLE = TEXT.small;
+// 가구 그림은 props.js. 물건 · 공간 이름표는 붙이지 않는다 (design.md).
 // 화이트보드는 오른쪽 위 UI(스태미나)와 겹치지 않게 왼쪽에 둔다.
 const WHITEBOARD = { x: 380, y: 110, width: 300, height: 40 };
 const BENCH_SIZE = { width: 360, height: 70 };
@@ -172,21 +171,15 @@ export default class Stage05Scene extends StageScene {
 
     const w = WHITEBOARD;
     drawWhiteboard(this, w.x, w.y, w.width, w.height);
-    this.add.text(w.x, w.y - w.height / 2 - 14, '화이트보드', LABEL_STYLE).setOrigin(0.5);
 
     BENCHES.forEach((b) => drawLabBench(this, b.x, b.y, b.width, b.height));
-    this.add.text(BENCHES[0].x, BENCHES[0].y + BENCH_SIZE.height / 2 + 14, '실험대', LABEL_STYLE).setOrigin(0.5);
-    this.add.text(BEAKER_BENCH.x, BEAKER_BENCH.y + BENCH_SIZE.height / 2 + 14, '실험대 (비커)', LABEL_STYLE).setOrigin(0.5);
 
     const c = CABINET;
     drawCabinet(this, c.x, c.y, c.width, c.height);
-    this.add.text(c.x, c.y - c.height / 2 - 14, '시약장', LABEL_STYLE).setOrigin(0.5);
 
     const s = SINK;
     drawSink(this, s.x, s.y, s.width, s.height);
-    this.add.text(s.x, s.y + s.height / 2 + 14, '개수대', LABEL_STYLE).setOrigin(0.5);
 
     drawUvSwitch(this, UV_SWITCH.x, UV_SWITCH.y);
-    this.add.text(UV_SWITCH.x - 24, UV_SWITCH.y, 'UV 램프 스위치', LABEL_STYLE).setOrigin(1, 0.5);
   }
 }

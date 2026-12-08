@@ -11,8 +11,7 @@ import {
 import { drawDoorMat, drawWoodFloor } from '../objects/floors.js';
 import { CSS_COLORS, TEXT } from '../ui/style.js';
 
-// 가구 그림은 props.js, 이름표는 design.md의 작은 글씨로 그린다.
-const LABEL_STYLE = TEXT.small;
+// 가구 그림은 props.js. 물건 · 공간 이름표는 붙이지 않는다 (design.md).
 
 // 위쪽 주방: 서랍장(서랍 3칸), 조리대(키 조각 결합), 게시판(힌트 메모)
 const DRAWERS = { x: 150, y: 210, width: 60, height: 120 };
@@ -174,18 +173,14 @@ export default class Stage07Scene extends StageScene {
     drawDoorMat(this, { x: 1225, y: 400, width: 60, height: 110 });
 
     const furniture = [
-      [DRAWERS, '서랍장', -1, drawDrawers],
-      [COUNTER, '조리대', 1, drawKitchenCounter],
-      [KITCHEN_BOARD, '주방 게시판', -1, drawBulletinBoard],
-      [MENU, '메뉴판', -1, drawChalkboard],
-      [SERVING, '배식대', 1, drawServingCounter],
-      [LOCKER, '교직원 사물함', -1, drawLocker],
+      [DRAWERS, drawDrawers],
+      [COUNTER, drawKitchenCounter],
+      [KITCHEN_BOARD, drawBulletinBoard],
+      [MENU, drawChalkboard],
+      [SERVING, drawServingCounter],
+      [LOCKER, drawLocker],
     ];
-    furniture.forEach(([f, label, side, draw]) => {
-      draw(this, f.x, f.y, f.width, f.height);
-      this.add.text(f.x, f.y + side * (f.height / 2 + 14), label, LABEL_STYLE).setOrigin(0.5);
-    });
+    furniture.forEach(([f, draw]) => draw(this, f.x, f.y, f.width, f.height));
     TABLES.forEach((t) => drawDiningTable(this, t.x, t.y, t.width, t.height));
-    this.add.text(480, 360, '식탁', LABEL_STYLE).setOrigin(0.5);
   }
 }

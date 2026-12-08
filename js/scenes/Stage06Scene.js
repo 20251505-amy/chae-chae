@@ -8,7 +8,7 @@ import {
 import { drawDoorMat, drawWoodFloor } from '../objects/floors.js';
 import { TEXT } from '../ui/style.js';
 
-// 가구 그림은 props.js, 이름표는 design.md의 작은 글씨로 그린다.
+// 가구 그림은 props.js. 물건 · 공간 이름표는 붙이지 않고, 건반 계이름 · 연주한 음만 작은 글씨로 쓴다 (design.md).
 const LABEL_STYLE = TEXT.small;
 
 // 가운데 세로 벽: 왼쪽 미술관 / 오른쪽 음악관 연습실. 방음문 자리로만 지나갈 수 있다 (날아도 벽은 막힌다).
@@ -156,20 +156,14 @@ export default class Stage06Scene extends StageScene {
     drawDoorMat(this, { x: 1225, y: 400, width: 60, height: 110 });
 
     wallSegments(this.scale.height).forEach((w) => drawWall(this, w));
-    this.add.text(WALL_X, SOUND_DOOR.y - SOUND_DOOR.height / 2 - 14, '방음문', LABEL_STYLE).setOrigin(0.5);
-    this.add.text(320, 690, '미술관', LABEL_STYLE).setOrigin(0.5);
-    this.add.text(960, 690, '음악관 연습실', LABEL_STYLE).setOrigin(0.5);
 
     const p = PAINTING;
     drawPhotoFrame(this, p.x, p.y, p.width, p.height);
-    this.add.text(p.x, p.y - p.height / 2 - 14, '벽 그림', LABEL_STYLE).setOrigin(0.5);
 
     EASELS.forEach((e) => drawEasel(this, e.x, e.y, e.width, e.height));
-    EASELS.forEach((e) => this.add.text(e.x, e.y - e.height / 2 - 14, '이젤', LABEL_STYLE).setOrigin(0.5));
 
     const s = STATUE;
     drawStatue(this, s.x, s.y, s.width, s.height);
-    this.add.text(s.x, s.y + s.height / 2 + 14, '조각상', LABEL_STYLE).setOrigin(0.5);
 
     const pi = PIANO;
     drawGrandPiano(this, pi.x, pi.y, pi.width, pi.height);
@@ -177,6 +171,5 @@ export default class Stage06Scene extends StageScene {
 
     const m = MUSIC_STAND;
     drawMusicStand(this, m.x, m.y, m.width, m.height);
-    this.add.text(m.x, m.y + m.height / 2 + 14, '보면대', LABEL_STYLE).setOrigin(0.5);
   }
 }

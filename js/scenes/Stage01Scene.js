@@ -3,10 +3,9 @@ import { STUDENT_LOOKS } from '../objects/studentLooks.js';
 import { STAGE01_CLUES } from '../data/story.js';
 import { drawBench, drawSign, drawTrashCan } from '../objects/props.js';
 import { drawBuilding, drawBush, drawCat, drawGate, drawGrassDecor, drawGround } from '../objects/campus.js';
-import { COLORS, TEXT } from '../ui/style.js';
+import { COLORS } from '../ui/style.js';
 
-// design.md에 따라 도트 도형과 짙은 갈색 외곽선, 작은 글씨 이름표로 그린다.
-const LABEL_STYLE = TEXT.small;
+// design.md에 따라 도트 도형과 짙은 갈색 외곽선으로 그린다. 이름표는 건물 이름판(campus.js)만 쓴다.
 const BENCH = { x: 1000, y: 180, width: 100, height: 36 }; // 밑에 일기장 (문제)
 const TRASH_CAN = { x: 500, y: 300, width: 36, height: 36 }; // 안에 힌트 쪽지
 const SIGN = { x: 950, y: 520, width: 120, height: 40 }; // 정문 안내판 (이야기)
@@ -95,14 +94,11 @@ export default class Stage01Scene extends StageScene {
   drawProps() {
     const b = BENCH;
     drawBench(this, b.x, b.y, b.width, b.height);
-    this.add.text(b.x, b.y + 32, '벤치', LABEL_STYLE).setOrigin(0.5);
 
     const t = TRASH_CAN;
     drawTrashCan(this, t.x, t.y, t.width);
-    this.add.text(t.x, t.y + 32, '쓰레기통', LABEL_STYLE).setOrigin(0.5);
 
     const s = SIGN;
     drawSign(this, s.x, s.y, s.width, s.height);
-    this.add.text(s.x, s.y + 42, '정문 안내판', LABEL_STYLE).setOrigin(0.5);
   }
 }

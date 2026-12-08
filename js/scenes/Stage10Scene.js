@@ -4,10 +4,9 @@ import TimingPanel from '../ui/TimingPanel.js';
 import { STAGE10_CLUES } from '../data/story.js';
 import { drawDesk, drawPhotoFrame, drawSnackBag, drawVent, drawWindow } from '../objects/props.js';
 import { drawRug, drawWoodFloor } from '../objects/floors.js';
-import { COLORS, OUTLINE, TEXT } from '../ui/style.js';
+import { COLORS, OUTLINE } from '../ui/style.js';
 
-// design.md에 따라 둥근 도형과 진남색 외곽선, 작은 글씨 이름표로 그린다.
-const LABEL_STYLE = TEXT.small;
+// design.md에 따라 도트 도형과 짙은 갈색 외곽선으로 그린다. 물건 이름표는 붙이지 않는다.
 const VENT = { x: 640, y: 90 };
 const DESK = { x: 640, y: 400, width: 220, height: 120 };
 const SNACK_BAG = { x: 640, y: 400 }; // 책상 위 새우깡 봉지
@@ -179,19 +178,13 @@ export default class Stage10Scene extends StageScene {
     drawRug(this, { x: PRESIDENT.x, y: PRESIDENT.y, width: 160, height: 240 });
 
     drawVent(this, VENT.x, VENT.y, 80, 50);
-    this.add.text(VENT.x, VENT.y - 40, '천장 환풍구', LABEL_STYLE).setOrigin(0.5);
 
     drawDesk(this, DESK.x, DESK.y, DESK.width, DESK.height);
-    this.add.text(640, 475, '책상', LABEL_STYLE).setOrigin(0.5);
     drawSnackBag(this, SNACK_BAG.x, SNACK_BAG.y, 34, 28);
-    this.add.text(SNACK_BAG.x, SNACK_BAG.y - 28, '새우깡 봉지', LABEL_STYLE).setOrigin(0.5);
     drawPhotoFrame(this, PHOTO.x, PHOTO.y, PHOTO.width, PHOTO.height);
-    this.add.text(PHOTO.x, PHOTO.y - 22, '액자', LABEL_STYLE).setOrigin(0.5);
 
-    this.add.text(1120, 435, '총장님', LABEL_STYLE).setOrigin(0.5);
 
     const w = BALCONY_WINDOW;
     drawWindow(this, w.x, w.y, w.width, w.height);
-    this.add.text(1235, 525, '발코니 창문', LABEL_STYLE).setOrigin(0.5);
   }
 }

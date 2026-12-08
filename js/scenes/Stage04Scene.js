@@ -3,11 +3,9 @@ import { STUDENT_LOOKS } from '../objects/studentLooks.js';
 import { STAGE04_CLUES } from '../data/story.js';
 import { drawBook, drawBookshelf, drawDesk, drawPcDesk } from '../objects/props.js';
 import { drawDoorMat, drawRug, drawWoodFloor } from '../objects/floors.js';
-import { TEXT } from '../ui/style.js';
 import { notebook } from '../systems/notebook.js';
 
-// 가구 그림은 props.js, 이름표는 design.md의 작은 글씨로 그린다.
-const LABEL_STYLE = TEXT.small;
+// 가구 그림은 props.js. 물건 · 공간 이름표는 붙이지 않는다 (design.md).
 // 위쪽에 높은 책장 3개. 가운데 책장 꼭대기 칸에서 책을 정리한다.
 const SHELF_SIZE = { width: 320, height: 70 };
 const SHELVES = [290, 640, 990].map((x) => ({ x, y: 170, ...SHELF_SIZE }));
@@ -189,18 +187,13 @@ export default class Stage04Scene extends StageScene {
     SHELVES.forEach((s) => {
       const puzzle = s === PUZZLE_SHELF;
       drawBookshelf(this, s.x, s.y, s.width, s.height, puzzle ? { books: false, slots: SLOTS } : {});
-      this.add.text(s.x, s.y + s.height / 2 + 14, puzzle ? '정리 중인 책장 (꼭대기 칸)' : '높은 책장', LABEL_STYLE)
-        .setOrigin(0.5);
     });
     READING_DESKS.forEach((d) => drawDesk(this, d.x, d.y, d.width, d.height, { papers: d === CARD_DESK }));
-    this.add.text(640, 480, '열람 책상', LABEL_STYLE).setOrigin(0.5);
 
     const p = PC_DESK;
     drawPcDesk(this, p.x, p.y, p.width, p.height);
-    this.add.text(p.x, p.y - p.height / 2 - 14, '검색 PC', LABEL_STYLE).setOrigin(0.5);
 
     const l = LIBRARIAN_DESK;
     drawDesk(this, l.x, l.y, l.width, l.height);
-    this.add.text(l.x, l.y + l.height / 2 + 14, '사서 데스크', LABEL_STYLE).setOrigin(0.5);
   }
 }

@@ -7,8 +7,7 @@ import { drawDesk, drawDeskCalendar, drawFileCabinet, drawShredder, drawSofa } f
 import { drawDoorMat, drawRug, drawWoodFloor } from '../objects/floors.js';
 import { CSS_COLORS, TEXT } from '../ui/style.js';
 
-// 가구 그림은 props.js, 이름표는 design.md의 작은 글씨로 그린다.
-const LABEL_STYLE = TEXT.small;
+// 가구 그림은 props.js. 물건 · 공간 이름표는 붙이지 않는다 (design.md).
 // 서류 캐비닛은 오른쪽 위 UI(스태미나)와 겹치지 않게 왼쪽 위에 둔다.
 const SHREDDER = { x: 150, y: 620, width: 60, height: 50 }; // 안에 메모 조각
 const CABINETS = [{ x: 420, y: 150, width: 140, height: 50 }, { x: 700, y: 150, width: 140, height: 50 }];
@@ -108,18 +107,12 @@ export default class Stage09Scene extends StageScene {
     drawDoorMat(this, { x: 1225, y: 400, width: 60, height: 110 });
 
     const furniture = [
-      [SHREDDER, '파쇄기', -1, drawShredder],
-      ...CABINETS.map((c) => [c, '서류 캐비닛', 1, drawFileCabinet]),
-      [DESK, '비서 책상', 1, drawDesk],
-      [SOFA, '손님 소파', -1, drawSofa],
+      [SHREDDER, drawShredder],
+      ...CABINETS.map((c) => [c, drawFileCabinet]),
+      [DESK, drawDesk],
+      [SOFA, drawSofa],
     ];
-    furniture.forEach(([f, label, side, draw]) => {
-      draw(this, f.x, f.y, f.width, f.height);
-      this.add.text(f.x, f.y + side * (f.height / 2 + 14), label, LABEL_STYLE).setOrigin(0.5);
-    });
+    furniture.forEach(([f, draw]) => draw(this, f.x, f.y, f.width, f.height));
     drawDeskCalendar(this, CALENDAR.x, CALENDAR.y);
-    this.add.text(DOOR_LOCK.x, DOOR_LOCK.y + 34, '총장실 문 도어락', LABEL_STYLE).setOrigin(0.5);
-    this.add.text(1225, 330, '총장실', LABEL_STYLE).setOrigin(0.5);
-    this.add.text(60, 340, '엘리베이터', LABEL_STYLE).setOrigin(0.5);
   }
 }

@@ -4,10 +4,9 @@ import { STAGE03_CLUES } from '../data/story.js';
 import { drawChalkboard, drawClassDesk, drawLectern, drawLocker, drawWall, drawWindow } from '../objects/props.js';
 import { drawDoorMat, drawWoodFloor } from '../objects/floors.js';
 import DirectionLockPanel from '../ui/DirectionLockPanel.js';
-import { COLORS, TEXT } from '../ui/style.js';
+import { COLORS } from '../ui/style.js';
 
-// 가구 그림은 props.js, 이름표는 design.md의 작은 글씨로 그린다.
-const LABEL_STYLE = TEXT.small;
+// 가구 그림은 props.js. 물건 · 공간 이름표는 붙이지 않는다 (design.md).
 // 위쪽은 강의실, 아래쪽은 복도. 칠판은 오른쪽 위 UI(스태미나)와 겹치지 않게 가운데 왼쪽에 둔다.
 const CHALKBOARD = { x: 560, y: 110, width: 360, height: 40 };
 const LECTERN = { x: 560, y: 190, width: 120, height: 50 }; // 서랍에 숫자 자물쇠 (잠금 1)
@@ -175,28 +174,21 @@ export default class Stage03Scene extends StageScene {
 
     // 강의실과 복도 사이 벽 (앞문 · 뒷문 자리는 비워 둔다)
     wallSegments(this.scale.width).forEach((w) => drawWall(this, w));
-    WALL_GAPS.forEach((g) => this.add.text(g.x, WALL_Y, g.label, LABEL_STYLE).setOrigin(0.5));
-    this.add.text(640, 700, '복도', LABEL_STYLE).setOrigin(0.5);
 
     const c = CHALKBOARD;
     drawChalkboard(this, c.x, c.y, c.width, c.height);
-    this.add.text(c.x, c.y - c.height / 2 - 14, '칠판', LABEL_STYLE).setOrigin(0.5);
 
     const l = LECTERN;
     drawLectern(this, l.x, l.y, l.width, l.height);
-    this.add.text(l.x + l.width / 2 + 24, l.y, '교탁', LABEL_STYLE).setOrigin(0.5);
 
     // 필기 노트는 책상 서랍 안에 숨어 있어 겉으로는 모든 책상이 똑같다.
     DESK_ROWS.forEach((y) => DESK_COLUMNS.forEach((x) => drawClassDesk(this, x, y, DESK_SIZE.width, DESK_SIZE.height)));
 
     const w = WINDOW;
     drawWindow(this, w.x, w.y, w.width, w.height);
-    this.add.text(w.x - 4, w.y - w.height / 2 - 14, '창문', LABEL_STYLE).setOrigin(0.5);
 
     const k = LOCKER;
     drawLocker(this, k.x, k.y, k.width, k.height);
-    this.add.text(k.x, k.y - k.height / 2 - 14, '사물함', LABEL_STYLE).setOrigin(0.5);
 
-    this.add.text(KEYPAD.x, KEYPAD.y - 34, '강의실 키패드', LABEL_STYLE).setOrigin(0.5);
   }
 }

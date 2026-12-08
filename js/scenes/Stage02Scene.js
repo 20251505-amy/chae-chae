@@ -1,17 +1,17 @@
 import StageScene from './StageScene.js';
 import { STUDENT_LOOKS } from '../objects/studentLooks.js';
-import { STAGE02_CLUES } from '../data/story.js';
-import { drawBulletinBoard, drawChalkboard, drawDesk, drawSofa } from '../objects/props.js';
+import { STAGE02_CLUES, STAGE02_SOFA_EMPTY } from '../data/story.js';
+import { notebook } from '../systems/notebook.js';
+import { drawBulletinBoard, drawChalkboard, drawDesk, drawPaperScrap, drawSofa } from '../objects/props.js';
 import { drawDoorMat, drawRug, drawWoodFloor } from '../objects/floors.js';
-import { TEXT } from '../ui/style.js';
 
-// 가구 그림은 props.js, 이름표는 design.md의 작은 글씨로 그린다.
-const LABEL_STYLE = TEXT.small;
+// 가구 그림은 props.js. 물건 · 공간 이름표는 붙이지 않는다 (design.md).
 // 게시판 · 칠판은 오른쪽 위 UI(스태미나 · 경계 게이지)와 겹치지 않게 조금 아래에 둔다.
 const BOARD = { x: 380, y: 110, width: 320, height: 40 }; // 동아리 게시판
 const CHALKBOARD = { x: 800, y: 110, width: 240, height: 40 };
 const DESK = { x: 640, y: 350, width: 220, height: 100 };
 const SOFA = { x: 420, y: 600, width: 200, height: 60 };
+const SOFA_NOTE = { x: SOFA.x + 70, y: SOFA.y + SOFA.height / 2 }; // 칠판을 본 뒤 소파 밑에서 삐져나오는 쪽지
 const KEYPAD = { x: 1090, y: 570 };
 
 export default class Stage02Scene extends StageScene {
@@ -35,8 +35,29 @@ export default class Stage02Scene extends StageScene {
     // 게시판(시간표) · 칠판(낙서가 소파를 가리킴) · 소파 밑 쪽지(비번 규칙)를 이으면 키패드 비밀번호(1821)가 된다.
     // 모두 가까이 가서 쪼아야 살펴볼 수 있다.
     this.addInspectable(BOARD, STAGE02_CLUES.board);
-    this.addInspectable(CHALKBOARD, STAGE02_CLUES.chalk);
-    this.addInspectable(SOFA, STAGE02_CLUES.sofa);
+    // 칠판 낙서를 보면 소파 밑에 쪽지 끄트머리가 보이기 시작한다 (체크포인트 · 다시 시작해도 수첩에 있으면 보인다).
+    this.sofaNote = null;
+    this.peckables.push({
+      area: CHALKBOARD,
+      onPeck: () => {
+        this.inspect(STAGE02_CLUES.chalk);
+        this.showSofaNote();
+      },
+    });
+    if (notebook.has(STAGE02_CLUES.chalk.id)) this.showSofaNote();
+    // 소파 밑 쪽지는 칠판 낙서("힌트는 소파 밑에")를 본 뒤에만 나온다. 그 전에는 구구가 한마디만 한다.
+    this.peckables.push({
+      area: SOFA,
+      onPeck: () => {
+        if (!notebook.has(STAGE02_CLUES.chalk.id)) {
+          this.say(STAGE02_SOFA_EMPTY);
+          return;
+        }
+        this.inspect(STAGE02_CLUES.sofa);
+        this.sofaNote?.destroy(); // 쪽지를 꺼냈으니 끄트머리 그림을 없앤다
+        this.sofaNote = null;
+      },
+    });
 
     // 청소 미화원: 책상 둘레 복도를 돌며 3초마다 빗자루를 휘두른다.
     const janitor = this.addJanitor([
@@ -63,6 +84,13 @@ export default class Stage02Scene extends StageScene {
     });
   }
 
+  // 소파 밑에서 삐져나온 노란 쪽지 끄트머리. 눈에 띄게 살랑살랑 흔들린다. 이미 꺼낸 쪽지면 그리지 않는다.
+  showSofaNote() {
+    if (this.sofaNote || notebook.has(STAGE02_CLUES.sofa.id)) return;
+    this.sofaNote = drawPaperScrap(this, SOFA_NOTE.x, SOFA_NOTE.y);
+    this.tweens.add({ targets: this.sofaNote, angle: { from: -10, to: 10 }, duration: 450, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+  }
+
   // 방 배치: 위쪽 벽 게시판, 그 오른쪽 칠판, 가운데 책상, 아래쪽 소파, 오른쪽 아래 키패드
   drawRoom() {
     // 바닥: 나무 마루, 책상 아래 러그, 출입문 앞 매트 (floors.js)
@@ -71,15 +99,11 @@ export default class Stage02Scene extends StageScene {
     drawDoorMat(this, { x: 1225, y: 360, width: 60, height: 110 });
 
     const furniture = [
-      [BOARD, '동아리 게시판', -1, drawBulletinBoard],
-      [CHALKBOARD, '칠판', -1, drawChalkboard],
-      [DESK, '책상', 1, drawDesk],
-      [SOFA, '소파', 1, drawSofa],
+      [BOARD, drawBulletinBoard],
+      [CHALKBOARD, drawChalkboard],
+      [DESK, drawDesk],
+      [SOFA, drawSofa],
     ];
-    furniture.forEach(([f, label, side, draw]) => {
-      draw(this, f.x, f.y, f.width, f.height);
-      this.add.text(f.x, f.y + side * (f.height / 2 + 14), label, LABEL_STYLE).setOrigin(0.5);
-    });
-    this.add.text(KEYPAD.x, KEYPAD.y + 30, '연극부 방 키패드', LABEL_STYLE).setOrigin(0.5);
+    furniture.forEach(([f, draw]) => draw(this, f.x, f.y, f.width, f.height));
   }
 }

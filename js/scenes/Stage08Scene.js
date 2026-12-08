@@ -7,8 +7,7 @@ import { drawDesk, drawLobbySofa, drawSpeedGate, drawWall } from '../objects/pro
 import { drawDoorMat, drawRug, drawWoodFloor } from '../objects/floors.js';
 import { COLORS, OUTLINE, TEXT } from '../ui/style.js';
 
-// 가구 그림은 props.js, 이름표는 design.md의 작은 글씨로 그린다.
-const LABEL_STYLE = TEXT.small;
+// 가구 그림은 props.js. 물건 · 공간 이름표는 붙이지 않는다 (design.md).
 
 // 가운데 스피드게이트 줄: 왼쪽 로비 / 오른쪽 엘리베이터 홀. 구구는 걸어서도 날아서도 지나가지 못한다 (가방에 올라탄 때만).
 const GATE_X = 640;
@@ -196,19 +195,13 @@ export default class Stage08Scene extends StageScene {
       drawSpeedGate(graphic, GATE_WIDTH, LANE_HEIGHT, false);
       return { y, graphic, open: false };
     });
-    this.add.text(GATE_X, LANES[0] - LANE_HEIGHT / 2 - 20, '스피드게이트', LABEL_STYLE).setOrigin(0.5);
-    this.add.text(320, 700, '로비', LABEL_STYLE).setOrigin(0.5);
-    this.add.text(960, 120, '엘리베이터 홀', LABEL_STYLE).setOrigin(0.5);
 
     const furniture = [
-      [INFO_DESK, '안내데스크', -1, drawDesk],
-      [SOFA, '로비 소파', -1, drawLobbySofa],
-      [GUARD_DESK, '경비 데스크', -1, drawDesk],
+      [INFO_DESK, drawDesk],
+      [SOFA, drawLobbySofa],
+      [GUARD_DESK, drawDesk],
     ];
-    furniture.forEach(([f, label, side, draw]) => {
-      draw(this, f.x, f.y, f.width, f.height);
-      this.add.text(f.x, f.y + side * (f.height / 2 + 14), label, LABEL_STYLE).setOrigin(0.5);
-    });
+    furniture.forEach(([f, draw]) => draw(this, f.x, f.y, f.width, f.height));
     const b = BUTTON_PANEL;
     const board = this.add.graphics().setDepth(-1);
     board.fillStyle(COLORS.gray);
@@ -223,7 +216,5 @@ export default class Stage08Scene extends StageScene {
       return { floor, x, y, graphic };
     }));
     this.drawFloorButtons();
-    this.add.text(b.x, b.y - b.height / 2 - 14, '엘리베이터 버튼', LABEL_STYLE).setOrigin(0.5);
-    this.add.text(1225, 330, '엘리베이터', LABEL_STYLE).setOrigin(0.5);
   }
 }
