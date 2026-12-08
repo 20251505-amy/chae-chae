@@ -25,3 +25,12 @@ assets 폴더에는 그림 3장만 있고, 소리 파일은 없다.
 ## 코드로 그린 그림
 
 구구 · NPC · 가구 · 바닥 · 단서 종이 · UI 창 같은 나머지 그림은 모두 이미지 파일 없이 코드로 그렸다 (js/objects/, js/ui/).
+
+## 원스토어 등록용 이미지 (store 폴더)
+
+새 그림을 그리지 않고 assets/title의 그림 3장과 design.md의 색만 써서 HTML로 배치한 뒤, 크롬 헤드리스 화면 저장으로 PNG를 만들었다.
+
+| 파일 이름 | 쓰임 | 만든 방법 | 출처 | 라이선스 |
+|---|---|---|---|---|
+| store/icon_512.png | 원스토어 대표 아이콘 (512×512) | store/icon.html에서 title_bg.png(새우깡 봉지 쪽을 확대해 자름)과 title_gugu.png를 겹치고 design.md 색(짙은 갈색 · 나무색 테두리, 새우깡 노랑 빛)을 더해 크롬 헤드리스로 저장 | 이 프로젝트 (그림 원본은 위 assets 표와 같음) | 그림 원본과 같음 [확인 필요] |
+| store/graphic_1024x578.png | 원스토어 그래픽 이미지 (1024×578) | store/graphic.html에서 왼쪽에 title_logo.png(오른쪽 아래 워터마크 별은 잘라 냄)와 두 줄 소개 글(DNF Bit Bit v2), 오른쪽에 title_bg.png와 title_gugu.png를 놓고 design.md 색을 더해 크롬 헤드리스로 저장 | 이 프로젝트 (그림 원본은 위 assets 표와 같음) | 그림 원본과 같음 [확인 필요] |

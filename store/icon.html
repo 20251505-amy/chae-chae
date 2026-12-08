@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<!-- 원스토어 대표 아이콘 (512×512). 크롬 헤드리스로 PNG 저장: store/icon_512.png -->
+<style>
+  html, body { margin: 0; width: 512px; height: 512px; overflow: hidden; background: #3B2314; }
+  .card { position: relative; width: 512px; height: 512px; overflow: hidden; }
+  /* 배경: 밤의 총장실 그림에서 받침대 위 새우깡 봉지 쪽만 크게 */
+  .bg {
+    position: absolute; width: 1400px; height: auto;
+    left: -313px; top: -273px;
+  }
+  /* 새우깡 봉지 둘레를 새우깡 노랑으로 은은하게 */
+  .glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 74% 49%, rgba(255,177,59,0.35) 0%, rgba(255,177,59,0) 45%);
+  }
+  .gugu {
+    position: absolute; left: -6px; bottom: 4px; width: 360px;
+    filter: drop-shadow(8px 8px 0 rgba(59,35,20,0.35));
+  }
+  /* 나무 테두리 */
+  .frame {
+    position: absolute; inset: 0;
+    box-shadow: inset 0 0 0 6px #3B2314, inset 0 0 0 16px #9C6B3F, inset 0 0 0 21px #3B2314;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="bg" src="../assets/title/title_bg.png" alt="">
+    <div class="glow"></div>
+    <img class="gugu" src="../assets/title/title_gugu.png" alt="">
+    <div class="frame"></div>
+  </div>
+</body>
+</html>
