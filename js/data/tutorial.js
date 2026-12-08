@@ -20,8 +20,8 @@ export const BASIC_TUTORIAL = [
 
 // 숫자 입력 창(키패드 · 숫자 자물쇠)을 처음 열었을 때 한 번만 보여 준다.
 export const KEYPAD_TUTORIAL = [
-  { target: 'keypadPanel', key: '마지막 문제', text: '이 스테이지의 마지막 문제! 방향키로 고르고 Enter로 눌러.' },
-  { target: 'keypadPanel', key: '틀리면?', text: '틀리면 처음부터 다시. 그만두려면 "닫기".' },
+  { target: 'keypadPanel', key: '마지막 문제', text: '이 스테이지의 마지막 문제! 숫자 키로 바로 눌러.' },
+  { target: 'keypadPanel', key: '틀리면?', text: '틀리면 처음부터 다시. 그만두려면 Esc.' },
   { target: 'doors', key: '출입문', text: '맞히면 열린 문까지 걸어가서 닿아!' },
 ];
 

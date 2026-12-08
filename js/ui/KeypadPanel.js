@@ -1,5 +1,5 @@
 // 비밀번호 키패드 (자릿수는 정답 길이를 따른다, 보통 4자리). 키패드를 Enter로 쪼면 열린다.
-// 방향키 / WASD로 숫자를 고르고 Enter로 쪼아 누른다. 게임은 멈추지 않는다.
+// 숫자 키(0~9)로 바로 누르거나, 방향키 / WASD로 숫자를 고르고 Enter로 쪼아 누른다. Esc로 닫는다. 게임은 멈추지 않는다.
 // design.md에 따라 나무 창, 크림 도트 칸, 짙은 갈색 글자, 노란 선택 테두리로 그린다.
 import { COLORS, CSS_COLORS, TEXT } from './style.js';
 import { drawWoodFrame, drawPixelBox } from './frame.js';
@@ -38,7 +38,7 @@ export default class KeypadPanel {
     this.cursor = scene.add.rectangle(0, 0, CELL, CELL).setStrokeStyle(6, COLORS.yellow);
     this.container.add(this.cursor);
 
-    this.container.add(scene.add.text(0, 225, '방향키로 고르고 Enter로 쪼기', TEXT.small)
+    this.container.add(scene.add.text(0, 225, '숫자 키로 입력 · Esc로 닫기', TEXT.small)
       .setColor(CSS_COLORS.cream).setOrigin(0.5));
 
     // onOpen: 창이 열릴 때 부를 함수 (처음 쓸 때 조작 안내를 띄운다) / blocked: true를 돌려주면 키 입력을 받지 않는다 (조작 안내가 떠 있을 때)
@@ -53,7 +53,7 @@ export default class KeypadPanel {
 
   // 조작 안내에서 강조할 창 자리 { x, y, width, height } (가운데 기준)
   get area() {
-    return { x: this.container.x, y: this.container.y, width: 270, height: 400 };
+    return { x: this.container.x, y: this.container.y, width: 270, height: 400, screen: true };
   }
 
   // code: 정답 숫자 문자열 (Stage 03 교탁 서랍 자물쇠는 3자리), onSuccess: 맞혔을 때 실행할 함수
@@ -90,6 +90,14 @@ export default class KeypadPanel {
       this.render();
     } else if (code === 'Enter' || code === 'NumpadEnter') {
       this.press(LABELS[this.index]);
+    } else if (code === 'Escape') {
+      this.close();
+    } else {
+      // 숫자 키 · 숫자패드 키: 그 숫자 칸으로 커서를 옮기고 바로 누른다.
+      const digit = code.match(/^(?:Digit|Numpad)(\d)$/)?.[1];
+      if (digit === undefined) return;
+      this.index = LABELS.indexOf(digit);
+      this.press(digit);
     }
   }
 

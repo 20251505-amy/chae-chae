@@ -53,7 +53,7 @@ export default class DirectionLockPanel {
 
   // 조작 안내에서 강조할 창 자리 { x, y, width, height } (가운데 기준)
   get area() {
-    return { x: this.container.x, y: this.container.y, width: 340, height: 240 };
+    return { x: this.container.x, y: this.container.y, width: 340, height: 240, screen: true };
   }
 
   // code: 정답 방향 네 개 (예: '↑←↓←'), onSuccess: 맞혔을 때 실행할 함수

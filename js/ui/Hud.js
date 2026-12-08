@@ -48,6 +48,7 @@ export default class Hud {
       y: this.barY + BAR_HEIGHT / 2,
       width: BAR_WIDTH + LABEL_WIDTH,
       height: BAR_HEIGHT + 8,
+      screen: true, // 화면에 고정된 UI (조작 안내가 카메라를 옮기지 않는다)
     };
   }
 
@@ -56,7 +57,7 @@ export default class Hud {
   }
 
   static buttonArea(button) {
-    return { x: button.x, y: button.y, width: button.width, height: button.height };
+    return { x: button.x, y: button.y, width: button.width, height: button.height, screen: true };
   }
 
   update() {

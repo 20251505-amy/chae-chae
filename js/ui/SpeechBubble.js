@@ -9,7 +9,7 @@ const PADDING_X = 12;
 const PADDING_Y = 6;
 const ABOVE = 26; // 구구 가운데에서 말풍선 꼬리 끝까지
 const TAIL = 8;
-const DEPTH = 90; // 물건 · NPC 위, 화면 UI(창) 아래
+const DEPTH = 80; // 물건 · NPC 위, 게임 화면 쪽 (배너 깊이 89보다 낮아야 확대 · 따라가기 카메라에 그려진다)
 
 export default class SpeechBubble {
   constructor(scene, follow) {

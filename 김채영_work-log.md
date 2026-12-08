@@ -399,3 +399,18 @@
 - 요청 요약: 가구 · 바닥을 도트 느낌으로, 단서 종이는 테두리 · 모서리만 도트로, "5가지 색만 쓴다" 명세 삭제
 - 수정한 파일: js/objects/pixelArt.js, js/objects/props.js, js/objects/floors.js, js/objects/campus.js, js/ui/paperStyles.js, design.md
 - 판단 근거: 물건 그림 대부분이 box · dot 두 도우미를 거치므로 그 둘을 계단 모서리 · 도트 원으로 바꾸고 남은 곡선 몇 곳만 고쳐 40여 개 물건 함수를 다시 쓰지 않았다. 색 제한은 design.md의 '6가지' 표기와 '하지 않을 것'의 색 항목만 지우고 기본 색 표는 남겼다. 단서 종이의 비둘기 사진이 나무색으로 바뀌던 것도 비둘기 회색으로 고쳤다.
+
+## 2026-12-08 18:10 — 다채로운 색 · Stage 01 잔디와 구불구불한 길 · 위쪽 배너
+- 요청 요약: 따뜻한 느낌을 지키며 색을 다채롭게, 길 그림은 살짝 구불구불하게(걷는 경계는 그대로) · 길 밖에 잔디 · 고양이 꾸밈, 스테이지 이름을 네모 칸으로 뚜렷하게, 스테이지 이름 · 날기 · 버튼을 배너 하나로 모아 게임 화면 위에
+- 수정한 파일: js/ui/style.js, js/ui/topBanner.js (새 파일), js/ui/Hud.js, js/ui/NotebookPanel.js, js/scenes/StageScene.js, js/scenes/Stage01Scene.js, js/objects/campus.js, js/objects/studentLooks.js, js/objects/floors.js, js/objects/props.js, design.md, spec.md
+- 판단 근거: 길은 walkAreas 사각형을 건드리지 않고 그릴 때만 좌표를 사인파로 살짝 흔들어 판정과 그림을 분리했고, 꾸밈은 정해진 난수로 길 · 건물 · 물건을 피해 흩뿌렸다. 배너는 깊이 89로 게임 오브젝트(50 이하) 위 · 창들(100 이상) 아래에 두었다. 화면 줌인 요청은 카메라 구조 전체가 바뀌어 먼저 묻기로 했다.
+
+## 2026-12-08 18:40 — 플레이 화면 줌인 · 구구 따라가기
+- 요청 요약: 게임 중 화면을 조금 확대해 보여 주고, 구구가 움직이면 다음 화면이 보이게
+- 수정한 파일: js/scenes/StageScene.js, js/ui/TutorialOverlay.js, js/ui/Hud.js, js/ui/KeypadPanel.js, js/ui/DirectionLockPanel.js, js/ui/TimingPanel.js, js/ui/SpeechBubble.js, design.md
+- 판단 근거: 카메라를 게임용(배너 아래 칸, 1.5배, 구구 따라가기)과 UI용(확대 없음) 둘로 나누고 깊이 89를 기준으로 매 프레임 나눠 그려, 스테이지 파일을 고치지 않고 모든 스테이지에 적용했다. 게임 카메라 칸이 배너 아래에서 시작하므로 Stage 09 CCTV는 옮기지 않아도 가려지지 않는다. 조작 안내는 칸마다 대상을 화면 좌표로 바꾸고 화면 밖 물건이면 카메라를 옮긴다.
+
+## 2026-12-08 18:55 — 키패드 숫자 바로 입력 · Esc 닫기, 소파 밑 쪽지 줄바꿈
+- 요청 요약: 모든 키패드에서 숫자 키로 바로 입력하고 Esc로 닫기, 그에 맞게 안내 문구 바꾸기 / 소파 밑 쪽지를 "흠.."부터 줄바꿈
+- 수정한 파일: js/ui/KeypadPanel.js, js/data/tutorial.js, js/data/story.js, spec.md
+- 판단 근거: 숫자 자물쇠 · 로그인도 같은 KeypadPanel을 쓰므로 한 곳만 고쳐 모두 적용했고, 숫자 키를 누르면 커서도 그 칸으로 옮겨 방향키 방식과 섞어 써도 어색하지 않게 했다. 소파 밑 쪽지는 Stage 02 단서라 그것을 고쳤다.

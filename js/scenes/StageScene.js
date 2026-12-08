@@ -13,7 +13,7 @@ import InspectPanel from '../ui/InspectPanel.js';
 import DialogBox from '../ui/DialogBox.js';
 import { STAGE_INTRO, GUGU_BUBBLES } from '../data/story.js';
 import Hud from '../ui/Hud.js';
-import { drawTopBanner, BANNER_BOTTOM } from '../ui/topBanner.js';
+import { drawTopBanner, BANNER_BOTTOM, BANNER_DEPTH } from '../ui/topBanner.js';
 import Popup from '../ui/Popup.js';
 import TutorialOverlay from '../ui/TutorialOverlay.js';
 import SpeechBubble from '../ui/SpeechBubble.js';
@@ -21,6 +21,8 @@ import { TUTORIALS } from '../data/tutorial.js';
 import { tutorialSeen } from '../systems/tutorialSeen.js';
 import { CSS_COLORS, TEXT } from '../ui/style.js';
 
+const ZOOM = 1.5; // 게임 화면 확대 배율 (design.md '화면 줌인')
+const CAMERA_LERP = 0.15; // 카메라가 구구를 따라가는 부드러움 (1이면 바로 붙는다)
 const PECK_RANGE = 40; // 구구가 쪼을 수 있는 거리 (픽셀)
 const CAUGHT_TIME = 1500; // 시야에 이만큼(ms) 계속 보이면 발각된다
 const SEEN_BUBBLE_GAP = 4000; // '보인다' 말풍선은 이만큼(ms) 지나야 다시 뜬다
@@ -79,7 +81,7 @@ export default class StageScene extends Phaser.Scene {
     this.popup = new Popup(this); // 실패 · 클리어 화면
     this.inspectPanel = new InspectPanel(this); // 단서 · 물건 자세히 보기
     this.dialog = new DialogBox(this); // 구구의 대사
-    this.tutorial = new TutorialOverlay(this, (name) => this.tutorialTarget(name)); // 화면 강조 조작 안내
+    this.tutorial = new TutorialOverlay(this, (name) => this.screenTarget(name)); // 화면 강조 조작 안내
     // 구구 머리 위 말풍선 (위험할 때 · 가만히 있을 때). 게임을 멈추지 않는다.
     this.bubble = new SpeechBubble(this, this.gugu.sprite);
     this.gugu.onKnockback = () => this.sayBubble('hit');
@@ -106,6 +108,8 @@ export default class StageScene extends Phaser.Scene {
     this.watchFirstUse(this.keypadPanel, 'keypad');
     // H: 조작법 다시 보기
     this.input.keyboard.on('keydown-H', () => this.showHelp());
+
+    this.setupCameras();
 
     // 스테이지를 시작할 때 구구가 한마디 한다. 조작 안내는 update에서 조건이 맞을 때 띄운다.
     const intro = STAGE_INTRO[this.stage.number];
@@ -206,6 +210,56 @@ export default class StageScene extends Phaser.Scene {
       width: size,
       height: size,
     };
+  }
+
+  // 카메라 둘 (design.md '화면 줌인'): 게임 카메라는 배너 아래 칸에서 ZOOM배로 확대해 구구를 따라가고,
+  // UI 카메라는 확대 없이 화면 전체에 배너 · 창 · 팝업을 그린다. 깊이가 BANNER_DEPTH 이상이면 UI로 본다.
+  setupCameras() {
+    const { width, height } = this.scale;
+    const cam = this.cameras.main;
+    cam.setViewport(0, BANNER_BOTTOM, width, height - BANNER_BOTTOM).setZoom(ZOOM).setBounds(0, 0, width, height);
+    cam.centerOn(this.gugu.sprite.x, this.gugu.sprite.y);
+    cam.startFollow(this.gugu.sprite, true, CAMERA_LERP, CAMERA_LERP);
+    this.cameraFocused = false; // 조작 안내가 카메라를 물건 쪽으로 옮겨 둔 동안 true
+    this.uiCamera = this.cameras.add(0, 0, width, height);
+
+    // 새로 생긴 오브젝트도 있으므로 매 프레임 나눈다 (cameraFilter: 그리지 않을 카메라 표시).
+    const sortLayers = () => {
+      this.children.list.forEach((obj) => {
+        obj.cameraFilter = obj.depth >= BANNER_DEPTH ? cam.id : this.uiCamera.id;
+      });
+      // 조작 안내가 닫히면 다시 구구를 따라간다.
+      if (this.cameraFocused && !this.tutorial.isOpen) {
+        this.cameraFocused = false;
+        cam.startFollow(this.gugu.sprite, true, CAMERA_LERP, CAMERA_LERP);
+      }
+    };
+    sortLayers();
+    this.events.on('postupdate', sortLayers);
+    this.events.once('shutdown', () => this.events.off('postupdate', sortLayers));
+  }
+
+  // 조작 안내가 강조할 사각형을 화면 좌표로 바꾼다. UI(screen: true)는 그대로 두고,
+  // 게임 화면 속 물건이면 카메라를 그 가운데로 옮긴 뒤 확대된 화면 위치로 바꾼다.
+  screenTarget(name) {
+    const rects = this.tutorialTarget(name);
+    if (!rects.length || rects.every((r) => r.screen)) return rects;
+    const cam = this.cameras.main;
+    const viewW = cam.width / ZOOM;
+    const viewH = cam.height / ZOOM;
+    const cx = (Math.min(...rects.map((r) => r.x - r.width / 2)) + Math.max(...rects.map((r) => r.x + r.width / 2))) / 2;
+    const cy = (Math.min(...rects.map((r) => r.y - r.height / 2)) + Math.max(...rects.map((r) => r.y + r.height / 2))) / 2;
+    const left = Phaser.Math.Clamp(cx - viewW / 2, 0, this.scale.width - viewW);
+    const top = Phaser.Math.Clamp(cy - viewH / 2, 0, this.scale.height - viewH);
+    cam.stopFollow();
+    cam.setScroll(left - (cam.width - viewW) / 2, top - (cam.height - viewH) / 2);
+    this.cameraFocused = true;
+    return rects.map((r) => ({
+      x: cam.x + (r.x - left) * ZOOM,
+      y: cam.y + (r.y - top) * ZOOM,
+      width: r.width * ZOOM,
+      height: r.height * ZOOM,
+    }));
   }
 
   // 조작 안내의 target 이름을 지금 화면 속 사각형 목록 { x, y, width, height }(가운데 기준)으로 바꾼다.

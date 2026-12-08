@@ -36,7 +36,7 @@ export default class TimingPanel {
 
   // 조작 안내에서 강조할 창 자리 { x, y, width, height } (가운데 기준)
   get area() {
-    return { x: this.container.x, y: this.container.y, width: 460, height: 110 };
+    return { x: this.container.x, y: this.container.y, width: 460, height: 110, screen: true };
   }
 
   // onSuccess: 초록 칸에서 눌렀을 때, onFail: 빗나갔을 때

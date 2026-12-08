@@ -99,7 +99,9 @@ export default class TutorialOverlay {
 
   render() {
     const step = this.steps[this.index];
-    const rects = step.rects.map((r) => ({
+    // 칸마다 다시 구한다: 움직이는 물건을 따라가고, 게임 화면 속 물건이면 장면이 카메라를 그쪽으로 옮긴다.
+    const current = this.resolveTarget(step.target);
+    const rects = (current.length ? current : step.rects).map((r) => ({
       x: r.x - r.width / 2 - HOLE_PADDING,
       y: r.y - r.height / 2 - HOLE_PADDING,
       width: r.width + HOLE_PADDING * 2,
