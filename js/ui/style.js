@@ -15,6 +15,9 @@ export const COLORS = {
   coral: 0xee8a73, // 산호 분홍
   teal: 0x4fa3a5, // 청록
   plum: 0x9a6a9e, // 자두 보라
+  blue: 0x4a86c8, // 파랑: 눈송이
+  paper: 0xfffaf0, // 하얀 메모지
+  coffee: 0xc4935f, // 커피 얼룩
 };
 
 export const CSS_COLORS = {

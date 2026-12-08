@@ -516,8 +516,8 @@ export default class StageScene extends Phaser.Scene {
   }
 
   // 출입문을 놓는다. 열린 뒤 구구가 닿으면 클리어 화면을 거쳐 nextSceneKey 스테이지로 이동한다.
-  addDoor(x, y, width, height, nextSceneKey) {
-    const door = new Door(this, x, y, width, height);
+  addDoor(x, y, width, height, nextSceneKey, draw) {
+    const door = new Door(this, x, y, width, height, draw);
     this.physics.add.overlap(this.gugu.sprite, door.sprite, () => {
       if (door.isOpen) this.clearStage(nextSceneKey);
     });

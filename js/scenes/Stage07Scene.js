@@ -6,16 +6,17 @@ import { STAGE07_CLUES, STAGE07_MESSAGES as MSG } from '../data/story.js';
 import { inventory } from '../systems/inventory.js';
 import {
   drawBulletinBoard, drawChalkboard, drawCrumbs, drawDiningTable, drawDrawers, drawKitchenCounter, drawLocker,
-  drawServingCounter,
+  drawMasterKey, drawServingCounter,
 } from '../objects/props.js';
 import { drawDoorMat, drawWoodFloor } from '../objects/floors.js';
 import { CSS_COLORS, TEXT } from '../ui/style.js';
 
 // 가구 그림은 props.js. 물건 · 공간 이름표는 붙이지 않는다 (design.md).
 
-// 위쪽 주방: 서랍장(서랍 3칸), 조리대(키 조각 결합), 게시판(힌트 메모)
+// 위쪽 주방: 서랍장(서랍 3칸), 조리대(위에 깨진 마스터키), 게시판(힌트 메모)
 const DRAWERS = { x: 150, y: 210, width: 60, height: 120 };
 const COUNTER = { x: 450, y: 220, width: 260, height: 60 };
+const KEY_SPOT = { x: 450, y: 220 }; // 조리대 위 마스터키 그림 자리
 const KITCHEN_BOARD = { x: 600, y: 100, width: 240, height: 40 };
 // 가운데 식탁 4개, 오른쪽 세로 배식대(아래로 숨을 수 있다)와 메뉴판, 오른쪽 아래 교직원 사물함
 const TABLE_SIZE = { width: 140, height: 60 };
@@ -33,7 +34,6 @@ export default class Stage07Scene extends StageScene {
       number: '07',
       name: '에듀웰센터 (학생식당)',
       start: { x: 60, y: 420 },
-      tutorial: 'stage07', // 부스러기 · 배식대 숨기 · 서랍장 안내 (js/data/tutorial.js)
     });
   }
 
@@ -48,7 +48,7 @@ export default class Stage07Scene extends StageScene {
     this.addInspectable(KITCHEN_BOARD, STAGE07_CLUES.memo);
     this.addInspectable(MENU, STAGE07_CLUES.menu);
 
-    // 접착제 찾기 → 조리대에서 키 조각 결합 → 사물함에서 임시 출입증
+    // 접착제 찾기 → 조리대의 깨진 열쇠를 쪼아 붙이기 → 한 번 더 쪼아 마스터키 얻기 → 사물함에서 임시 출입증
     this.peckables.push({ area: DRAWERS, onPeck: () => this.openDrawer() });
     this.peckables.push({ area: COUNTER, onPeck: () => this.combineKey() });
     this.peckables.push({ area: LOCKER, onPeck: () => this.openLocker() });
@@ -65,12 +65,6 @@ export default class Stage07Scene extends StageScene {
     // 스태미나 막대 아래에 포만감 표시 (이 스테이지는 경계 게이지를 쓰지 않아 그 자리가 비어 있다)
     this.fullText = this.add.text(this.hud.barX, this.hud.alertY, '배불러!', { ...TEXT.small, color: CSS_COLORS.red })
       .setDepth(90).setVisible(false);
-
-    // 조작 안내에서 강조할 물건 (js/data/tutorial.js): 남아 있는 부스러기, 배식대, 서랍장
-    this.tutorialTargets.crumbs = () => this.crumbs.filter((c) => !c.eaten)
-      .map((c) => ({ x: c.sprite.x, y: c.sprite.y, width: 30, height: 30 }));
-    this.tutorialTargets.serving = [SERVING];
-    this.tutorialTargets.drawers = [DRAWERS];
 
     // 조리원: 주방과 배식대 사이를 돈다. 학생처럼 따라 보지만 쫓아내기는 하지 않는다.
     this.npcs.push(new Npc(this, [
@@ -146,12 +140,25 @@ export default class Stage07Scene extends StageScene {
     }
   }
 
-  // 조리대에서 접착제로 마스터키 조각 A · B를 붙인다.
+  // 조리대 위 깨진 마스터키: 접착제를 가진 채 쪼면 온전한 열쇠 모양으로 붙고, 한 번 더 쪼면 얻으면서 사라진다.
   combineKey() {
     if (inventory.has('master-key')) this.showMessage(MSG.keyDone);
     else if (!inventory.has('master-key-a') || !inventory.has('master-key-b')) this.showMessage(MSG.noPieces);
     else if (!inventory.has('glue')) this.showMessage(MSG.noGlue);
-    else this.giveItem({ id: 'master-key', name: '마스터키' });
+    else if (!this.keyJoined) {
+      this.keyJoined = true;
+      this.drawKeyOnCounter();
+      this.showMessage(MSG.keyJoined);
+    } else {
+      this.giveItem({ id: 'master-key', name: '마스터키' });
+      this.drawKeyOnCounter();
+    }
+  }
+
+  // 조리대 위 열쇠 그림: 마스터키를 얻었으면 없고, 붙였으면 온전한 열쇠, 아니면 깨진 두 조각
+  drawKeyOnCounter() {
+    this.keyGraphic?.destroy();
+    this.keyGraphic = inventory.has('master-key') ? null : drawMasterKey(this, KEY_SPOT.x, KEY_SPOT.y, !this.keyJoined);
   }
 
   // 마스터키로 교직원 사물함을 열면 임시 출입증을 얻고 출입문이 열린다.
@@ -182,5 +189,7 @@ export default class Stage07Scene extends StageScene {
     ];
     furniture.forEach(([f, draw]) => draw(this, f.x, f.y, f.width, f.height));
     TABLES.forEach((t) => drawDiningTable(this, t.x, t.y, t.width, t.height));
+    this.keyJoined = false;
+    this.drawKeyOnCounter();
   }
 }

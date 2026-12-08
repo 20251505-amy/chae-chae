@@ -3,7 +3,8 @@ import Npc from '../objects/Npc.js';
 import Cctv from '../objects/Cctv.js';
 import { drawGuard, drawWorker } from '../objects/staffLooks.js';
 import { STAGE08_CLUES } from '../data/story.js';
-import { drawDesk, drawLobbySofa, drawSpeedGate, drawWall } from '../objects/props.js';
+import { drawDesk, drawElevatorDoor, drawLobbySofa, drawSpeedGate, drawWall } from '../objects/props.js';
+import { dotRect } from '../objects/pixelArt.js';
 import { drawDoorMat, drawRug, drawWoodFloor } from '../objects/floors.js';
 import { COLORS, OUTLINE, TEXT } from '../ui/style.js';
 
@@ -25,11 +26,13 @@ const INFO_DESK = { x: 300, y: 200, width: 200, height: 60 }; // 내선 전화�
 const SOFA = { x: 300, y: 620, width: 200, height: 60 }; // 학보
 const GUARD_DESK = { x: 950, y: 650, width: 180, height: 50 }; // 근무일지
 // 엘리베이터 버튼판: 층 버튼 6개 (2줄 × 3칸). 비서실 내선번호(3265) 차례로 쪼면 엘리베이터 문이 열린다.
-// 고정 CCTV(오른쪽 아래) 시야 바로 왼쪽에 둔다.
+// 고정 CCTV(오른쪽 아래) 시야 바로 왼쪽에 둔다. 처음에는 보이지 않고, 엘리베이터 문을 쪼면 나타난다.
 const BUTTON_PANEL = { x: 1080, y: 490, width: 140, height: 220 };
 const BUTTON_COLUMNS = [1050, 1110];
 const BUTTON_ROWS = [420, 490, 560];
 const BUTTON_ORDER = [3, 2, 6, 5];
+const BUTTON_SIZE = 36; // 네모난 도트 버튼 한 변
+const ELEVATOR = { x: 1265, y: 400, width: 20, height: 120 }; // 가까이 가서 쪼면 버튼판이 나타난다
 
 export default class Stage08Scene extends StageScene {
   constructor() {
@@ -37,7 +40,7 @@ export default class Stage08Scene extends StageScene {
       number: '08',
       name: '대학본부 1층 로비',
       start: { x: 60, y: 400 },
-      tutorial: 'stage08', // 스피드게이트 · 가방 타기 · CCTV 안내 (js/data/tutorial.js)
+      tutorial: 'stage08', // 가방 타기 안내 (js/data/tutorial.js)
     });
   }
 
@@ -50,6 +53,7 @@ export default class Stage08Scene extends StageScene {
     const gateLine = this.add.rectangle(GATE_X, 360, GATE_WIDTH, 720).setVisible(false);
     this.physics.add.existing(gateLine, true);
     this.physics.add.collider(this.gugu.sprite, gateLine, null, () => !this.riding);
+    this.gateSide = Math.sign(this.gugu.sprite.x - GATE_X); // 지금 구구가 게이트 줄의 어느 쪽에 있는지 (-1 로비, 1 엘리베이터 홀)
 
     // 높이 있는 것: 안내데스크, 로비 소파, 경비 데스크 (날아야 넘어가거나 올라설 수 있다)
     [INFO_DESK, SOFA, GUARD_DESK].forEach((rect) => this.addObstacle(rect));
@@ -81,23 +85,27 @@ export default class Stage08Scene extends StageScene {
     ];
     this.npcs.push(...cctvs);
 
-    // 조작 안내에서 강조할 물건 (js/data/tutorial.js): 게이트 줄, 직원 2명, CCTV 2대와 시야
-    const lanesTop = LANES[0] - LANE_HEIGHT / 2;
-    const lanesBottom = LANES[LANES.length - 1] + LANE_HEIGHT / 2;
-    this.tutorialTargets.gates = [{ x: GATE_X, y: (lanesTop + lanesBottom) / 2, width: 50, height: lanesBottom - lanesTop }];
+    // 조작 안내에서 강조할 물건 (js/data/tutorial.js): 직원 2명
     this.tutorialTargets.workers = () => this.workers.map((w) => ({ x: w.sprite.x, y: w.sprite.y, width: 70, height: 70 }));
-    this.tutorialTargets.cctvs = () => cctvs.map((c) => StageScene.viewArea(c));
-    this.tutorialTargets.elevatorButtons = [BUTTON_PANEL];
 
     // 오른쪽 끝의 엘리베이터 문. 버튼을 차례대로 다 누르면 열리고, 닿으면 Stage 09로 이동한다.
-    this.door = this.addDoor(1265, 400, 20, 120, 'Stage09Scene');
+    const e = ELEVATOR;
+    this.door = this.addDoor(e.x, e.y, e.width, e.height, 'Stage09Scene', drawElevatorDoor);
 
-    // 엘리베이터 버튼판: 층 버튼을 하나씩 가까이 가서 쫀다.
+    // 엘리베이터 문을 쪼면 버튼판이 나타난다. 그다음 층 버튼을 하나씩 가까이 가서 쫀다.
     this.buttonStep = 0;
     this.solved = false;
+    this.panelShown = false;
+    this.peckables.push({ area: ELEVATOR, onPeck: () => this.showButtonPanel() });
     this.floorButtons.forEach((button) => {
-      this.peckables.push({ x: button.x, y: button.y, onPeck: () => this.pressFloor(button.floor) });
+      this.peckables.push({ x: button.x, y: button.y, onPeck: () => this.panelShown && this.pressFloor(button.floor) });
     });
+  }
+
+  showButtonPanel() {
+    if (this.panelShown) return;
+    this.panelShown = true;
+    this.buttonPanel.forEach((part) => part.setVisible(true));
   }
 
   // 층 버튼을 쫀다. 차례가 맞으면 버튼이 노랗게 켜지고, 틀리면 모두 꺼지고 처음부터.
@@ -118,15 +126,19 @@ export default class Stage08Scene extends StageScene {
     this.say('딩동! 엘리베이터가 열렸다구구!');
   }
 
-  // 버튼판: 회색 판에 크림색 둥근 버튼과 층 숫자. 차례대로 맞게 누른 버튼은 노랗다.
+  // 버튼판: 나무색 판에 계단 모서리의 네모난 도트 버튼과 층 숫자. 버튼 위쪽은 밝은 띠, 아래쪽은 어두운 띠.
+  // 차례대로 맞게 누른 버튼은 노랗다.
   drawFloorButtons() {
     const lit = BUTTON_ORDER.slice(0, this.buttonStep);
+    const s = BUTTON_SIZE;
     this.floorButtons.forEach(({ floor, graphic }) => {
       graphic.clear();
-      graphic.fillStyle(lit.includes(floor) ? COLORS.yellow : COLORS.cream);
-      graphic.lineStyle(OUTLINE, COLORS.navy);
-      graphic.fillCircle(0, 0, 20);
-      graphic.strokeCircle(0, 0, 20);
+      dotRect(graphic, -s / 2 - OUTLINE, -s / 2 - OUTLINE, s + OUTLINE * 2, s + OUTLINE * 2, 2, COLORS.navy);
+      dotRect(graphic, -s / 2, -s / 2, s, s, 2, lit.includes(floor) ? COLORS.yellow : COLORS.cream);
+      graphic.fillStyle(COLORS.cream, 0.5);
+      graphic.fillRect(-s / 2 + 3, -s / 2 + 2, s - 6, 3);
+      graphic.fillStyle(COLORS.navy, 0.2);
+      graphic.fillRect(-s / 2 + 3, s / 2 - 6, s - 6, 4);
     });
   }
 
@@ -134,7 +146,21 @@ export default class Stage08Scene extends StageScene {
     super.update(time, delta);
     if (this.paused) return;
     this.updateRide();
+    this.keepGateSide();
     this.updateGates();
+  }
+
+  // 게이트 줄은 가방에 올라탄 때만 넘어갈 수 있다. 다른 방법(날기 등)으로 반대쪽에 가 있으면 원래 쪽 게이트 앞으로 되돌린다.
+  keepGateSide() {
+    const { sprite } = this.gugu;
+    const side = Math.sign(sprite.x - GATE_X);
+    if (this.riding || side === 0) {
+      if (side) this.gateSide = side;
+      return;
+    }
+    if (side === this.gateSide) return;
+    sprite.body.reset(GATE_X + this.gateSide * (GATE_WIDTH / 2 + sprite.radius + 1), sprite.y);
+    this.gugu.updateParts();
   }
 
   // 가방 위에 내려앉으면 올라타고, 스페이스를 눌러 날아오르면 내린다. 올라타 있는 동안은 숨은 상태다.
@@ -166,6 +192,7 @@ export default class Stage08Scene extends StageScene {
 
   onRespawn() {
     this.setRiding(null);
+    this.gateSide = Math.sign(this.gugu.sprite.x - GATE_X);
   }
 
   // 직원이 가까이 온 칸은 열린 그림으로 바꾼다 (구구 혼자서는 열려도 지나가지 못한다).
@@ -202,19 +229,21 @@ export default class Stage08Scene extends StageScene {
       [GUARD_DESK, drawDesk],
     ];
     furniture.forEach(([f, draw]) => draw(this, f.x, f.y, f.width, f.height));
+    // 버튼판 (엘리베이터 문을 쪼기 전에는 숨겨 둔다)
     const b = BUTTON_PANEL;
     const board = this.add.graphics().setDepth(-1);
-    board.fillStyle(COLORS.gray);
-    board.lineStyle(OUTLINE, COLORS.navy);
-    board.fillRoundedRect(b.x - b.width / 2, b.y - b.height / 2, b.width, b.height, 12);
-    board.strokeRoundedRect(b.x - b.width / 2, b.y - b.height / 2, b.width, b.height, 12);
+    dotRect(board, b.x - b.width / 2 - OUTLINE, b.y - b.height / 2 - OUTLINE, b.width + OUTLINE * 2, b.height + OUTLINE * 2, 4, COLORS.navy);
+    dotRect(board, b.x - b.width / 2, b.y - b.height / 2, b.width, b.height, 4, COLORS.gray);
+    this.buttonPanel = [board];
     // 아래 줄부터 1 · 2 / 3 · 4 / 5 · 6층
     this.floorButtons = BUTTON_ROWS.flatMap((y, row) => BUTTON_COLUMNS.map((x, col) => {
       const floor = (BUTTON_ROWS.length - 1 - row) * 2 + col + 1;
       const graphic = this.add.graphics({ x, y }).setDepth(-1);
-      this.add.text(x, y, String(floor), TEXT.small).setOrigin(0.5);
+      const label = this.add.text(x, y, String(floor), TEXT.small).setOrigin(0.5).setDepth(-1);
+      this.buttonPanel.push(graphic, label);
       return { floor, x, y, graphic };
     }));
     this.drawFloorButtons();
+    this.buttonPanel.forEach((part) => part.setVisible(false));
   }
 }

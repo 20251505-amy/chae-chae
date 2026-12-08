@@ -50,25 +50,14 @@ export const STAGE_TUTORIALS = {
     { target: 'puzzleShelf', key: '책 꽂기', text: '책 옆에서 Enter! 자물쇠 두 개를 먼저 열어야 해.' },
   ],
   stage05: [
-    { target: 'uvSwitch', key: 'UV 램프', text: '쪼면 8초 동안 어두워지고 비커에 온도가 떠올라!' },
     { target: 'beakers', key: '비커', text: '어두울 때 비커를 정해진 차례로 쪼면 문이 열려. 틀리면 처음부터!' },
     { target: 'assistant', key: '조교', text: '멀리, 넓게 봐. 어두울 땐 시야가 반으로!' },
   ],
   stage06: [
-    { target: 'soundDoor', key: '방음문', text: '3초 열리고 3초 닫혀. 노랄 때 지나가!' },
-    { target: 'floorKeys', key: '바닥 건반', text: '걸어서 밟으면 소리 나. 틀리면 처음부터.' },
-    { target: 'floorKeys', key: '조심', text: '옆으로 걸으면 사이 건반도 눌려. 날아서 넘어가!' },
-  ],
-  stage07: [
-    { target: 'crumbs', key: '부스러기', text: '밟으면 먹어서 10초 동안 못 날아. 피해 가!' },
-    { target: 'serving', key: '숨기', text: '배식대 밑에 들어가면 아무도 못 봐.' },
-    { target: 'drawers', key: '서랍장', text: '쪼면 구구랑 가장 가까운 높이의 칸이 열려.' },
+    { target: 'floorKeys', key: '바닥 건반', text: '날기 버튼을 이용해보자!' },
   ],
   stage08: [
-    { target: 'gates', key: '스피드게이트', text: '카드 있는 사람만 지나가. 날아도 못 넘어.' },
     { target: 'workers', key: '가방 타기', text: '직원 위에서 스페이스를 떼면 가방에 타. 내릴 땐 스페이스!' },
-    { target: 'cctvs', key: 'CCTV', text: '한 방향만 봐. 날거나 가방에 타면 안 보여.' },
-    { target: 'elevatorButtons', key: '버튼판', text: '층 버튼을 정해진 차례로 쪼면 엘리베이터가 열려. 틀리면 처음부터!' },
   ],
   stage09: [
     { target: 'cctv', key: '회전 CCTV', text: '좌우로 훑어. 부채꼴이 지나갈 때를 피해!' },

@@ -8,6 +8,7 @@
 //   sign:      heading, lines[], postit?                      — 회색 안내판 (postit이 있으면 오른쪽 아래 노란 포스트잇)
 //   loanCard:  book, rows[[대출일, 대출자, 비고]...]            — 누런 도서 대출 카드 (칸이 그어진 표)
 //   screen:    heading, rows[[제목, 청구기호]...], postit?      — 컴퓨터 모니터 속 검색 결과 창 (postit은 모니터 모서리에)
+//   phoneMemo: heading, rows[[부서, 번호]...]                 — 스프링 달린 하얀 메모지에 삐뚤빼뚤한 손글씨 (번호의 ?는 커피 얼룩에 덮인 자리)
 //   chalk:     lines[], arrowTo?, postit?                     — 진남색 칠판 (arrowTo가 있으면 그 이름표를 단 소파 그림과 화살표,
 //                                                               postit이 있으면 오른쪽 아래에 붙인 노란 포스트잇과 그 위 손글씨)
 //   poster:    sheetLines[], heading, clocks[[시, 분]...], clockLabels[], footer — 코르크 게시판
@@ -22,7 +23,7 @@
 //   trail:     heading, map{ area, rects[{ x, y, width, height, fill?, label? }], path[{ x, y }] } — 배치도 위 비둘기 발자국 길 (좌표는 방 기준, 종이에 맞게 줄인다)
 import Gugu from '../objects/Gugu.js';
 import { COLORS, CSS_COLORS, OUTLINE, TEXT } from './style.js';
-import { dotRect } from '../objects/pixelArt.js';
+import { dotEllipse, dotRect, dotRing } from '../objects/pixelArt.js';
 
 export const PAPER_WIDTH = 804;
 export const PAPER_HEIGHT = 340;
@@ -42,6 +43,7 @@ const STYLES = {
   sign: drawSign,
   loanCard: drawLoanCard,
   screen: drawScreen,
+  phoneMemo: drawPhoneMemo,
   chalk: drawChalk,
   poster: drawPoster,
   photo: drawPhoto,
@@ -198,6 +200,48 @@ function drawLoanCard(scene, clue) {
       cols[i], headerY + 46 + r * rowGap, cell, i === 2 ? { ...TEXT.memo, fontSize: '18px' } : TEXT.normal,
     ))),
   ];
+}
+
+// 내선 번호 메모지: 위에 스프링이 달린 하얀 메모지, 옅은 파란 줄, 부서와 번호를 손글씨로 삐뚤빼뚤하게 적는다.
+// 번호의 ? 자리는 글자 없이 커피 얼룩 그림이 덮는다.
+function drawPhoneMemo(scene, clue) {
+  const w = 540;
+  const h = 320;
+  const left = -w / 2 + 40;
+  const firstRow = -H / 2 + 100;
+  const rowGap = 56;
+  const numberX = 40;
+  const charGap = 28;
+  const hand = { ...TEXT.memo, fontSize: '30px' };
+  const wobble = (i) => Math.sin(i * 12.9898) * 0.5; // 자리마다 늘 같은 -0.5~0.5 (손글씨 삐뚤빼뚤)
+  const g = scene.add.graphics();
+  g.lineStyle(2, COLORS.blue, 0.35); // 옅은 줄
+  clue.rows.forEach((_, i) => g.lineBetween(-w / 2 + 16, firstRow + i * rowGap + 22, w / 2 - 16, firstRow + i * rowGap + 22));
+  g.fillStyle(COLORS.navy); // 스프링
+  for (let x = -w / 2 + 30; x < w / 2 - 20; x += 34) g.fillRect(x, -h / 2 - 12, 6, 22);
+  const page = [sheet(scene, 0, 0, w, h, COLORS.paper), g,
+    scene.add.text(left, -h / 2 + 22, clue.heading, TEXT.memo).setRotation(-0.02)];
+  const stains = scene.add.graphics();
+  clue.rows.forEach(([name, number], r) => {
+    const y = firstRow + r * rowGap;
+    page.push(scene.add.text(left + wobble(r) * 8, y, name, hand).setOrigin(0, 0.5).setRotation(wobble(r + 7) * 0.08));
+    const hidden = [];
+    [...number].forEach((ch, i) => {
+      const x = numberX + i * charGap;
+      if (ch === '?') { hidden.push(x); return; }
+      const k = r * 10 + i;
+      page.push(scene.add.text(x, y + wobble(k) * 6, ch, hand).setOrigin(0.5).setRotation(wobble(k + 3) * 0.3));
+    });
+    if (!hidden.length) return;
+    // 커피 얼룩: 옅은 갈색 얼룩, 진한 나무색 테두리, 튄 방울 둘
+    const cx = (hidden[0] + hidden[hidden.length - 1]) / 2;
+    dotEllipse(stains, cx, y, charGap * hidden.length + 34, 48, COLORS.coffee);
+    dotRing(stains, cx + 3, y - 2, charGap * hidden.length + 44, 56, 4, COLORS.gray, 0.8);
+    dotEllipse(stains, cx + charGap * hidden.length / 2 + 30, y + 18, 10, 10, COLORS.coffee);
+    dotEllipse(stains, cx - charGap * hidden.length / 2 - 26, y - 20, 8, 8, COLORS.coffee);
+  });
+  page.push(stains);
+  return page;
 }
 
 // 컴퓨터 화면: 짙은 갈색 모니터 테두리와 받침, 안에 청록 제목줄 창과 제목 · 청구기호 검색 결과 표 (postit이 있으면 테두리 모서리에 노란 포스트잇)
@@ -579,8 +623,8 @@ function pictureIcon(scene, x, y, icon) {
   const g = scene.add.graphics();
   g.lineStyle(OUTLINE, COLORS.navy);
   switch (icon) {
-    case 'snow': // 눈송이: 진남색 선 세 개가 엇갈린다
-      g.lineStyle(6, COLORS.navy);
+    case 'snow': // 눈송이: 파란 선 세 개가 엇갈린다
+      g.lineStyle(6, COLORS.blue);
       [0, 60, 120].forEach((deg) => {
         const a = Phaser.Math.DegToRad(deg);
         g.lineBetween(x - Math.cos(a) * 36, y - Math.sin(a) * 36, x + Math.cos(a) * 36, y + Math.sin(a) * 36);
@@ -603,16 +647,24 @@ function pictureIcon(scene, x, y, icon) {
       g.fillRect(x - 24, y, 48, 36);
       g.strokeRect(x - 24, y - 36, 48, 72);
       break;
-    case 'phone': // 전화기: 회색 몸통에 진남색 수화기
-      g.fillStyle(COLORS.gray);
-      g.fillRoundedRect(x - 36, y - 10, 72, 44, 8);
-      g.strokeRoundedRect(x - 36, y - 10, 72, 44, 8);
+    case 'phone': { // 다이얼 전화기: 빨간 사다리꼴 몸통, 크림 다이얼과 구멍 여덟 개, 위에 양 끝이 볼록한 수화기
+      const body = [[-26, -10], [26, -10], [40, 36], [-40, 36]].map(([px, py]) => ({ x: x + px, y: y + py }));
+      g.fillStyle(COLORS.red);
+      g.fillPoints(body, true);
+      g.strokePoints(body, true);
       g.fillStyle(COLORS.cream);
-      g.fillCircle(x, y + 12, 14);
-      g.strokeCircle(x, y + 12, 14);
+      g.fillCircle(x, y + 14, 15);
+      g.strokeCircle(x, y + 14, 15);
       g.fillStyle(COLORS.navy);
-      g.fillRoundedRect(x - 40, y - 30, 80, 16, 8);
+      for (let i = 0; i < 8; i += 1) {
+        const a = Phaser.Math.DegToRad(i * 36 - 160);
+        g.fillCircle(x + Math.cos(a) * 10, y + 14 + Math.sin(a) * 10, 2.5);
+      }
+      g.fillRoundedRect(x - 30, y - 30, 60, 10, 4); // 수화기 손잡이
+      g.fillRoundedRect(x - 44, y - 34, 20, 22, 6); // 귀 대는 쪽
+      g.fillRoundedRect(x + 24, y - 34, 20, 22, 6); // 입 대는 쪽
       break;
+    }
     case 'elevator': // 엘리베이터: 회색 문 두 짝, 위에 노란 위 · 아래 표시
       g.fillStyle(COLORS.gray);
       g.fillRect(x - 32, y - 26, 64, 66);

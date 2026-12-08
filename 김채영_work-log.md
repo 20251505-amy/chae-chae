@@ -494,3 +494,8 @@
 - 요청 요약: Stage 03 보상을 '도서관 열람실 패스'로 바꾸고, Stage 04 사서 메모 · 검색 결과에서도 구구 말 삭제
 - 수정한 파일: js/data/story.js, js/scenes/Stage03Scene.js, spec.md
 - 판단 근거: 앞 답변에서 물은 두 가지에 사용자가 모두 동의했다.
+
+## 2026-12-08 22:40 — Stage 05~08 대사 · 안내 · 그림 정리
+- 요청 요약: Stage 05 시작 대사 · 실험 노트 구구 말 · UV 램프 안내 삭제, 눈송이 파랑 / Stage 06 시작 대사 변경, 방음문 · 건반 안내를 "날기 버튼을 이용해보자!" 하나로, 건반 글씨 · 악보 구구 말 · 악보 아래 설명 삭제 / Stage 07 시작 대사 변경, 안내 모두 삭제, 조리대 위 깨진 열쇠(쪼면 붙고 한 번 더 쪼면 얻기), 게시판 구구 말 · 그릇 줄 삭제와 '— 조리실장' 줄바꿈 / Stage 08 시작 대사 변경, 안내는 가방 타기만, 날아서 게이트를 넘는 문제 수정, 엘리베이터 문 모양과 쪼면 나타나는 도트 버튼판, 내선 번호 하얀 메모지 손글씨 · 커피 얼룩 그림, 근무일지 전화기 아이콘 · ①②③④ 삭제, 학보 구구 말 · 사진 글 변경
+- 수정한 파일: js/data/story.js, js/data/tutorial.js, js/ui/style.js, js/ui/paperStyles.js, js/objects/props.js, js/objects/Door.js, js/scenes/StageScene.js, js/scenes/Stage05Scene.js, js/scenes/Stage06Scene.js, js/scenes/Stage07Scene.js, js/scenes/Stage08Scene.js, spec.md, design.md
+- 판단 근거: 게이트 충돌 코드만으로는 날아서 넘는 원인을 찾지 못해, 가방에 타지 않은 채 반대쪽으로 넘어가면 원래 쪽 게이트 앞으로 되돌리는 방어를 더했다. 문 모양은 Door에 그리기 함수를 넘기게 해 다른 스테이지 문은 그대로 두었다.

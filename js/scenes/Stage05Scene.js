@@ -35,7 +35,7 @@ export default class Stage05Scene extends StageScene {
       number: '05',
       name: '자연과학관 (실험실)',
       start: { x: 60, y: 480 },
-      tutorial: 'stage05', // UV 램프 · 조교 시야 안내 (js/data/tutorial.js)
+      tutorial: 'stage05', // 비커 · 조교 시야 안내 (js/data/tutorial.js)
     });
   }
 
@@ -74,7 +74,6 @@ export default class Stage05Scene extends StageScene {
     this.npcs.push(this.assistant);
 
     // 조작 안내에서 강조할 물건 (js/data/tutorial.js)
-    this.tutorialTargets.uvSwitch = [{ x: UV_SWITCH.x, y: UV_SWITCH.y, width: 30, height: 40 }];
     this.tutorialTargets.assistant = () => [StageScene.viewArea(this.assistant)];
     this.tutorialTargets.beakers = [{ x: (BEAKER_X[0] + BEAKER_X[3]) / 2, y: BEAKER_BENCH.y, width: BEAKER_X[3] - BEAKER_X[0] + 50, height: 50 }];
 

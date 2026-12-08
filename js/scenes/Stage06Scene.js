@@ -6,10 +6,8 @@ import {
   drawEasel, drawFloorKey, drawGrandPiano, drawMusicStand, drawPhotoFrame, drawStatue, drawWall,
 } from '../objects/props.js';
 import { drawDoorMat, drawWoodFloor } from '../objects/floors.js';
-import { TEXT } from '../ui/style.js';
 
-// 가구 그림은 props.js. 물건 · 공간 이름표는 붙이지 않고, 건반 계이름 · 연주한 음만 작은 글씨로 쓴다 (design.md).
-const LABEL_STYLE = TEXT.small;
+// 가구 그림은 props.js. 물건 · 공간 이름표와 건반 글씨는 붙이지 않는다 (design.md).
 
 // 가운데 세로 벽: 왼쪽 미술관 / 오른쪽 음악관 연습실. 방음문 자리로만 지나갈 수 있다 (날아도 벽은 막힌다).
 const WALL_X = 640;
@@ -49,7 +47,7 @@ export default class Stage06Scene extends StageScene {
       number: '06',
       name: '음악관 & 미술관',
       start: { x: 60, y: 400 },
-      tutorial: 'stage06', // 방음문 · 바닥 건반 안내 (js/data/tutorial.js)
+      tutorial: 'stage06', // 바닥 건반 근처에서 '날기 버튼을 이용해보자!' 안내 (js/data/tutorial.js)
     });
   }
 
@@ -82,16 +80,13 @@ export default class Stage06Scene extends StageScene {
     this.played = [];
     this.lastKey = null;
     this.keyGraphics = KEYS.map((k) => drawFloorKey(this, k.x, k.y, KEY_SIZE.width, KEY_SIZE.height));
-    this.playedText = this.add.text(PIANO.x, KEY_Y + 45, '', LABEL_STYLE).setOrigin(0.5);
-    this.updatePlayedText();
 
-    // 조작 안내에서 강조할 물건 (js/data/tutorial.js): 방음문, 건반 7개와 그 아래 연주 표시
-    this.tutorialTargets.soundDoor = [{ x: WALL_X, y: SOUND_DOOR.y, width: 60, height: SOUND_DOOR.height }];
+    // 조작 안내에서 강조할 물건 (js/data/tutorial.js): 건반 7개
     this.tutorialTargets.floorKeys = [{
       x: (KEYS[0].x + KEYS[KEYS.length - 1].x) / 2,
-      y: KEY_Y + 20,
+      y: KEY_Y,
       width: KEYS.length * KEY_SIZE.width,
-      height: KEY_SIZE.height + 40,
+      height: KEY_SIZE.height,
     }];
 
     // 미술관 학생 2명: 이젤과 조각상 사이를 좌우로, 방음문 앞쪽을 위아래로 오간다.
@@ -120,7 +115,7 @@ export default class Stage06Scene extends StageScene {
     this.lastKey = key;
   }
 
-  // 건반을 밟으면 잠깐 노랗게 빛나고 계이름이 차례로 쌓인다. 틀린 음이면 처음부터, 5음을 다 맞히면 성공.
+  // 건반을 밟으면 잠깐 노랗게 빛나고 밟은 음이 차례로 쌓인다 (화면에 글씨로 보여 주지는 않는다). 틀린 음이면 처음부터, 5음을 다 맞히면 성공.
   pressKey(key) {
     const i = KEYS.indexOf(key);
     this.keyGraphics[i].destroy();
@@ -141,12 +136,6 @@ export default class Stage06Scene extends StageScene {
       this.giveItem({ id: 'master-key-b', name: '마스터키 조각 B' });
       this.door.open();
     }
-    this.updatePlayedText();
-  }
-
-  updatePlayedText() {
-    const text = this.solved ? '연주 성공!' : `연주: ${this.played.join(' · ') || '(건반을 밟아 보자)'}`;
-    this.playedText.setText(text);
   }
 
   // 방 배치: 왼쪽 미술관(벽 그림 · 이젤 · 조각상) / 가운데 벽과 방음문 / 오른쪽 연습실(피아노 · 건반 · 보면대) · 출입문
@@ -167,7 +156,6 @@ export default class Stage06Scene extends StageScene {
 
     const pi = PIANO;
     drawGrandPiano(this, pi.x, pi.y, pi.width, pi.height);
-    KEYS.forEach((k) => this.add.text(k.x, k.y, k.note, LABEL_STYLE).setOrigin(0.5).setDepth(-2));
 
     const m = MUSIC_STAND;
     drawMusicStand(this, m.x, m.y, m.width, m.height);

@@ -82,6 +82,19 @@ export function drawDoor(g, width, height, isOpen) {
   dot(g, -width / 2 + 5, 0, 3, cream, 2);
 }
 
+// 엘리베이터 문 (Stage 08): 나무색 문틀 안에 회색 철문 두 짝이 가운데에서 맞닿고, 문틀 위에 노란 위 · 아래 표시등.
+// 열리면 두 짝이 위아래로 밀려나 가운데에 노란 엘리베이터 안이 보인다.
+export function drawElevatorDoor(g, width, height, isOpen) {
+  g.clear();
+  box(g, -width / 2 - 6, -height / 2 - 10, width + 12, height + 20, gray, 3);
+  const slide = isOpen ? height / 2 - 12 : 0;
+  box(g, -width / 2, -height / 2, width, height, isOpen ? yellow : navy, 2, 2);
+  box(g, -width / 2, -height / 2, width, height / 2 - slide, COLORS.pigeon, 2, 2);
+  box(g, -width / 2, slide, width, height / 2 - slide, COLORS.pigeon, 2, 2);
+  dot(g, -width / 2 - 10, -8, 3, isOpen ? yellow : cream, 2);
+  dot(g, -width / 2 - 10, 8, 3, isOpen ? yellow : cream, 2);
+}
+
 // 바닥에 떨어진 신문 조각: 노란 종이에 제목 줄과 글줄, 접힌 자국
 export function drawPaperScrap(scene, x, y) {
   const g = create(scene, x, y, -1);
@@ -480,6 +493,26 @@ export function drawKitchenCounter(scene, x, y, width, height) {
     dot(g, cx, 0, 14, navy);
     dot(g, cx, 0, 9, gray, 2);
   });
+  return g;
+}
+
+// 마스터키 (Stage 07 조리대 위): 노란 고리 머리, 대롱, 아래로 난 이빨 둘.
+// broken이면 대롱 가운데가 끊겨 두 조각이 어긋나 있다 (왼쪽 조각은 살짝 위, 오른쪽 조각은 살짝 아래로).
+export function drawMasterKey(scene, x, y, broken) {
+  const g = create(scene, x, y, -1);
+  const lift = broken ? -3 : 0;
+  const drop = broken ? 4 : 0;
+  const gap = broken ? 6 : 0;
+  dot(g, -22, lift, 11, yellow, OUTLINE);
+  dot(g, -22, lift, 4, gray);
+  if (broken) {
+    box(g, -12, lift - 3, 12, 6, yellow, 0, 2);
+    box(g, gap, drop - 3, 22, 6, yellow, 0, 2);
+  } else {
+    box(g, -12, -3, 34, 6, yellow, 0, 2);
+  }
+  box(g, gap + 12, drop + 2, 4, 6, yellow, 0, 2);
+  box(g, gap + 18, drop + 2, 4, 9, yellow, 0, 2);
   return g;
 }
 
