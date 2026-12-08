@@ -1,5 +1,6 @@
 import { COLORS, OUTLINE, TEXT } from '../ui/style.js';
 import { drawWoodFrame } from '../ui/frame.js';
+import { playClick } from '../systems/sfx.js';
 
 // 시작 화면: 일러스트(밤의 총장실) 위에 움직임을 얹는다. 아무 키나 누르거나 클릭하면 이야기 장면으로 간다.
 //   - 배경: assets/title/title_bg.png (워터마크를 지운 그림)
@@ -88,6 +89,7 @@ export default class TitleScene extends Phaser.Scene {
   }
 
   startGame() {
+    playClick();
     this.scene.start('StoryScene');
   }
 }

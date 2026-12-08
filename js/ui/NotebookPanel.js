@@ -2,6 +2,7 @@ import { notebook } from '../systems/notebook.js';
 import { TEXT } from './style.js';
 import { drawWoodFrame, FRAME_BORDER } from './frame.js';
 import { BANNER_BOTTOM } from './topBanner.js';
+import { playClick } from '../systems/sfx.js';
 
 // 발자국 수첩 화면. N 키로 열고 닫으며, 열려 있어도 게임은 멈추지 않는다.
 // design.md에 따라 나무 창에 짙은 갈색 글자로 그린다.
@@ -30,6 +31,7 @@ export default class NotebookPanel {
   }
 
   toggle() {
+    playClick();
     this.container.setVisible(!this.container.visible);
     this.refresh();
   }

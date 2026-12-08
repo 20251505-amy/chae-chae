@@ -1,6 +1,7 @@
 import { COLORS, TEXT } from './style.js';
 import { createButton } from './button.js';
 import { drawWoodFrame } from './frame.js';
+import { playClick } from '../systems/sfx.js';
 
 // 가운데 팝업 (design.md: 나무 창에 제목, 한 줄 설명, 버튼 하나). 실패 · 스테이지 클리어 화면에 쓴다.
 // 버튼을 누르거나 Enter를 누르면 닫히고 onConfirm을 부른다.
@@ -54,6 +55,7 @@ export default class Popup {
 
   confirm() {
     if (!this.isOpen) return;
+    playClick();
     this.close();
     this.onConfirm();
   }

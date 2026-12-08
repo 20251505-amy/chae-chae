@@ -509,3 +509,18 @@
 - 요청 요약: 왼쪽 위 획득 · 안내 글씨가 연속으로 뜰 때 겹치지 않게, 앞 글씨를 바로 지우고 새 글씨 띄우기
 - 수정한 파일: js/scenes/StageScene.js, design.md
 - 판단 근거: 모든 획득 · 안내 글씨가 showMessage 하나로 뜨므로, 거기서 떠 있는 글씨와 그 사라짐 타이머를 함께 지우고 새 글씨를 띄웠다.
+
+## 2026-12-08 23:20 — 딸깍 효과음
+- 요청 요약: 게임 시작, 조작법, 대사 · 설명 넘기기 · 닫기, 수첩 열기, 스테이지 넘어가기 등에 쓸 효과음 하나 만들기
+- 수정한 파일: js/systems/sfx.js(새 파일), js/ui/DialogBox.js, js/ui/TutorialOverlay.js, js/ui/InspectPanel.js, js/ui/NotebookPanel.js, js/ui/Popup.js, js/scenes/TitleScene.js, js/scenes/EndingScene.js, js/scenes/StageScene.js, spec.md, design.md
+- 판단 근거: npm · 소리 파일 없이 Web Audio로 짧은 네모파 소리를 만들고, 버튼과 키가 함께 부르는 동작 함수 안에서 울려 한 번 누를 때 두 번 나지 않게 했다.
+
+## 2026-12-08 23:25 — 구구의 말 창 효과음 빼기
+- 요청 요약: 단서와 함께 뜨는 구구의 말에서는 효과음 빼기
+- 수정한 파일: js/ui/InspectPanel.js, spec.md
+- 판단 근거: 구구 배너가 떠 있는 자세히 보기 창을 닫을 때만 소리를 내지 않고, 구구 말이 없는 단서 창은 그대로 딸깍 소리를 낸다.
+
+## 2026-12-08 23:35 — CREDITS.md 만들기
+- 요청 요약: assets 폴더의 이미지 · 소리를 파일 이름 · 쓰임 · 만든 방법 · 출처 · 라이선스 표로 정리하고, 모르는 칸은 [확인 필요]로
+- 수정한 파일: CREDITS.md (새 파일)
+- 판단 근거: assets에는 시작 화면 그림 3장뿐이라 그 셋을 표로 두고, 작업 기록에 남은 'Gemini 워터마크'만 만든 방법의 근거로 썼다. 세부 모델 · 라이선스는 기록이 없어 [확인 필요]로 남겼다. 게임에서 쓰는 효과음 · 글꼴은 assets 밖에 있어 따로 표를 두었다.

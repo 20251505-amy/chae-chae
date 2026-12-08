@@ -1,6 +1,7 @@
 import { COLORS, CSS_COLORS, TEXT } from './style.js';
 import { drawWoodFrame } from './frame.js';
 import { drawPaper, PAPER_WIDTH, PAPER_HEIGHT } from './paperStyles.js';
+import { playClick } from '../systems/sfx.js';
 
 // 자세히 보기 창 (design.md). 단서를 찾거나 물건을 쪼아 살펴볼 때 연다.
 // 위쪽 가운데 창에는 단서 종류(신문 · 일기 · 쪽지 등)에 맞게 꾸민 종이가 나오고,
@@ -89,6 +90,7 @@ export default class InspectPanel {
   }
 
   confirm() {
+    if (!this.speech.visible) playClick(); // 구구 배너(구구의 말)가 떠 있는 창은 소리 없이 닫는다
     this.close();
     this.onClose?.();
   }

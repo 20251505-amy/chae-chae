@@ -4,6 +4,7 @@
 // design.md의 나무 창 · 노랑 강조 · 22px / 16px 글씨를 따른다.
 import { COLORS, CSS_COLORS, TEXT } from './style.js';
 import { drawWoodFrame, fillPixelRect } from './frame.js';
+import { playClick } from '../systems/sfx.js';
 
 const DEPTH = 200; // 자세히 보기 창 · 대사창 · 키패드 창보다 위
 const DIM_ALPHA = 0.35;
@@ -49,6 +50,7 @@ export default class TutorialOverlay {
   // Esc: 남은 칸을 모두 건너뛴다.
   skip() {
     if (!this.isOpen) return;
+    playClick();
     this.close();
     this.onDone?.();
   }
@@ -88,6 +90,7 @@ export default class TutorialOverlay {
 
   next() {
     if (!this.isOpen || this.openedFrame === this.scene.game.loop.frame) return;
+    playClick();
     this.index += 1;
     if (this.index < this.steps.length) {
       this.render();

@@ -20,6 +20,7 @@ import SpeechBubble from '../ui/SpeechBubble.js';
 import { TUTORIALS } from '../data/tutorial.js';
 import { tutorialSeen } from '../systems/tutorialSeen.js';
 import { CSS_COLORS, TEXT } from '../ui/style.js';
+import { playClick } from '../systems/sfx.js';
 
 const ZOOM = 1.5; // 게임 화면 확대 배율 (design.md '화면 줌인')
 const CAMERA_LERP = 0.15; // 카메라가 구구를 따라가는 부드러움 (1이면 바로 붙는다)
@@ -202,6 +203,7 @@ export default class StageScene extends Phaser.Scene {
   // H · 조작법 버튼: 기본 조작 안내와 이 스테이지의 새 기능 안내를 다시 보여 준다. 다른 창이 열려 있으면 열지 않는다.
   showHelp() {
     if (this.panels.some((p) => p.isOpen)) return;
+    playClick();
     const stageSteps = this.stage.tutorial && this.stage.tutorial !== 'basic' ? TUTORIALS[this.stage.tutorial] : [];
     this.tutorial.open([...TUTORIALS.basic, ...stageSteps]);
   }

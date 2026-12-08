@@ -1,5 +1,6 @@
 import { CSS_COLORS, TEXT } from './style.js';
 import { drawWoodFrame } from './frame.js';
+import { playClick } from '../systems/sfx.js';
 
 // 화면 아래 가운데의 대사창 (design.md). 나무 창, 말하는 사람 이름은 노란 이름표.
 // 대사 안의 [[ ]] 부분은 빨강으로 강조한다 (한 줄짜리 대사만). Enter나 클릭으로 다음 줄로 넘기고, 마지막 줄을 넘기면 닫히며 onDone을 부른다. Esc는 남은 대사를 모두 건너뛴다.
@@ -43,6 +44,7 @@ export default class DialogBox {
 
   skip() {
     if (!this.isOpen) return;
+    playClick();
     this.close();
     this.onDone?.();
   }
@@ -65,6 +67,7 @@ export default class DialogBox {
 
   next() {
     if (!this.isOpen) return;
+    playClick();
     this.index += 1;
     if (this.index < this.lines.length) {
       this.render();
