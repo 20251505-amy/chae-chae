@@ -8,6 +8,7 @@
 //   when: 'start'(시작 대사 뒤 바로) · 'fly'(처음 날았을 때) · 'near'(구구가 target 가까이 갔을 때, 기본값)
 //         · 그 밖의 이름(장면이 tutorialEvents에 넣는 일: 'clue' 처음 단서를 주운 뒤, 'dash' Stage 09 문이 열린 뒤, 'snack' 새우깡을 꺼낸 뒤)
 export const BASIC_TUTORIAL = [
+  { target: 'exit', when: 'start', key: '키패드 · 출입문', text: '다음 스테이지로 넘어가려면 키패드 입력 후 문으로 가면 돼!' },
   { target: 'gugu', when: 'start', key: '방향키 · 스페이스', text: '방향키로 걷고, 스페이스를 누르는 동안 날아!' },
   { target: 'help', when: 'start', key: 'H', text: '안내를 다시 보려면 H!' },
   { target: 'stamina', when: 'fly', key: '날기', text: '2초면 바닥나! 다 쓰면 1초 동안 못 날아. 땅에서 다시 차올라.' },
@@ -15,14 +16,12 @@ export const BASIC_TUTORIAL = [
   { target: 'floorClue', key: '단서', text: '노란 종이는 닿으면 주워.' },
   { target: 'notebook', when: 'clue', key: 'N', text: '주운 단서는 수첩에! N으로 열어. 게임은 안 멈춰.' },
   { target: 'peckables', key: 'Enter', text: '가까이에서 Enter로 쪼면 숨은 단서가 나와.' },
-  { target: 'exit', key: '출입문', text: '키패드를 풀면 문이 열려. 열린 문에 닿으면 다음 스테이지!' },
 ];
 
 // 숫자 입력 창(키패드 · 숫자 자물쇠)을 처음 열었을 때 한 번만 보여 준다.
 export const KEYPAD_TUTORIAL = [
   { target: 'keypadPanel', key: '마지막 문제', text: '이 스테이지의 마지막 문제! 숫자 키로 바로 눌러.' },
   { target: 'keypadPanel', key: '틀리면?', text: '틀리면 처음부터 다시. 그만두려면 Esc.' },
-  { target: 'doors', key: '출입문', text: '맞히면 열린 문까지 걸어가서 닿아!' },
 ];
 
 // 방향 자물쇠 창(Stage 03 사물함)을 처음 열었을 때 한 번만 보여 준다.

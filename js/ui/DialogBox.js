@@ -2,7 +2,7 @@ import { CSS_COLORS, TEXT } from './style.js';
 import { drawWoodFrame } from './frame.js';
 
 // 화면 아래 가운데의 대사창 (design.md). 나무 창, 말하는 사람 이름은 노란 이름표.
-// Enter나 클릭으로 다음 줄로 넘기고, 마지막 줄을 넘기면 닫히며 onDone을 부른다. Esc는 남은 대사를 모두 건너뛴다.
+// 대사 안의 [[ ]] 부분은 빨강으로 강조한다 (한 줄짜리 대사만). Enter나 클릭으로 다음 줄로 넘기고, 마지막 줄을 넘기면 닫히며 onDone을 부른다. Esc는 남은 대사를 모두 건너뛴다.
 // 스테이지에서 열려 있는 동안에는 게임이 멈춘다 (StageScene).
 const BOX_WIDTH = 1000;
 const BOX_HEIGHT = 150;
@@ -32,7 +32,9 @@ export default class DialogBox {
     });
     const hint = scene.add.text(BOX_WIDTH / 2 - PADDING, BOX_HEIGHT - 14, 'Esc 건너뛰기   Enter ▶', TEXT.small)
       .setOrigin(1, 1);
-    this.container.add([box, this.nameTag, this.text, hint]);
+    // [[ ]] 강조가 있는 대사는 조각마다 글자를 따로 만들어 한 줄로 잇는다 (강조 조각은 빨강).
+    this.pieces = scene.add.container(this.text.x, this.text.y);
+    this.container.add([box, this.nameTag, this.text, this.pieces, hint]);
 
     scene.input.keyboard.on('keydown-ENTER', () => this.next());
     scene.input.keyboard.on('keydown-ESC', () => this.skip());
@@ -75,6 +77,20 @@ export default class DialogBox {
   render() {
     const { speaker, text } = this.lines[this.index];
     this.nameTag.setText(speaker);
-    this.text.setText(text);
+    this.pieces.removeAll(true);
+    if (!text.includes('[[')) {
+      this.text.setText(text);
+      return;
+    }
+    // '[[강조]] 나머지'를 나눠 [보통, 강조, 보통, ...] 차례로 놓는다.
+    this.text.setText('');
+    let x = 0;
+    text.split(/\[\[|\]\]/).forEach((part, i) => {
+      if (!part) return;
+      const color = i % 2 === 1 ? CSS_COLORS.red : CSS_COLORS.navy;
+      const piece = this.scene.add.text(x, 0, part, { ...TEXT.normal, color });
+      this.pieces.add(piece);
+      x += piece.width;
+    });
   }
 }

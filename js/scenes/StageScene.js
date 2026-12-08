@@ -285,10 +285,10 @@ export default class StageScene extends Phaser.Scene {
       case 'floorClue':
         return this.floorClues.filter((c) => c.sprite.active)
           .map((c) => ({ x: c.sprite.x, y: c.sprite.y, width: 40, height: 40 }));
+      case 'exit': // 키패드와 출입문을 함께
+        return [...this.keypads, ...this.tutorialTarget('doors')];
       case 'doors':
         return this.doors.map((d) => ({ x: d.sprite.x, y: d.sprite.y, width: d.width, height: d.height }));
-      case 'exit':
-        return [...this.keypads, ...this.tutorialTarget('doors')];
       default: { // 스테이지가 넣은 물건: 사각형 목록, 또는 (움직이는 물건이면) 그 목록을 돌려주는 함수
         const target = this.tutorialTargets[name];
         return (typeof target === 'function' ? target() : target) ?? [];
