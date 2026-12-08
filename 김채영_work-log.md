@@ -569,3 +569,8 @@
 - 요청 요약: Stage 01 기본 안내에서 조작법(H) · 수첩(N) 설명 칸 삭제
 - 수정한 파일: js/data/tutorial.js, js/scenes/StageScene.js, js/ui/Hud.js, spec.md
 - 판단 근거: 두 칸만 지우고, 그 칸들만 쓰던 버튼 강조 코드(help · notebook 대상, Hud.buttonArea)도 함께 정리했다. H 키와 버튼 자체는 그대로 둔다.
+
+## 2026-12-09 01:30 — 다음 스테이지로 넘어가면 수첩 비우기
+- 요청 요약: 스테이지를 넘어가면 수첩 초기화
+- 수정한 파일: js/scenes/StageScene.js, js/systems/notebook.js, spec.md
+- 판단 근거: 모든 스테이지가 클리어 화면(clearStage)의 "다음 스테이지" 버튼을 거쳐 넘어가므로 그 한 곳에서 비웠다. 같은 스테이지 안의 발각 · 재시작 때는 그대로 남긴다.

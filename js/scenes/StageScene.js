@@ -476,7 +476,7 @@ export default class StageScene extends Phaser.Scene {
     return false;
   }
 
-  // 스테이지 클리어 화면: 얻은 아이템을 보여 주고, "다음 스테이지"를 누르면 nextSceneKey로 이동한다.
+  // 스테이지 클리어 화면: 얻은 아이템을 보여 주고, "다음 스테이지"를 누르면 수첩을 비우고 nextSceneKey로 이동한다.
   clearStage(nextSceneKey) {
     if (this.popup.isOpen) return;
     this.panels.forEach((p) => { if (p.isOpen) p.close(); });
@@ -486,7 +486,10 @@ export default class StageScene extends Phaser.Scene {
       titleColor: CSS_COLORS.yellow,
       text: items ? `획득: ${items}` : '', // 얻은 아이템이 없으면 (Stage 01) 설명 줄을 비운다
       buttonLabel: '다음 스테이지',
-      onConfirm: () => this.scene.start(nextSceneKey),
+      onConfirm: () => {
+        notebook.reset();
+        this.scene.start(nextSceneKey);
+      },
     });
   }
 
