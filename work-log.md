@@ -33,3 +33,8 @@
 - 요청 요약: 원스토어 등록용 대표 아이콘(512×512)과 그래픽 이미지(1024×578) PNG 제작
 - 수정한 파일: store/icon.html, store/graphic.html, store/icon_512.png, store/graphic_1024x578.png, CREDITS.md, prompt.txt, work-log.md
 - 판단 근거 한 줄: assets/images가 없어 그림이 있는 assets/title의 3장만 썼고, 워터마크는 넣지 않는다는 design.md에 따라 제목 그림의 흰 별은 잘라 냄.
+## 2026-12-09 05:37
+- 날짜와 시각: 2026-12-09 05:37 (Asia/Seoul)
+- 요청 요약: assets/title/title_gugu.png 구구 일러스트를 게임 그래픽에 맞게 픽셀 블록 형태로 수정
+- 수정한 파일: assets/title/title_gugu.png, CREDITS.md, prompt.txt, work-log.md
+- 판단 근거 한 줄: 새로 그리지 않고 원본을 4px 블록으로 바꾸고 design.md의 짙은 갈색 테두리 한 칸 규칙을 따랐으며, 크기(296×299)를 그대로 두어 코드는 고치지 않음.

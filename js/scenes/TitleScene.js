@@ -6,6 +6,7 @@ import { startBgm } from '../systems/bgm.js';
 // 시작 화면: 일러스트(밤의 총장실) 위에 움직임을 얹는다. 아무 키나 누르거나 클릭하면 이야기 장면으로 간다.
 //   - 배경: assets/title/title_bg.png (워터마크를 지운 그림)
 //   - 왼쪽 아래: 잠입 비둘기 구구가 발을 축으로 앞뒤로 흔들린다
+//     (이스터에그: 구구를 마우스로 5번 누르면 화면을 돌아다니다 제자리로 돌아온다)
 //   - 위: 제목 그림이 통통 튀며 나타난 뒤 위아래로 흔들린다
 //   - 가운데: 새우깡 봉지 둘레가 빛나고 별이 반짝인다
 //   - 아래: "아무 키나 누르거나 클릭하면 시작" 판이 커졌다 작아지고, 양쪽 화살표가 콕콕 가리킨다
@@ -38,7 +39,10 @@ export default class TitleScene extends Phaser.Scene {
     startBgm();
 
     this.input.keyboard.once('keydown', this.startGame, this);
-    this.input.once('pointerdown', this.startGame, this);
+    // 구구를 누를 때는 시작하지 않는다 (이스터에그 횟수만 센다)
+    this.input.on('pointerdown', (pointer, over) => {
+      if (!over.includes(this.gugu)) this.startGame();
+    });
   }
 
   // 새우깡 봉지: 노란 빛이 숨 쉬듯 커졌다 작아지고, 둘레에 별이 반짝인다.
@@ -57,7 +61,63 @@ export default class TitleScene extends Phaser.Scene {
   // 잠입 비둘기 구구: 발을 축으로 앞뒤로 흔들리며 살금살금 다가간다.
   drawGugu() {
     const gugu = this.add.image(GUGU.x, GUGU.y, 'title_gugu').setOrigin(0.5, 0.95).setScale(ART_SCALE);
-    this.tweens.add({ targets: gugu, angle: { from: -8, to: 8 }, duration: 650, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+    this.gugu = gugu;
+    this.swayGugu();
+
+    // 이스터에그: 마우스로 5번 누르면 화면을 돌아다닌다 (돌아다니는 동안 누른 것은 세지 않는다)
+    let taps = 0;
+    gugu.setInteractive({ pixelPerfect: true });
+    gugu.on('pointerdown', () => {
+      if (this.wandering || ++taps < 5) return;
+      taps = 0;
+      this.wanderGugu();
+    });
+  }
+
+  swayGugu() {
+    this.gugu.setAngle(-8);
+    this.sway = this.tweens.add({ targets: this.gugu, angle: 8, duration: 650, ease: 'Sine.easeInOut', yoyo: true, repeat: -1 });
+  }
+
+  // 화면 아래쪽(제목 그림 아래)을 종종걸음으로 몇 군데 돌아다닌 뒤 제자리로 돌아온다.
+  wanderGugu() {
+    const { width } = this.scale;
+    this.wandering = true;
+    this.sway.remove();
+    this.gugu.setAngle(0);
+    this.gugu.setDepth(1); // 돌아다니는 동안 제목 · 시작 판 위로
+
+    const stops = [];
+    for (let i = 0; i < 4; i++) {
+      stops.push({ x: Phaser.Math.Between(140, width - 140), y: Phaser.Math.Between(560, 690) });
+    }
+    stops.push(GUGU);
+
+    let from = { x: this.gugu.x, y: this.gugu.y };
+    const walks = stops.map((to) => {
+      const flip = to.x < from.x;
+      const duration = Math.max(300, Phaser.Math.Distance.BetweenPoints(from, to) * 2.2);
+      from = to;
+      return {
+        targets: this.gugu, x: to.x, y: to.y, duration, ease: 'Linear',
+        onStart: () => {
+          this.gugu.setFlipX(flip);
+          // 걸음마다 좌우로 기우뚱
+          this.waddle = this.tweens.add({ targets: this.gugu, angle: { from: -10, to: 10 }, duration: 120, yoyo: true, repeat: -1 });
+        },
+        onComplete: () => this.waddle.remove(),
+      };
+    });
+
+    this.tweens.chain({
+      tweens: walks,
+      onComplete: () => {
+        this.gugu.setFlipX(false);
+        this.gugu.setDepth(0);
+        this.wandering = false;
+        this.swayGugu();
+      },
+    });
   }
 
   // 제목 그림: 통통 튀며 나타난 뒤 위아래로 흔들린다.
